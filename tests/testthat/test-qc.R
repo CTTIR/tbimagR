@@ -114,3 +114,10 @@ test_that("filter_evaluable keeps NA artifact grades", {
   expect_equal(nrow(res), 1)
   expect_true(is.na(res$artifact_grade))
 })
+
+test_that("filter_evaluable() keeps CT sessions by default", {
+  md <- tibble::tibble(pat_id = c("A", "B"), session = "s1",
+                       study_date = "2026-01-05", modality = c("CT", "MRT"))
+  expect_equal(nrow(filter_evaluable(md, verbose = FALSE)), 2)
+  expect_equal(nrow(filter_evaluable(md, modalities = "MRT", verbose = FALSE)), 1)
+})

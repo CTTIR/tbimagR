@@ -141,3 +141,23 @@ test_that("lesion_change() gives absolute and relative change", {
   expect_equal(res$change_ml, c(3, 2))
   expect_equal(res$change_pct, c(30, NA))
 })
+
+test_that("lesion_volumes() refuses non-integer mask values", {
+  m <- array(0, c(10, 10, 3))
+  m[1:2, 1:2, 1] <- 2.5
+  expect_error(lesion_volumes(m, pixdim = c(1, 1, 1)), class = "tbimagR_error_input")
+})
+
+test_that("contusion_progression() presets, strict rule and new lesions", {
+  expect_equal(as.vector(contusion_progression(c(10, 10, 10), c(13.3, 13.2, 16.5),
+                                               "pct33_or_6ml")), c(TRUE, FALSE, TRUE))
+  expect_equal(as.vector(contusion_progression(0, c(0.01, 7), "pct33_or_6ml")),
+               c(FALSE, TRUE))
+  expect_true(contusion_progression(0, 0.01, "pct33"))
+  expect_false(contusion_progression(0, 4, "abs5"))
+  d <- list(relative = 0.3, strict = TRUE)
+  expect_false(contusion_progression(10, 13, d))
+  expect_true(contusion_progression(10, 13, list(relative = 0.3)))
+  expect_match(attr(contusion_progression(10, 13, d), "definition"), ">")
+  expect_error(contusion_progression(1, 2, "nope"), class = "tbimagR_error_input")
+})

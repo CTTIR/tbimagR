@@ -76,9 +76,12 @@ register_longitudinal <- function(images, masks = NULL, reference = 1,
                    class = "tbimagR_error_input")
   }
   masks <- if (is.null(masks)) list() else as.list(masks)
-  if (length(masks) && !all(names(masks) %in% sessions)) {
-    cli::cli_abort("The names of {.arg masks} must be sessions of {.arg images}.",
-                   class = "tbimagR_error_input")
+  if (length(masks) && (is.null(names(masks)) || any(names(masks) == "") ||
+                          !all(names(masks) %in% sessions))) {
+    cli::cli_abort(
+      "The names of {.arg masks} must be sessions of {.arg images}.",
+      class = "tbimagR_error_input"
+    )
   }
 
   imgs <- lapply(images, resolve_image)
@@ -158,10 +161,13 @@ lesion_change_map <- function(baseline, followup, label = NULL,
                               pixdim = NULL) {
   b <- resolve_image(baseline, pixdim)
   f <- resolve_image(followup, pixdim %||% b$pixdim)
-  if (!identical(dim(b$data), dim(f$data))) {
+  if (!identical(dim(b$data), dim(f$data)) ||
+        !isTRUE(all.equal(b$affine, f$affine, tolerance = 1e-3,
+                          check.attributes = FALSE))) {
     cli::cli_abort(c(
       "{.arg baseline} and {.arg followup} must have the same grid.",
-      "i" = "Register the follow-up first, e.g. with {.fn register_longitudinal}."
+      "i" = paste("Register the follow-up first, e.g. with",
+                  "{.fn register_longitudinal}.")
     ), class = "tbimagR_error_input")
   }
   sel <- function(x) {

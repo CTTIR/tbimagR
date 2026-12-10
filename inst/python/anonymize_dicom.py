@@ -22,38 +22,60 @@ except ImportError:
     sys.exit(1)
 
 
-TAGS_TO_REMOVE = [
-    "PatientName",
-    "PatientBirthDate",
-    "PatientAddress",
-    "PatientTelephoneNumbers",
-    "ReferringPhysicianName",
-    "InstitutionName",
-    "InstitutionAddress",
-    "InstitutionalDepartmentName",
-    "PhysiciansOfRecord",
-    "PerformingPhysicianName",
-    "OperatorsName",
+# Same action list as the R engine (tbimagR:::dicom_anon_actions), after the
+# Basic Application Level Confidentiality Profile (DICOM PS3.15 Table E.1-1):
+# Z = keep empty, X = remove. Dates, sex, age and UIDs are kept.
+EMPTY = [
+    "AccessionNumber", "ReferringPhysicianName", "PatientName",
+    "PatientBirthDate", "StudyID",
+]
+REMOVE = [
+    "InstitutionName", "InstitutionAddress", "ReferringPhysicianAddress",
+    "ReferringPhysicianTelephoneNumbers", "StationName",
+    "InstitutionalDepartmentName", "PhysiciansOfRecord",
+    "PerformingPhysicianName", "NameOfPhysiciansReadingStudy",
+    "OperatorsName", "ReferencedPatientSequence", "PatientBirthTime",
+    "OtherPatientIDs", "OtherPatientNames", "OtherPatientIDsSequence",
+    "PatientBirthName", "PatientAddress", "PatientMotherBirthName",
+    "MilitaryRank", "BranchOfService", "MedicalRecordLocator",
+    "PatientTelephoneNumbers", "EthnicGroup", "PatientComments",
+    "AdditionalPatientHistory", "ImageComments", "StudyComments",
+    "DeviceSerialNumber", "RequestingPhysician", "RequestingService",
+    "AdmissionID", "ScheduledPerformingPhysicianName",
+    "RequestAttributesSequence", "RequestedProcedureID",
+    "PlacerOrderNumberImagingServiceRequest",
+    "FillerOrderNumberImagingServiceRequest", "PersonName",
 ]
 
-TAGS_TO_REPLACE = [
-    "PatientID",
-]
+
+METHOD = "tbimagR anonymize_dicom(): PS3.15 Basic Profile subset; dates, UIDs kept"
+
+
+def _clean(ds, anon_id):
+    """Apply the action list to one data set and, recursively, its items."""
+    for name in REMOVE:
+        if name in ds:
+            delattr(ds, name)
+    for name in EMPTY:
+        if name in ds:
+            setattr(ds, name, "")
+    if "PatientID" in ds:
+        ds.PatientID = anon_id
+    for elem in list(ds):
+        if elem.tag.element == 0 and elem.tag.group != 2:
+            del ds[elem.tag]          # group lengths
+        elif elem.VR == "SQ":
+            for item in elem.value:
+                _clean(item, anon_id)
 
 
 def anonymize_file(dcm_path, anon_id):
     """Anonymize a single DICOM file."""
     ds = pydicom.dcmread(dcm_path)
-
-    for tag_name in TAGS_TO_REMOVE:
-        if hasattr(ds, tag_name):
-            setattr(ds, tag_name, "")
-
-    for tag_name in TAGS_TO_REPLACE:
-        if hasattr(ds, tag_name):
-            setattr(ds, tag_name, anon_id)
-
-    ds.remove_private_tags()
+    ds.remove_private_tags()          # recurses into sequences
+    _clean(ds, anon_id)
+    ds.PatientIdentityRemoved = "YES"
+    ds.DeidentificationMethod = METHOD
     ds.save_as(dcm_path)
 
 
@@ -89,6 +111,10 @@ def main():
         for root, _dirs, files in os.walk(str(pat_dir)):
             for filename in files:
                 filepath = os.path.join(root, filename)
+                if filename.upper() == "DICOMDIR":
+                    print(f"  Warning: DICOMDIR left unchanged (holds patient names), "
+                          f"delete and regenerate: {filepath}", file=sys.stderr)
+                    continue
                 try:
                     anonymize_file(filepath, anon_id)
                 except Exception as e:

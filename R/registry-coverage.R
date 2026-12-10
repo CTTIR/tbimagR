@@ -19,7 +19,8 @@ coverage_matrix <- function(registry) {
   required_cols <- c("pat_id", "session", "modality")
   missing_cols <- setdiff(required_cols, names(registry))
   if (length(missing_cols) > 0) {
-    cli::cli_abort("Registry missing columns: {.field {missing_cols}}")
+    cli::cli_abort("Registry missing columns: {.field {missing_cols}}",
+                   class = "tbimagR_error_input")
   }
 
   registry |>
@@ -52,7 +53,8 @@ plot_coverage <- function(registry) {
   required_cols <- c("pat_id", "session", "modality")
   missing_cols <- setdiff(required_cols, names(registry))
   if (length(missing_cols) > 0) {
-    cli::cli_abort("Registry missing columns: {.field {missing_cols}}")
+    cli::cli_abort("Registry missing columns: {.field {missing_cols}}",
+                   class = "tbimagR_error_input")
   }
 
   p <- ggplot2::ggplot(

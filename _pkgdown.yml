@@ -27,6 +27,7 @@ reference:
     contents:
       - read_image
       - as_tbi_image
+      - reorient_ras
       - write_image
       - voxel_to_world
   - title: Lesion metrics
@@ -35,6 +36,8 @@ reference:
       - lesion_volumes
       - label_components
       - abc2_from_mask
+      - segmentation_agreement
+      - clean_lesion_mask
       - lesion_thickness
       - contusion_progression
   - title: CT scores

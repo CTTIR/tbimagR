@@ -19,13 +19,15 @@ plot_difference(
 arrays with \code{pixdim}), e.g. the fixed image and the registered moving
 image of \code{\link[=register_images]{register_images()}}.}
 
-\item{slice}{Integer. Slice index along the plane's axis. Default: the
-slice with the largest lesion area if \code{mask} is given, else the middle
-slice.}
+\item{slice}{Integer. Slice index along the plane's axis of the image
+in RAS order (see \code{\link[=reorient_ras]{reorient_ras()}}; for RAS files the same as the file's
+index). Default: the slice with the largest lesion area if \code{mask} is
+given, else the middle slice.}
 
 \item{plane}{Character. \code{"axial"} (default), \code{"coronal"} or
-\code{"sagittal"}; the image axes are assumed to be in RAS order, as in
-most NIfTI files from 'dcm2niix'.}
+\code{"sagittal"}. Images in any storage orientation are first put in RAS
+order with \code{\link[=reorient_ras]{reorient_ras()}}, so the patient's right is always on the
+left of the picture; letters at the edges show the orientation.}
 
 \item{limit}{Numeric. Differences beyond +/- \code{limit} (HU) are clipped.
 Default 80.}

@@ -125,7 +125,8 @@ plot_forest <- function(estimates_df, xlab = "Estimate", title = NULL,
   required_cols <- c("model", "estimate", "ci_lower", "ci_upper")
   missing_cols <- setdiff(required_cols, names(estimates_df))
   if (length(missing_cols) > 0) {
-    cli::cli_abort("estimates_df missing columns: {.field {missing_cols}}")
+    cli::cli_abort("estimates_df missing columns: {.field {missing_cols}}",
+                   class = "tbimagR_error_input")
   }
 
   estimates_df$model <- factor(

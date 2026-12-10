@@ -31,8 +31,9 @@ evenly spaced slices (through the mask if given).}
 \item{ncol}{Integer. Number of columns. Default 3.}
 
 \item{plane}{Character. \code{"axial"} (default), \code{"coronal"} or
-\code{"sagittal"}; the image axes are assumed to be in RAS order, as in
-most NIfTI files from 'dcm2niix'.}
+\code{"sagittal"}. Images in any storage orientation are first put in RAS
+order with \code{\link[=reorient_ras]{reorient_ras()}}, so the patient's right is always on the
+left of the picture; letters at the edges show the orientation.}
 
 \item{window}{Character. CT window: \code{"brain"}, \code{"subdural"}, \code{"bone"},
 or \code{"none"} for the full intensity range (e.g. MRI).}

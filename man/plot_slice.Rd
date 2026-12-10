@@ -21,13 +21,15 @@ plot_slice(
 
 \item{mask}{Optional label map of the same size (same forms as \code{img}).}
 
-\item{slice}{Integer. Slice index along the plane's axis. Default: the
-slice with the largest lesion area if \code{mask} is given, else the middle
-slice.}
+\item{slice}{Integer. Slice index along the plane's axis of the image
+in RAS order (see \code{\link[=reorient_ras]{reorient_ras()}}; for RAS files the same as the file's
+index). Default: the slice with the largest lesion area if \code{mask} is
+given, else the middle slice.}
 
 \item{plane}{Character. \code{"axial"} (default), \code{"coronal"} or
-\code{"sagittal"}; the image axes are assumed to be in RAS order, as in
-most NIfTI files from 'dcm2niix'.}
+\code{"sagittal"}. Images in any storage orientation are first put in RAS
+order with \code{\link[=reorient_ras]{reorient_ras()}}, so the patient's right is always on the
+left of the picture; letters at the edges show the orientation.}
 
 \item{window}{Character. CT window: \code{"brain"}, \code{"subdural"}, \code{"bone"},
 or \code{"none"} for the full intensity range (e.g. MRI).}

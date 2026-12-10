@@ -110,7 +110,7 @@ test_that("anonymize_dicom() works in R without Python", {
     hdr <- read_dicom_header(f)
     expect_equal(dicom_value(hdr, "PatientID"), "ANON001")
     expect_equal(dicom_value(hdr, "PatientName"), "")
-    expect_equal(dicom_value(hdr, "InstitutionName"), "")
+    expect_true(is.na(dicom_value(hdr, "InstitutionName")))
     expect_equal(dicom_value(hdr, "PatientSex"), "F")
     expect_equal(dicom_value(hdr, "StudyDate"), "20250101")
     expect_false("(0009,0010)" %in% hdr$tag)
@@ -132,4 +132,51 @@ test_that("anonymize_dicom() warns about files it could not read", {
     suppressMessages(anonymize_dicom(root, file.path(root, "m.csv"))),
     class = "tbimagR_warning_dicom"
   )
+})
+
+test_that("the R anonymiser removes identifiers at every depth", {
+  for (explicit in c(TRUE, FALSE)) {
+    root <- withr::local_tempdir()
+    dir.create(file.path(root, "pat"))
+    f <- write_identifying_dicom(file.path(root, "pat", "im.dcm"), explicit)
+    suppressMessages(anonymize_dicom(root, file.path(withr::local_tempdir(),
+                                                     "map.csv")))
+    b <- readBin(f, "raw", file.size(f))
+    for (s in c("DOE^JOHN", "HOSP12345", "OTHERID999", "NESTEDID777",
+                "PRIVSECRET", "TOPPRIVATE", "DR^REQUESTING", "ADMIT555",
+                "NESTED^NAME", "ACC998877")) {
+      expect_length(grepRaw(s, b, fixed = TRUE), 0L)
+    }
+    hdr <- read_dicom_header(f)
+    expect_equal(dicom_value(hdr, "PatientID"), "TBI001")
+    expect_equal(dicom_value(hdr, "PatientSex"), "M")
+    expect_equal(dicom_value(hdr, "StudyDate"), "20250101")
+    expect_true("(0008,1110)" %in% hdr$tag)       # kept sequence
+    expect_length(grepRaw("1.2.3", b, fixed = TRUE), 1L)  # its UID survives
+    expect_false("(0010,0000)" %in% hdr$tag)      # group length dropped
+    expect_false(any(c("(0010,1002)", "(0032,1032)", "(0038,0010)") %in% hdr$tag))
+  }
+})
+
+test_that("DICOMDIR files are reported, not rewritten", {
+  root <- withr::local_tempdir()
+  dir.create(file.path(root, "pat"))
+  f <- write_test_dicom(file.path(root, "pat", "DICOMDIR"))
+  before <- readBin(f, "raw", file.size(f))
+  expect_warning(
+    suppressMessages(anonymize_dicom(root, file.path(withr::local_tempdir(), "m.csv"))),
+    class = "tbimagR_warning_dicom"
+  )
+  expect_identical(readBin(f, "raw", file.size(f)), before)
+})
+
+test_that("anonymised files carry the de-identification markers", {
+  root <- withr::local_tempdir()
+  dir.create(file.path(root, "pat"))
+  f <- write_identifying_dicom(file.path(root, "pat", "im.dcm"))
+  suppressMessages(anonymize_dicom(root, file.path(withr::local_tempdir(), "m.csv")))
+  hdr <- read_dicom_header(f)
+  expect_equal(dicom_value(hdr, "PatientIdentityRemoved"), "YES")
+  expect_match(dicom_value(hdr, "DeidentificationMethod"), "tbimagR")
+  expect_true(all(diff(strtoi(gsub("[(),]", "", hdr$tag), 16L)) > 0))  # tag order
 })

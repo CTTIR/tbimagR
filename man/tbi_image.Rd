@@ -7,7 +7,7 @@
 \alias{write_image}
 \title{Read, Create and Write Images}
 \usage{
-read_image(path)
+read_image(path, volume = NULL)
 
 as_tbi_image(x, pixdim = c(1, 1, 1), affine = NULL)
 
@@ -15,6 +15,8 @@ write_image(img, path)
 }
 \arguments{
 \item{path}{Character. Path to a NIfTI file.}
+
+\item{volume}{Integer or \code{NULL}. For a 4D file, the volume to read.}
 
 \item{x}{A numeric or integer array with 2 or 3 dimensions.}
 
@@ -46,7 +48,14 @@ so images read with any NIfTI reader can be used.
 
 World coordinates follow the NIfTI convention: millimetres in RAS
 orientation, so x increases towards the patient's right, y towards
-anterior and z towards superior.
+anterior and z towards superior. The array itself may be stored in any
+orientation (e.g. LAS); the affine says how. The plots use the affine to
+show every image in radiological orientation.
+
+\code{read_image()} takes the sform when it is set and the qform otherwise
+(as nibabel and FSL do), derives the voxel size from that matrix, drops
+trailing dimensions of length 1 and pads 2D images to 3D. A true 4D
+image (several volumes) is refused unless \code{volume} picks one.
 }
 \examples{
 img <- as_tbi_image(array(0, c(10, 10, 4)), pixdim = c(0.5, 0.5, 5))

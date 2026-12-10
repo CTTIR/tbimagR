@@ -10,12 +10,14 @@
 #' @param img The image: a `tbi_image`, a NIfTI path, or an array (then
 #'   `pixdim` is needed).
 #' @param mask Optional label map of the same size (same forms as `img`).
-#' @param slice Integer. Slice index along the plane's axis. Default: the
-#'   slice with the largest lesion area if `mask` is given, else the middle
-#'   slice.
+#' @param slice Integer. Slice index along the plane's axis of the image
+#'   in RAS order (see [reorient_ras()]; for RAS files the same as the file's
+#'   index). Default: the slice with the largest lesion area if `mask` is
+#'   given, else the middle slice.
 #' @param plane Character. `"axial"` (default), `"coronal"` or
-#'   `"sagittal"`; the image axes are assumed to be in RAS order, as in
-#'   most NIfTI files from 'dcm2niix'.
+#'   `"sagittal"`. Images in any storage orientation are first put in RAS
+#'   order with [reorient_ras()], so the patient's right is always on the
+#'   left of the picture; letters at the edges show the orientation.
 #' @param window Character. CT window: `"brain"`, `"subdural"`, `"bone"`,
 #'   or `"none"` for the full intensity range (e.g. MRI).
 #' @param labels Tibble with `label` and `name` for the mask legend.
@@ -37,7 +39,8 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
   plane <- rlang::arg_match(plane)
   window <- rlang::arg_match(window)
   img <- resolve_image(img, pixdim)
-  msk <- if (!is.null(mask)) resolve_image(mask, pixdim %||% img$pixdim)
+  msk <- if (!is.null(mask)) reorient_ras(resolve_image(mask, pixdim %||% img$pixdim))
+  img <- reorient_ras(img)
   if (!is.null(msk) && !identical(dim(msk$data), dim(img$data))) {
     cli::cli_abort("{.arg mask} must have the dimensions of {.arg img}.",
                    class = "tbimagR_error_input")
@@ -75,6 +78,7 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
     }
   }
   p +
+    orientation_letters(plane, df) +
     ggplot2::scale_x_reverse() +
     ggplot2::coord_fixed(expand = FALSE) +
     ggplot2::labs(
@@ -110,6 +114,26 @@ ggnewscale_free_fill <- function(md, alpha) {
                                                         shape = 15))
     )
   )
+}
+
+# Letters at the picture edges: what lies left/right and top/bottom.
+orientation_letters <- function(plane, df) {
+  lr <- switch(plane, axial = c("R", "L"), coronal = c("R", "L"),
+               sagittal = c("A", "P"))
+  tb <- switch(plane, axial = c("A", "P"), coronal = c("S", "I"),
+               sagittal = c("S", "I"))
+  u <- range(df$u)
+  v <- range(df$v)
+  pad_u <- 0.03 * diff(u)
+  pad_v <- 0.03 * diff(v)
+  lab <- data.frame(
+    u = c(u[2] - pad_u, u[1] + pad_u, mean(u), mean(u)),
+    v = c(mean(v), mean(v), v[2] - pad_v, v[1] + pad_v),
+    text = c(lr, tb)
+  )
+  ggplot2::geom_text(data = lab, ggplot2::aes(.data$u, .data$v, label = .data$text),
+                     colour = "#FFD54F", size = 3.2, fontface = "bold",
+                     inherit.aes = FALSE)
 }
 
 # Long data frame of one slice with physical axes in mm.

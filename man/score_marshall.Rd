@@ -20,7 +20,9 @@ score_marshall(
 \code{"compressed"} or \code{"absent"}.}
 
 \item{mass_ml}{Numeric. Volume in mL of the largest high- or
-mixed-density lesion that was not evacuated; 0 if none.}
+mixed-density lesion, evacuated or not (with \code{evacuated = TRUE} the
+class is V whatever the volume); 0 if none. The Helsinki score uses
+the same value.}
 
 \item{evacuated}{Logical (or 0/1). Was any lesion surgically evacuated?}
 

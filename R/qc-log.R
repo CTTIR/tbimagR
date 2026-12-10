@@ -78,17 +78,18 @@ validate_qc_log <- function(qc_log) {
   required_cols <- c("pat_id", "session", "seg_type", "quality")
   missing_cols <- setdiff(required_cols, names(qc_log))
   if (length(missing_cols) > 0) {
-    cli::cli_abort("QC log missing columns: {.field {missing_cols}}")
+    cli::cli_abort("QC log missing columns: {.field {missing_cols}}",
+                   class = "tbimagR_error_input")
   }
 
   valid_quality <- c("good", "acceptable", "poor", "failed")
   if ("quality" %in% names(qc_log)) {
     bad <- !is.na(qc_log$quality) & !qc_log$quality %in% valid_quality
     if (any(bad)) {
-      cli::cli_warn(
-        "Invalid quality values: {unique(qc_log$quality[bad])}. ",
-        "Expected: {paste(valid_quality, collapse = ', ')}"
-      )
+      cli::cli_warn(c(
+        "Invalid quality values: {.val {unique(qc_log$quality[bad])}}.",
+        "i" = "Expected: {.val {valid_quality}}."
+      ), class = "tbimagR_warning_input")
     }
   }
 

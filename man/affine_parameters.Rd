@@ -7,7 +7,8 @@
 affine_parameters(affine)
 }
 \arguments{
-\item{affine}{A 4 x 4 matrix.}
+\item{affine}{A 4 x 4 matrix, or a \code{tbi_registration} from a rigid or
+affine \code{\link[=register_images]{register_images()}} with \code{method = "niftyreg"}.}
 }
 \value{
 A list with \code{angles_deg} (rotation about x, y and z in degrees),

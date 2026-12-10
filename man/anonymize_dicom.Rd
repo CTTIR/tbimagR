@@ -40,18 +40,29 @@ name to new ID is saved to \code{mapping_csv}.
 \strong{WARNING:} This modifies DICOM files in-place. Create a backup first.
 The mapping CSV must NOT be stored in the project directory.
 
-What is changed: \code{PatientID} is set to the new ID; \code{PatientName},
-\code{PatientBirthDate}, \code{PatientAddress}, \code{PatientTelephoneNumbers},
-\code{ReferringPhysicianName}, \code{InstitutionName}, \code{InstitutionAddress},
-\code{InstitutionalDepartmentName}, \code{PhysiciansOfRecord},
-\code{PerformingPhysicianName} and \code{OperatorsName} are emptied, and all
-private tags are removed (the R engine removes those at the top level of
-the header; 'pydicom' also inside sequences). Everything else is kept, including dates,
-\code{PatientSex}, \code{PatientAge}, \code{AccessionNumber}, UIDs and burned-in
-annotations in the pixel data. The folder names are not changed either,
-so rename folders that carry names or hospital numbers yourself. This is
-a minimal de-identification, not the DICOM PS3.15 Basic Application
-Level Confidentiality Profile; check it against your data protection
+What is changed (both engines), following the Basic Application Level
+Confidentiality Profile of DICOM PS3.15 for people and places:
+\code{PatientID} is set to the new ID; \code{PatientName}, \code{PatientBirthDate},
+\code{ReferringPhysicianName}, \code{AccessionNumber} and \code{StudyID} are emptied;
+other patient identifiers (\code{OtherPatientIDs}, \code{OtherPatientNames},
+\code{OtherPatientIDsSequence}, \code{PatientBirthName}, \code{PatientMotherBirthName},
+\code{PatientBirthTime}, \code{PatientAddress}, \code{PatientTelephoneNumbers},
+\code{MedicalRecordLocator}, \code{MilitaryRank}, \code{BranchOfService},
+\code{EthnicGroup}, \code{PatientComments}, \code{AdmissionID}), the names of
+physicians and operators, institution, department, station and device
+serial number, request and order attributes (\code{RequestAttributesSequence},
+\code{ReferencedPatientSequence}, ...) are removed, as are all private tags
+and group lengths, as are patient, study and image comments. Sequences
+are processed at every depth. \code{PatientIdentityRemoved} is set to \code{YES}
+and \code{DeidentificationMethod} names this function. Kept are the
+dates and times of the study (needed for the time since injury), UIDs
+(needed to link series and follow-up scans; they can encode the date
+and site, so replace them before sharing data outside the institution),
+\code{PatientSex}, \code{PatientAge}, free-text descriptions such as
+\code{SeriesDescription}, and burned-in annotations in the pixel data. Folder
+names are not changed, so rename folders that carry names or hospital
+numbers yourself. DICOMDIR files are not changed but reported (delete
+and regenerate them). Check the result against your data protection
 requirements before sharing data.
 }
 \examples{

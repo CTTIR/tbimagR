@@ -41,21 +41,23 @@ tbi_run_pipeline <- function(project_dir, steps = 1:9, anonymize = FALSE,
                              verbose = TRUE) {
   rlang::check_required(project_dir)
   if (!dir.exists(project_dir)) {
-    cli::cli_abort("Project directory not found: {.path {project_dir}}")
+    cli::cli_abort("Project directory not found: {.path {project_dir}}",
+                   class = "tbimagR_error_input")
   }
   config_file <- file.path(project_dir, "code", "00-config.R")
   if (!file.exists(config_file)) {
     cli::cli_abort(c(
       "Config file not found: {.path {config_file}}.",
       "i" = "Did you create this project with {.fn tbi_create_project}?"
-    ))
+    ), class = "tbimagR_error_input")
   }
 
   plan <- pipeline_steps()
   out <- list()
   for (s in steps) {
     if (!s %in% plan$step) {
-      cli::cli_warn("Skipping invalid step: {s}")
+      cli::cli_warn("Skipping invalid step: {s}",
+                    class = "tbimagR_warning_input")
       next
     }
     row <- plan[plan$step == s, ]
@@ -138,7 +140,8 @@ pipeline_steps <- function() {
 tbi_pipeline_status <- function(project_dir) {
   rlang::check_required(project_dir)
   if (!dir.exists(project_dir)) {
-    cli::cli_abort("Project directory not found: {.path {project_dir}}")
+    cli::cli_abort("Project directory not found: {.path {project_dir}}",
+                   class = "tbimagR_error_input")
   }
   nifti_root <- file.path(project_dir, "data", "nifti")
   if (!dir.exists(nifti_root)) {

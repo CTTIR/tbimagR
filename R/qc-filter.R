@@ -5,7 +5,8 @@
 #'
 #' @param df Data frame with `artifact_grade` and `modality` columns.
 #' @param max_artifact Integer. Maximum artefact grade to include. Default `2`.
-#' @param modalities Character vector. Modalities to include.
+#' @param modalities Character vector of modalities to keep, e.g.
+#'   `c("MRT", "CT+MRT")` for an MRI analysis. `NULL` (default) keeps all.
 #'   Default `c("MRT", "CT+MRT")`.
 #' @param verbose Logical. Print exclusion summary. Default `TRUE`.
 #' @return Filtered data frame.
@@ -18,7 +19,7 @@
 #' evaluable
 filter_evaluable <- function(df,
                              max_artifact = 2,
-                             modalities = c("MRT", "CT+MRT"),
+                             modalities = NULL,
                              verbose = TRUE) {
   rlang::check_required(df)
   df <- tibble::as_tibble(df)
@@ -32,7 +33,7 @@ filter_evaluable <- function(df,
     )
   }
 
-  if ("modality" %in% names(df)) {
+  if (!is.null(modalities) && "modality" %in% names(df)) {
     df <- dplyr::filter(df, .data$modality %in% modalities)
   }
 

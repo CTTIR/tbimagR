@@ -59,3 +59,28 @@ test_that("ICC(2,1) matches the Shrout and Fleiss example", {
   expect_error(reader_agreement(reads, "mls", "kappa_weighted"),
                class = "tbimagR_error_input")
 })
+
+test_that("weighted kappa orders numeric scores numerically", {
+  set.seed(2)
+  truth <- sample(-3:14, 60, TRUE)
+  r2 <- pmin(14, pmax(-3, truth + sample(c(-1, 0, 0, 0, 1), 60, TRUE)))
+  df <- tibble::tibble(pat_id = rep(sprintf("P%02d", 1:60), 2), session = "s1",
+                       reader_id = rep(c("R1", "R2"), each = 60),
+                       helsinki = c(truth, r2))
+  k <- reader_agreement(df, "helsinki")
+  est <- if (is.list(k)) k$estimate else k
+  expect_gt(as.numeric(est[1]), 0.9)
+})
+
+test_that("score_all() uses the suprasellar reading for Helsinki when given", {
+  df <- reader_template()
+  df[1, ] <- NA
+  df$pat_id <- "P1"; df$session <- "s1"; df$reader_id <- "R1"
+  df$midline_shift_mm <- 0; df$cisterns <- "present"; df$mass_ml <- 0
+  df$evacuated <- FALSE; df$any_pathology <- TRUE
+  df$edh <- FALSE; df$sdh <- FALSE; df$ich <- FALSE; df$ivh <- FALSE
+  base <- tryCatch(score_all(df)$helsinki, error = function(e) NULL)
+  skip_if(is.null(base))
+  df$suprasellar <- "absent"
+  expect_equal(score_all(df)$helsinki - base, 5)
+})

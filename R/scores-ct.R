@@ -23,7 +23,9 @@
 #' @param cisterns Character. Basal cisterns: `"present"` (normal),
 #'   `"compressed"` or `"absent"`.
 #' @param mass_ml Numeric. Volume in mL of the largest high- or
-#'   mixed-density lesion that was not evacuated; 0 if none.
+#'   mixed-density lesion, evacuated or not (with `evacuated = TRUE` the
+#'   class is V whatever the volume); 0 if none. The Helsinki score uses
+#'   the same value.
 #' @param evacuated Logical (or 0/1). Was any lesion surgically evacuated?
 #' @param any_pathology Logical (or 0/1). Is any intracranial pathology
 #'   visible?
@@ -148,8 +150,12 @@ score_rotterdam <- function(cisterns, midline_shift_mm, edh, ivh_or_tsah,
 #' | Mass lesion type, if present | SDH 2, ICH/contusion 2, EDH -3 |
 #' | Mass lesion size | haematoma volume > 25 mL: 2 |
 #' | Intraventricular haemorrhage | present: 3 |
-#' | Basal cisterns | normal 0, compressed 1, absent 5 |
+#' | Suprasellar cistern | normal 0, compressed 1, absent 5 |
 #' | Total | sum (range -3 to 14) |
+#'
+#' Raj et al. grade the suprasellar cistern. `cisterns` takes that reading;
+#' [score_all()] uses the column `suprasellar` of the reader table when it
+#' exists and otherwise the basal-cistern reading (`cisterns`) as a proxy.
 #'
 #' The points of the lesion types add up when several are present; this is
 #' what the published range of -3 to 14 implies (the maximum of 14 needs

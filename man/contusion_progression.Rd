@@ -13,7 +13,9 @@ lesion_change(v1, v2)
 \item{v1, v2}{Numeric. Lesion volume (mL) on the first and the second
 scan.}
 
-\item{definition}{\code{"any"}, \code{"pct30"} or a list (see Details).}
+\item{definition}{One of \code{"any"}, \code{"pct30"}, \code{"pct33"},
+\code{"pct33_or_6ml"}, \code{"pct33_or_12.5ml"}, \code{"abs5"}, or a list (see
+Details).}
 }
 \value{
 Logical vector with attribute \code{definition} (a character string
@@ -34,12 +36,21 @@ default, and the definition used is stored with the result:
 \item \code{"any"}: any increase in volume.
 \item \code{"pct30"}: an increase of at least 30 \% of the first volume, a common
 choice in the literature.
-\item a list with \code{relative} (fraction, e.g. 0.3), \code{absolute} (mL) and
-\code{rule} (\code{"either"} or \code{"both"}) for any other definition.
+\item \code{"pct33"}: an increase of at least 33 \%.
+\item \code{"pct33_or_6ml"} and \code{"pct33_or_12.5ml"}: at least 33 \% or at least
+6 mL (12.5 mL), the haematoma expansion definitions compared by
+Dowlatshahi et al. (2011) for spontaneous intracerebral haemorrhage.
+\item \code{"abs5"}: an absolute increase of at least 5 mL.
+\item a list with \code{relative} (fraction, e.g. 0.3), \code{absolute} (mL), \code{rule}
+(\code{"either"} or \code{"both"}) and \code{strict} (\code{TRUE} for "more than" instead
+of "at least", as some studies define it) for any other definition.
 }
 
 A lesion absent on the first scan (\code{v1 == 0}) and present on the second
-counts as progression under every definition (a new lesion).
+(a new lesion) counts as progression when the definition has no absolute
+threshold; with an absolute threshold, its volume must reach that
+threshold (with \code{rule = "both"} as well as \code{"either"}, since the relative
+increase is unbounded).
 }
 \examples{
 contusion_progression(v1 = c(10, 10, 0), v2 = c(13, 12.9, 2),
@@ -49,6 +60,11 @@ contusion_progression(10, 14,
 lesion_change(10, 13)
 }
 \references{
+Dowlatshahi D, Demchuk AM, Flaherty ML, Ali M, Lyden PL,
+Smith EE (2011). Defining hematoma expansion in intracerebral
+hemorrhage: relationship with patient outcomes. \emph{Neurology}
+76:1238--1244. \doi{10.1212/WNL.0b013e3182143317}
+
 Adatia K, Newcombe VFJ, Menon DK (2021). Contusion
 progression following traumatic brain injury: a review of clinical and
 radiological predictors, and influence on outcome. \emph{Neurocritical Care}

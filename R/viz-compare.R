@@ -21,7 +21,8 @@ plot_montage <- function(img, mask = NULL, slices = NULL, n = 6L, ncol = 3L,
   plane <- rlang::arg_match(plane)
   window <- rlang::arg_match(window)
   img <- resolve_image(img, pixdim)
-  msk <- if (!is.null(mask)) resolve_image(mask, pixdim %||% img$pixdim)
+  msk <- if (!is.null(mask)) reorient_ras(resolve_image(mask, pixdim %||% img$pixdim))
+  img <- reorient_ras(img)
   axis <- c(axial = 3L, coronal = 2L, sagittal = 1L)[[plane]]
   if (is.null(slices)) {
     keep <- if (!is.null(msk) && any(msk$data != 0, na.rm = TRUE)) {
@@ -62,6 +63,7 @@ plot_montage <- function(img, mask = NULL, slices = NULL, n = 6L, ncol = 3L,
   }
   p +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel), ncol = ncol) +
+    orientation_letters(plane, df) +
     ggplot2::scale_x_reverse() +
     ggplot2::coord_fixed(expand = FALSE) +
     dark_theme() +
@@ -98,7 +100,8 @@ plot_checkerboard <- function(a, b, slice = NULL,
   plane <- rlang::arg_match(plane)
   window <- rlang::arg_match(window)
   a <- resolve_image(a, pixdim)
-  b <- resolve_image(b, pixdim %||% a$pixdim)
+  b <- reorient_ras(resolve_image(b, pixdim %||% a$pixdim))
+  a <- reorient_ras(a)
   if (!identical(dim(a$data), dim(b$data))) {
     cli::cli_abort("{.arg a} and {.arg b} must have the same grid.",
                    class = "tbimagR_error_input")
@@ -115,6 +118,7 @@ plot_checkerboard <- function(a, b, slice = NULL,
     ggplot2::geom_raster(ggplot2::aes(fill = .data$value)) +
     ggplot2::scale_fill_gradient(low = "black", high = "white",
                                  guide = "none", limits = c(0, 1)) +
+    orientation_letters(plane, da) +
     ggplot2::scale_x_reverse() +
     ggplot2::coord_fixed(expand = FALSE) +
     dark_theme() +
@@ -144,7 +148,8 @@ plot_difference <- function(a, b, slice = NULL,
                             limit = 80, mask = NULL, pixdim = NULL) {
   plane <- rlang::arg_match(plane)
   a <- resolve_image(a, pixdim)
-  b <- resolve_image(b, pixdim %||% a$pixdim)
+  b <- reorient_ras(resolve_image(b, pixdim %||% a$pixdim))
+  a <- reorient_ras(a)
   if (!identical(dim(a$data), dim(b$data))) {
     cli::cli_abort("{.arg a} and {.arg b} must have the same grid.",
                    class = "tbimagR_error_input")
@@ -155,7 +160,7 @@ plot_difference <- function(a, b, slice = NULL,
   db <- slice_frame(b$data, axis, slice, a$pixdim)
   da$value <- pmin(pmax(db$value - da$value, -limit), limit)
   if (!is.null(mask)) {
-    m <- resolve_image(mask, a$pixdim)
+    m <- reorient_ras(resolve_image(mask, a$pixdim))
     if (!identical(dim(m$data), dim(a$data))) {
       cli::cli_abort("{.arg mask} must have the grid of {.arg a}.",
                      class = "tbimagR_error_input")
@@ -168,6 +173,7 @@ plot_difference <- function(a, b, slice = NULL,
     ggplot2::scale_fill_gradient2(low = "#0072B2", mid = "black",
                                   high = "#E69F00", limits = c(-limit, limit),
                                   na.value = "black", name = "HU change") +
+    orientation_letters(plane, da) +
     ggplot2::scale_x_reverse() +
     ggplot2::coord_fixed(expand = FALSE) +
     dark_theme() +

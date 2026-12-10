@@ -26,7 +26,8 @@ tbi_create_project <- function(path,
   rlang::check_required(path)
 
   if (dir.exists(path)) {
-    cli::cli_abort("Directory already exists: {.path {path}}")
+    cli::cli_abort("Directory already exists: {.path {path}}",
+                   class = "tbimagR_error_input")
   }
 
   cli::cli_h1("Creating TBI project: {title}")

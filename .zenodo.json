@@ -1,7 +1,7 @@
 {
   "upload_type": "software",
   "title": "tbimagR: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "<p>tbimagR provides building blocks for CT and MRI analysis in traumatic brain injury research and teaching: the Marshall, Rotterdam, Helsinki and Stockholm CT scores, lesion volumes by voxel count and by the ABC/2 rule, midline shift from landmarks, reader tables with reader agreement, an imaging registry with injury phases, quality control, slice plots, wrappers for BLAST-CT, TotalSegmentator, SynthStrip and SynthSeg, and a catalogue of open datasets. Synthetic head CT phantoms with known lesions let every example run without patient data.</p>",
   "creators": [
     {

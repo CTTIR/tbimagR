@@ -4,19 +4,15 @@
 \alias{filter_evaluable}
 \title{Filter to Evaluable Imaging Sessions}
 \usage{
-filter_evaluable(
-  df,
-  max_artifact = 2,
-  modalities = c("MRT", "CT+MRT"),
-  verbose = TRUE
-)
+filter_evaluable(df, max_artifact = 2, modalities = NULL, verbose = TRUE)
 }
 \arguments{
 \item{df}{Data frame with \code{artifact_grade} and \code{modality} columns.}
 
 \item{max_artifact}{Integer. Maximum artefact grade to include. Default \code{2}.}
 
-\item{modalities}{Character vector. Modalities to include.
+\item{modalities}{Character vector of modalities to keep, e.g.
+\code{c("MRT", "CT+MRT")} for an MRI analysis. \code{NULL} (default) keeps all.
 Default \code{c("MRT", "CT+MRT")}.}
 
 \item{verbose}{Logical. Print exclusion summary. Default \code{TRUE}.}

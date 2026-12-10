@@ -11,9 +11,17 @@
 #'
 #' World coordinates follow the NIfTI convention: millimetres in RAS
 #' orientation, so x increases towards the patient's right, y towards
-#' anterior and z towards superior.
+#' anterior and z towards superior. The array itself may be stored in any
+#' orientation (e.g. LAS); the affine says how. The plots use the affine to
+#' show every image in radiological orientation.
+#'
+#' `read_image()` takes the sform when it is set and the qform otherwise
+#' (as nibabel and FSL do), derives the voxel size from that matrix, drops
+#' trailing dimensions of length 1 and pads 2D images to 3D. A true 4D
+#' image (several volumes) is refused unless `volume` picks one.
 #'
 #' @param path Character. Path to a NIfTI file.
+#' @param volume Integer or `NULL`. For a 4D file, the volume to read.
 #' @param x A numeric or integer array with 2 or 3 dimensions.
 #' @param pixdim Numeric vector of length 3. Voxel size in mm.
 #' @param affine 4 x 4 numeric matrix mapping 0-based voxel indices to
@@ -36,20 +44,39 @@ NULL
 
 #' @rdname tbi_image
 #' @export
-read_image <- function(path) {
+read_image <- function(path, volume = NULL) {
   check_string(path)
   if (!file.exists(path)) {
     cli::cli_abort("File not found: {.path {path}}",
                    class = "tbimagR_error_input")
   }
   nii <- RNifti::readNifti(path)
-  pixdim <- as.numeric(RNifti::pixdim(nii))
-  pixdim <- c(pixdim, rep(1, 3))[1:3]
-  affine <- unclass(RNifti::xform(nii))
+  affine <- unclass(RNifti::xform(nii, useQuaternionFirst = FALSE))
   attributes(affine) <- list(dim = c(4L, 4L))
   data <- as.array(nii)
-  attributes(data) <- list(dim = dim(nii))
-  new_tbi_image(data, pixdim, affine, path)
+  d <- dim(nii)
+  attributes(data) <- list(dim = d)
+  if (length(d) > 3L) {
+    extra <- d[-(1:3)]
+    if (all(extra == 1L)) {
+      dim(data) <- d[1:3]
+    } else if (!is.null(volume)) {
+      if (length(d) != 4L || volume < 1 || volume > d[4]) {
+        cli::cli_abort("{.arg volume} must be between 1 and {d[4]}.",
+                       class = "tbimagR_error_input")
+      }
+      data <- data[, , , volume]
+      dim(data) <- d[1:3]
+    } else {
+      cli::cli_abort(c(
+        "{.path {basename(path)}} has {length(d)} dimensions ({paste(d, collapse = ' x ')}).",
+        "i" = "Choose one volume with {.arg volume}."
+      ), class = "tbimagR_error_input")
+    }
+  } else if (length(d) == 2L) {
+    dim(data) <- c(d, 1L)
+  }
+  new_tbi_image(data, affine_pixdim(affine), affine, path)
 }
 
 #' @rdname tbi_image
@@ -68,9 +95,22 @@ as_tbi_image <- function(x, pixdim = c(1, 1, 1), affine = NULL) {
     cli::cli_abort("{.arg x} must have 2 or 3 dimensions.",
                    class = "tbimagR_error_input")
   }
-  check_pixdim(pixdim)
   if (is.null(affine)) {
+    check_pixdim(pixdim)
     affine <- diag(c(pixdim, 1))
+  } else {
+    check_affine(affine)
+    # The voxel size always follows from the affine, so that volumes,
+    # ABC/2 and plots agree.
+    from_affine <- affine_pixdim(affine)
+    if (!missing(pixdim) &&
+          !isTRUE(all.equal(as.numeric(pixdim), from_affine, tolerance = 1e-3))) {
+      cli::cli_abort(c(
+        "{.arg pixdim} does not match {.arg affine}.",
+        "i" = "The affine gives {format(from_affine, digits = 4)} mm; leave {.arg pixdim} out."
+      ), class = "tbimagR_error_input")
+    }
+    pixdim <- from_affine
   }
   check_affine(affine)
   new_tbi_image(x, as.numeric(pixdim), affine, NA_character_)
@@ -84,7 +124,13 @@ write_image <- function(img, path) {
   nii <- RNifti::asNifti(img$data)
   RNifti::pixdim(nii) <- img$pixdim
   RNifti::sform(nii) <- structure(img$affine, code = 2L)
-  RNifti::qform(nii) <- structure(img$affine, code = 2L)
+  # A qform cannot hold shear (e.g. gantry tilt): set it only for a rigid
+  # matrix with scaling, else leave it unset so the sform is used.
+  if (is_rigid_scaled(img$affine)) {
+    RNifti::qform(nii) <- structure(img$affine, code = 2L)
+  } else {
+    RNifti::qform(nii) <- structure(img$affine, code = 0L)
+  }
   RNifti::writeNifti(nii, path)
   invisible(path)
 }
@@ -172,6 +218,24 @@ resolve_image <- function(x, pixdim = NULL, arg = rlang::caller_arg(x),
   )
 }
 
+# Voxel size (mm) from an affine: in-plane spacing from the first two
+# columns; slice spacing perpendicular to the slice plane, so that for a
+# gantry tilt (shear) the product is still the voxel volume.
+affine_pixdim <- function(affine) {
+  m <- affine[1:3, 1:3, drop = FALSE]
+  p12 <- sqrt(colSums(m[, 1:2]^2))
+  n <- c(m[2, 1] * m[3, 2] - m[3, 1] * m[2, 2],
+         m[3, 1] * m[1, 2] - m[1, 1] * m[3, 2],
+         m[1, 1] * m[2, 2] - m[2, 1] * m[1, 2])
+  as.numeric(c(p12, abs(det(m)) / sqrt(sum(n^2))))
+}
+
+is_rigid_scaled <- function(affine, tol = 1e-4) {
+  m <- affine[1:3, 1:3] %*% diag(1 / affine_pixdim(affine))
+  isTRUE(all.equal(crossprod(m), diag(3), tolerance = tol,
+                   check.attributes = FALSE))
+}
+
 check_pixdim <- function(pixdim, call = rlang::caller_env()) {
   if (!is.numeric(pixdim) || length(pixdim) != 3L || anyNA(pixdim) ||
         any(pixdim <= 0)) {
@@ -206,4 +270,65 @@ as_points <- function(p, call = rlang::caller_env()) {
                    class = "tbimagR_error_input", call = call)
   }
   p
+}
+
+#' Reorient an Image to RAS Storage
+#'
+#' Permutes and flips the voxel array so that array axis 1 runs towards the
+#' patient's right, axis 2 towards anterior and axis 3 towards superior,
+#' and updates the affine so that every voxel keeps its world position.
+#' Images stored in other orientations (e.g. LAS, as written by FSL) then
+#' display and slice the same way as RAS images. Oblique images are
+#' assigned to the nearest axes; nothing is resampled.
+#'
+#' The plot functions call this themselves, so slice numbers in plots
+#' refer to the RAS-ordered array.
+#'
+#' @param img A `tbi_image`, NIfTI path, or array (with `pixdim`).
+#' @param pixdim Numeric vector of length 3 (mm), for plain arrays.
+#' @return A `tbi_image` in RAS storage order.
+#' @export
+#' @examples
+#' las <- as_tbi_image(array(1:24, c(2, 3, 4)), affine = diag(c(-1, 1, 1, 1)))
+#' ras <- reorient_ras(las)
+#' ras$affine
+#' # the same voxel has the same world position
+#' voxel_to_world(las, c(1, 1, 1))
+#' voxel_to_world(ras, c(2, 1, 1))
+reorient_ras <- function(img, pixdim = NULL) {
+  img <- resolve_image(img, pixdim)
+  a <- img$affine[1:3, 1:3, drop = FALSE]
+  # world axis of each array axis: greedy by largest component
+  w <- integer(3)
+  used <- logical(3)
+  for (j in order(-apply(abs(a), 2, max))) {
+    cand <- order(-abs(a[, j]))
+    k <- cand[!used[cand]][1]
+    w[j] <- k
+    used[k] <- TRUE
+  }
+  flip <- vapply(1:3, function(j) a[w[j], j] < 0, logical(1))
+  perm <- order(w)                       # new axis k comes from old axis perm[k]
+  if (identical(perm, 1:3) && !any(flip)) {
+    return(img)
+  }
+  d <- dim(img$data)
+  data <- img$data
+  idx <- lapply(1:3, function(j) if (flip[j]) rev(seq_len(d[j])) else seq_len(d[j]))
+  data <- data[idx[[1]], idx[[2]], idx[[3]], drop = FALSE]
+  data <- aperm(data, perm)
+  aff <- img$affine
+  new <- diag(4)
+  t0 <- aff[1:3, 4]
+  for (k in 1:3) {
+    j <- perm[k]
+    col <- aff[1:3, j]
+    if (flip[j]) {
+      t0 <- t0 + col * (d[j] - 1)
+      col <- -col
+    }
+    new[1:3, k] <- col
+  }
+  new[1:3, 4] <- t0
+  new_tbi_image(data, img$pixdim[perm], new, img$path)
 }

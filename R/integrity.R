@@ -36,7 +36,8 @@ integrity_summary <- function(df, id_cols = NULL) {
   if (!is.null(id_cols)) {
     missing_id_cols <- setdiff(id_cols, names(df))
     if (length(missing_id_cols) > 0) {
-      cli::cli_warn("ID columns not found: {.field {missing_id_cols}}")
+      cli::cli_warn("ID columns not found: {.field {missing_id_cols}}",
+                    class = "tbimagR_warning_input")
     } else {
       dups <- df |>
         dplyr::count(dplyr::across(dplyr::all_of(id_cols))) |>

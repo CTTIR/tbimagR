@@ -16,7 +16,8 @@ compute_bicaudate_index(intercaudate_mm, width_mm)
 
 \item{intercaudate_mm}{Numeric. Minimal intercaudate distance (mm).}
 
-\item{width_mm}{Numeric. Brain or inner skull width at that level (mm).}
+\item{width_mm}{Numeric. Distance between the outer tables of the skull
+at that level (mm).}
 }
 \value{
 Numeric vector of ratios (\code{NA} where the denominator is not
@@ -32,8 +33,9 @@ ventriculomegaly and hydrocephalus.
 maximal internal diameter of the skull on the same axial slice (Evans
 1942). Values above 0.3 are usually taken as ventriculomegaly.
 \item \strong{Bicaudate index}: minimal distance between the caudate nuclei
-divided by the brain (or inner skull) width at the same level.
-Interpret it with age-specific reference values.
+divided by the distance between the outer tables of the skull at the
+same level (Barr et al. 1978). Interpret it with age-specific
+reference values.
 }
 }
 \examples{
@@ -41,6 +43,11 @@ compute_evans_index(frontal_horn_mm = 38, inner_skull_mm = 125)
 compute_bicaudate_index(intercaudate_mm = 15, width_mm = 120)
 }
 \references{
+Barr AN, Heinze WJ, Dobben GD, Valvassori GE, Sugar O
+(1978). Bicaudate index in computerized tomography of Huntington
+disease and cerebral atrophy. \emph{Neurology} 28(11):1196.
+\doi{10.1212/WNL.28.11.1196}
+
 Evans WA (1942). An encephalographic ratio for estimating
 ventricular enlargement and cerebral atrophy. \emph{Archives of Neurology
 and Psychiatry} 47(6):931--937.

@@ -14,7 +14,9 @@ register_images(
   output_dir = NULL,
   threads = getOption("tbimagR.threads", 1L),
   verbose = FALSE,
-  pixdim = NULL
+  pixdim = NULL,
+  estimate_mm = NULL,
+  symmetric = TRUE
 )
 }
 \arguments{
@@ -40,6 +42,19 @@ given.}
 \item{verbose}{Logical. Show the tool output. Default \code{FALSE}.}
 
 \item{pixdim}{Numeric vector of length 3 (mm), for plain arrays.}
+
+\item{estimate_mm}{Numeric or \code{NULL}. With \code{"niftyreg"}: estimate the
+rigid or affine transform (for \code{"nonlinear"}, its affine start) on
+copies of the images block-averaged to voxels of about this size, then
+apply it to the original images. Rigid and affine transforms act in
+world space, so this changes the result very little and makes
+registration of thin-slice CT (e.g. 0.5 mm, 512 x 512 x 300) many
+times faster; 2 mm is a good choice there. \code{NULL} (default) uses the
+full resolution.}
+
+\item{symmetric}{Logical. With \code{"niftyreg"}: symmetric registration
+(default \code{TRUE}), which is more robust but resamples both images in
+every iteration.}
 }
 \value{
 An object of class \code{tbi_registration}: a list with \code{image} (the
@@ -60,8 +75,9 @@ images in the moving space, such as lesion masks.
 Three engines are available:
 \itemize{
 \item \code{"niftyreg"} (default): NiftyReg inside R via the 'RNiftyReg' package
-(Modat et al. 2014). No external tool needed. Rigid, affine and
-nonlinear (free-form deformation).
+(block matching for rigid and affine, Modat et al. 2014; free-form
+deformation for nonlinear, Modat et al. 2010). No external tool
+needed.
 \item \code{"synthmorph"}: FreeSurfer's learned, contrast-agnostic registration
 (Hoffmann et al. 2022), see \code{\link[=synthmorph_register]{synthmorph_register()}}.
 \item \code{"ants"}: ANTs SyN (Avants et al. 2008), see \code{\link[=ants_register]{ants_register()}}.
@@ -94,6 +110,11 @@ lesion_volumes(mask)
 \dontshow{\}) # examplesIf}
 }
 \references{
+Modat M, Ridgway GR, Taylor ZA, et al. (2010). Fast
+free-form deformation using graphics processing units. \emph{Computer
+Methods and Programs in Biomedicine} 98(3):278--284.
+\doi{10.1016/j.cmpb.2009.09.002}
+
 Modat M, Cash DM, Daga P, et al. (2014). Global image
 registration using a symmetric block-matching approach. \emph{Journal of
 Medical Imaging} 1(2):024003. \doi{10.1117/1.JMI.1.2.024003}

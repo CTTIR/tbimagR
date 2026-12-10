@@ -27,7 +27,8 @@ convert_dcm2niix <- function(dicom_dir,
   rlang::check_required(output_dir)
 
   if (!dir.exists(dicom_dir)) {
-    cli::cli_abort("DICOM directory not found: {.path {dicom_dir}}")
+    cli::cli_abort("DICOM directory not found: {.path {dicom_dir}}",
+                   class = "tbimagR_error_input")
   }
 
   dcm2niix_check <- check_dcm2niix(verbose = FALSE)
@@ -35,7 +36,7 @@ convert_dcm2niix <- function(dicom_dir,
     cli::cli_abort(c(
       "dcm2niix is required for DICOM conversion.",
       "i" = "Install from {.url https://github.com/rordenlab/dcm2niix}"
-    ))
+    ), class = "tbimagR_error_tool")
   }
 
   if (!dir.exists(output_dir)) {
@@ -55,7 +56,7 @@ convert_dcm2niix <- function(dicom_dir,
     cli::cli_abort(c(
       "dcm2niix failed with exit code {status} for {.path {dicom_dir}}.",
       "i" = "{utils::tail(log, 3)}"
-    ))
+    ), class = "tbimagR_error_tool")
   }
 
   ext <- if (compress) "\\.nii\\.gz$" else "\\.nii$"
@@ -114,7 +115,8 @@ convert_batch <- function(registry,
   required_cols <- c("pat_id", "session")
   missing_cols <- setdiff(required_cols, names(registry))
   if (length(missing_cols) > 0) {
-    cli::cli_abort("Registry missing columns: {.field {missing_cols}}")
+    cli::cli_abort("Registry missing columns: {.field {missing_cols}}",
+                   class = "tbimagR_error_input")
   }
 
   results <- vector("list", nrow(registry))
@@ -141,7 +143,8 @@ convert_batch <- function(registry,
         status <<- "error"
         if (verbose) {
           cli::cli_warn(
-            "Conversion failed for {pid}/{ses}: {conditionMessage(e)}"
+            "Conversion failed for {pid}/{ses}: {conditionMessage(e)}",
+            class = "tbimagR_warning_tool"
           )
         }
       }

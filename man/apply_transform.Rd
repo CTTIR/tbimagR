@@ -31,8 +31,10 @@ into the grid of the fixed image.
 }
 \details{
 Use \code{interpolation = "nearest"} for label maps and masks so that labels
-stay labels; masks are detected automatically (integer images with few
-distinct values).
+stay labels. With \code{"auto"}, an image counts as a label map when it
+holds only whole numbers and most neighbouring voxels share their value
+(true for masks and parcellations with any number of labels, e.g.
+'SynthSeg' output; not for CT in HU or MRI).
 }
 \examples{
 \dontshow{if (requireNamespace("RNiftyReg", quietly = TRUE)) withAutoprint(\{ # examplesIf}

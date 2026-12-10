@@ -14,7 +14,8 @@ reader_agreement(df, item, method = c("kappa_weighted", "icc"), levels = NULL)
 \item{method}{Character. \code{"kappa_weighted"} or \code{"icc"}.}
 
 \item{levels}{Character. For \code{"kappa_weighted"}: the ordered categories.
-Default: the factor levels of the item, else its sorted unique values.}
+Default: the factor levels of the item; for numeric scores the values
+in numeric order (so that -1 < 2 < 10); else the sorted unique values.}
 }
 \value{
 Tibble with \code{item}, \code{method}, \code{estimate}, \code{n_subjects} and

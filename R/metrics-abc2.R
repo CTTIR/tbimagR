@@ -21,7 +21,14 @@
 #' The slice weights were introduced for irregular haemorrhages. On a smooth
 #' ellipsoid they shorten C to about 0.68 of its height, so the weighted
 #' ABC/2 is about 32 % below the true volume; with `weights = FALSE` ABC/2
-#' equals the ellipsoid volume. The example below shows both.
+#' is close to the ellipsoid volume (about 5 % below it, as 1/2 stands in
+#' for pi/6). The example below shows both.
+#'
+#' `abc2_from_mask()` takes B as the width of the haematoma perpendicular
+#' to A (its extent in that direction). For ellipses and other convex,
+#' symmetric shapes this is the largest diameter perpendicular to A, as
+#' Kothari et al. define it; for crescent or irregular shapes it can be
+#' larger.
 #'
 #' The ellipsoid assumption fits epidural haematomas and round contusions
 #' better than crescent-shaped subdural haematomas, for which ABC/2 tends to
@@ -136,9 +143,12 @@ slice_diameters <- function(slice, pix) {
 #' lesion pixel and the nearest pixel outside the lesion, and is accurate to
 #' about one pixel.
 #'
-#' The Brain Trauma Foundation surgical guidelines use thickness thresholds
-#' of 10 mm for acute subdural and 15 mm for epidural haematoma (Bullock et
-#' al. 2006); a reader's caliper measurement remains the reference.
+#' In the Brain Trauma Foundation surgical guidelines (Bullock et al. 2006)
+#' a thickness above 10 mm is an indication for evacuating an acute
+#' subdural haematoma. For epidural haematoma the main criterion is a
+#' volume above 30 mL; a thickness below 15 mm is one of the conditions for
+#' non-operative management. A reader's caliper measurement remains the
+#' reference.
 #'
 #' @inheritParams abc2_from_mask
 #' @return Numeric. Maximal thickness in mm (0 if the label is absent).

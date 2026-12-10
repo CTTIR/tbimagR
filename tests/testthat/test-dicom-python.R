@@ -60,12 +60,12 @@ test_that("anonymize_dicom empties identifying tags and writes the mapping", {
     "ds = pydicom.dcmread(sys.argv[1])",
     "print(ds.PatientID)",
     "print(repr(str(ds.PatientName)))",
-    "print(repr(str(ds.InstitutionName)))",
+    "print('InstitutionName' in ds)",
     "print(ds.PatientBirthDate == '')",
     sep = "\n"
   )
   out <- system2(py, c("-c", shQuote(code), shQuote(dcm)), stdout = TRUE)
-  expect_equal(out, c("ANON001", "''", "''", "True"))
+  expect_equal(out, c("ANON001", "''", "False", "True"))
 })
 
 test_that("the R and pydicom engines write the same metadata", {
@@ -98,4 +98,26 @@ test_that("files anonymised in R read correctly with pydicom", {
   )
   out <- system2(py, c("-c", shQuote(code), shQuote(dcm)), stdout = TRUE)
   expect_equal(out, c("ANON001", "''", "(8, 8)"))
+})
+
+test_that("the pydicom engine removes the same nested identifiers", {
+  py <- Sys.getenv("PYTHON_BIN", "python3")
+  skip_if_not(check_pydicom(python = py, verbose = FALSE)$available)
+  root <- withr::local_tempdir()
+  dir.create(file.path(root, "pat"))
+  f <- write_identifying_dicom(file.path(root, "pat", "im.dcm"))
+  # pydicom needs a file meta header: prepend one
+  meta <- tbimagR:::dicom_encode_text("(0002,0010)", "UI", "1.2.840.10008.1.2.1", TRUE)
+  len <- c(as.raw(c(2, 0, 0, 0)), charToRaw("UL"), as.raw(c(4, 0)),
+           writeBin(length(meta), raw(), size = 4))
+  body <- readBin(f, "raw", file.size(f))
+  writeBin(c(raw(128), charToRaw("DICM"), len, meta, body), f)
+  suppressMessages(anonymize_dicom(root, file.path(withr::local_tempdir(), "m.csv"),
+                                   engine = "pydicom", python = py))
+  b <- readBin(f, "raw", file.size(f))
+  for (s in c("DOE^JOHN", "HOSP12345", "OTHERID999", "NESTEDID777",
+              "PRIVSECRET", "TOPPRIVATE", "DR^REQUESTING", "ADMIT555",
+              "ACC998877", "NESTED^NAME")) {
+    expect_length(grepRaw(s, b, fixed = TRUE), 0L)
+  }
 })

@@ -30,3 +30,24 @@ test_that("lesion palette and volume plot", {
   expect_error(plot_lesion_volumes(data.frame(x = 1)),
                class = "tbimagR_error_input")
 })
+
+test_that("plot_slice() shows the patient's right on the left for LAS storage", {
+  d <- c(20, 20, 5)
+  m <- array(0L, d)
+  m[1:4, 8:12, 3] <- 1L           # first array columns
+  lab <- tibble::tibble(label = 1L, name = "IPH")
+  x_of_lesion <- function(A) {
+    b <- ggplot2::ggplot_build(plot_slice(as_tbi_image(array(0, d), affine = A),
+                                          as_tbi_image(m, affine = A),
+                                          window = "none", labels = lab))
+    mean(b$data[[2]]$x)
+  }
+  las <- diag(c(-1, 1, 1, 1))     # i = 1 is the patient's right
+  ras <- diag(c(1, 1, 1, 1))      # i = 1 is the patient's left
+  # scale_x_reverse: right of patient = larger negative x = picture left
+  expect_lt(x_of_lesion(las), x_of_lesion(ras))
+  p <- plot_slice(as_tbi_image(array(0, d), affine = las), window = "none")
+  txt <- ggplot2::ggplot_build(p)$data
+  expect_true(any(vapply(txt, function(l) "label" %in% names(l) &&
+                           all(c("R", "L", "A", "P") %in% l$label), logical(1))))
+})

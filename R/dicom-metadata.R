@@ -45,7 +45,8 @@ extract_dicom_metadata <- function(dicom_dir,
   engine <- rlang::arg_match(engine)
 
   if (!dir.exists(dicom_dir)) {
-    cli::cli_abort("DICOM directory not found: {.path {dicom_dir}}")
+    cli::cli_abort("DICOM directory not found: {.path {dicom_dir}}",
+                   class = "tbimagR_error_input")
   }
   if (engine == "r") {
     return(invisible(dicom_metadata_r(dicom_dir, output_csv)))
@@ -56,7 +57,7 @@ extract_dicom_metadata <- function(dicom_dir,
     cli::cli_abort(c(
       "pydicom is required for DICOM metadata extraction.",
       "i" = "Install with: {.code pip install pydicom}"
-    ))
+    ), class = "tbimagR_error_tool")
   }
 
   script <- system.file(
@@ -65,7 +66,8 @@ extract_dicom_metadata <- function(dicom_dir,
   )
   if (!nzchar(script)) {
     cli::cli_abort(
-      "Bundled Python script not found. Is tbimagR installed correctly?"
+      "Bundled Python script not found. Is tbimagR installed correctly?",
+      class = "tbimagR_error_tool"
     )
   }
 
@@ -82,7 +84,8 @@ extract_dicom_metadata <- function(dicom_dir,
 
   if (exit_code != 0L) {
     cli::cli_abort(
-      "DICOM metadata extraction failed with exit code {exit_code}."
+      "DICOM metadata extraction failed with exit code {exit_code}.",
+      class = "tbimagR_error_tool"
     )
   }
 
@@ -116,7 +119,8 @@ dicom_metadata_r <- function(dicom_dir, output_csv) {
         if (!is.null(hdr)) break
       }
       if (is.null(hdr)) {
-        cli::cli_warn("No DICOM found in {.path {ses}}")
+        cli::cli_warn("No DICOM found in {.path {ses}}",
+                      class = "tbimagR_warning_dicom")
         next
       }
       vals <- vapply(names(dicom_metadata_fields), function(k) {
@@ -142,7 +146,8 @@ dicom_metadata_r <- function(dicom_dir, output_csv) {
     }
   }
   if (length(rows) == 0L) {
-    cli::cli_warn("No DICOM metadata extracted.")
+    cli::cli_warn("No DICOM metadata extracted.",
+                  class = "tbimagR_warning_dicom")
     return(output_csv)
   }
   dir.create(dirname(output_csv), recursive = TRUE, showWarnings = FALSE)

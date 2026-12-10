@@ -64,7 +64,8 @@ create_registry <- function(dicom_meta,
   required_cols <- c("pat_id", "session", "study_date", "modality")
   missing_cols <- setdiff(required_cols, names(dicom_meta))
   if (length(missing_cols) > 0) {
-    cli::cli_abort("DICOM metadata missing columns: {.field {missing_cols}}")
+    cli::cli_abort("DICOM metadata missing columns: {.field {missing_cols}}",
+                   class = "tbimagR_error_input")
   }
 
   trauma <- parse_date_time(trauma_dates)
@@ -78,7 +79,8 @@ create_registry <- function(dicom_meta,
       paste(
         "No trauma date for {.val {no_date}};",
         "their time since trauma and phase are NA."
-      )
+      ),
+      class = "tbimagR_warning_input"
     )
   }
   idx <- match(ids, names(trauma_dates))

@@ -33,13 +33,14 @@ readings in a table with one row per patient, session and reader:
    \code{pat_id}, \code{session} \tab identifiers \cr
    \code{reader_id}, \code{read_type} \tab who read it; \code{"central"}, \code{"local"} or \code{"automated"} \cr
    \code{cisterns} \tab basal cisterns \code{"present"}, \code{"compressed"} or \code{"absent"} \cr
+   \code{suprasellar} \tab optional: suprasellar cistern for the Helsinki score (same levels); if absent, \code{cisterns} is used \cr
    \code{midline_shift_mm} \tab midline shift in mm (magnitude) \cr
    \code{edh}, \code{sdh}, \code{ich}, \code{ivh}, \code{tsah} \tab lesion types present (\code{TRUE}/\code{FALSE}) \cr
    \code{mass_ml} \tab volume of the largest high- or mixed-density lesion (mL) \cr
    \code{evacuated} \tab a mass lesion was surgically evacuated \cr
    \code{any_pathology} \tab any acute intracranial finding \cr
    \code{convexity_sah_mm}, \code{basal_sah_mm} \tab thickness of tSAH over the convexity and in the basal cisterns (mm; 0 if none) \cr
-   \code{dai} \tab signs of diffuse axonal injury in basal ganglia, corpus callosum or brainstem \cr
+   \code{dai} \tab signs of diffuse axonal injury in basal ganglia, splenium or brainstem (Stockholm score) \cr
    \code{bilateral_sdh} \tab subdural haematomas on both sides \cr
    \code{notes} \tab free text \cr
 }

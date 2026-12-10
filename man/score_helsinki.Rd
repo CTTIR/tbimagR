@@ -34,10 +34,14 @@ et al. (2017):
    Mass lesion type, if present \tab SDH 2, ICH/contusion 2, EDH -3 \cr
    Mass lesion size \tab haematoma volume > 25 mL: 2 \cr
    Intraventricular haemorrhage \tab present: 3 \cr
-   Basal cisterns \tab normal 0, compressed 1, absent 5 \cr
+   Suprasellar cistern \tab normal 0, compressed 1, absent 5 \cr
    Total \tab sum (range -3 to 14) \cr
 }
 
+
+Raj et al. grade the suprasellar cistern. \code{cisterns} takes that reading;
+\code{\link[=score_all]{score_all()}} uses the column \code{suprasellar} of the reader table when it
+exists and otherwise the basal-cistern reading (\code{cisterns}) as a proxy.
 
 The points of the lesion types add up when several are present; this is
 what the published range of -3 to 14 implies (the maximum of 14 needs

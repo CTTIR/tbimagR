@@ -4,10 +4,11 @@
 #' pellucidum from the ideal midline, on the axial slice at the level of
 #' the foramen of Monro. The ideal midline is the line through the
 #' anterior and posterior attachments of the falx cerebri (or the midpoints
-#' of the inner table in front and behind). This follows the
-#' definition of the NINDS TBI Common Data Elements (Duhaime et al. 2010)
-#' and of the Marshall classification, where a shift of more than 5 mm
-#' counts.
+#' of the inner table in front and behind). It is the same quantity as the
+#' A/2 - B measurement of the Brain Trauma Foundation guidelines used in
+#' CENTER-TBI (Meeuws et al. 2020); the NINDS TBI Common Data Elements
+#' (Duhaime et al. 2010) record it in mm with its direction. A shift of more
+#' than 5 mm counts in the Marshall and Rotterdam scores.
 #'
 #' Points are taken in world coordinates (mm, RAS) or in voxel indices of
 #' `img`. The distance is measured in the axial (x-y) plane, so points
@@ -27,6 +28,11 @@
 #'   elements in radiologic imaging of traumatic brain injury. *Archives of
 #'   Physical Medicine and Rehabilitation* 91(11):1661--1666.
 #'   \doi{10.1016/j.apmr.2010.07.238}
+#'
+#'   Meeuws S, Yue JK, Huijben JA, et al. (2020). Common data elements:
+#'   critical assessment of harmonization between current multi-center
+#'   traumatic brain injury studies. *Journal of Neurotrauma*
+#'   37(11):1283--1290. \doi{10.1089/neu.2019.6867}
 #' @seealso [midline_shift_from_landmarks()] for a landmark table.
 #' @export
 #' @examples
@@ -154,16 +160,23 @@ midline_shift_from_landmarks <- function(landmarks, images = NULL) {
 #'   maximal internal diameter of the skull on the same axial slice (Evans
 #'   1942). Values above 0.3 are usually taken as ventriculomegaly.
 #' - **Bicaudate index**: minimal distance between the caudate nuclei
-#'   divided by the brain (or inner skull) width at the same level.
-#'   Interpret it with age-specific reference values.
+#'   divided by the distance between the outer tables of the skull at the
+#'   same level (Barr et al. 1978). Interpret it with age-specific
+#'   reference values.
 #'
 #' @param frontal_horn_mm Numeric. Maximal width of the frontal horns (mm).
 #' @param inner_skull_mm Numeric. Maximal internal skull diameter (mm).
 #' @param intercaudate_mm Numeric. Minimal intercaudate distance (mm).
-#' @param width_mm Numeric. Brain or inner skull width at that level (mm).
+#' @param width_mm Numeric. Distance between the outer tables of the skull
+#'   at that level (mm).
 #' @return Numeric vector of ratios (`NA` where the denominator is not
 #'   positive).
-#' @references Evans WA (1942). An encephalographic ratio for estimating
+#' @references Barr AN, Heinze WJ, Dobben GD, Valvassori GE, Sugar O
+#'   (1978). Bicaudate index in computerized tomography of Huntington
+#'   disease and cerebral atrophy. *Neurology* 28(11):1196.
+#'   \doi{10.1212/WNL.28.11.1196}
+#'
+#'   Evans WA (1942). An encephalographic ratio for estimating
 #'   ventricular enlargement and cerebral atrophy. *Archives of Neurology
 #'   and Psychiatry* 47(6):931--937.
 #'   \doi{10.1001/archneurpsyc.1942.02290060069004}

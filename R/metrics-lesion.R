@@ -84,6 +84,12 @@ lesion_volumes <- function(mask, labels = tbi_labels("tbimagR"),
   voxel_ml <- voxel_volume_mm3(img) / 1000
 
   present <- sort(unique(as.vector(data[!is.na(data) & data != 0])))
+  if (any(present != round(present))) {
+    cli::cli_abort(c(
+      "The mask holds non-integer values ({.val {utils::head(present[present != round(present)], 3)}}).",
+      "i" = "Masks must hold whole-number labels; resample masks with nearest-neighbour interpolation."
+    ), class = "tbimagR_error_input")
+  }
   extra <- setdiff(present, labels$label)
   if (length(extra) > 0) {
     cli::cli_inform(

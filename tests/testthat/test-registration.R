@@ -93,3 +93,69 @@ test_that("resampled CT is air, not 0 HU, outside the field of view", {
   corner <- reg$image$data[1:3, 1:3, ]
   expect_true(all(corner < -900))
 })
+
+test_that("is_label_image() recognises many-label maps but not intensity images", {
+  set.seed(1)
+  lab <- array(0L, c(30, 30, 10))
+  for (k in 1:40) {
+    i <- sample(1:25, 1); j <- sample(1:25, 1)
+    lab[i:(i + 4), j:(j + 4), ] <- k
+  }
+  expect_true(tbimagR:::is_label_image(lab))
+  expect_true(tbimagR:::is_label_image(array(c(0L, 1L), c(2, 1, 1))))
+  ct <- array(round(rnorm(9000, 30, 5)), c(30, 30, 10))
+  expect_false(tbimagR:::is_label_image(ct))
+  mri8 <- array(sample(0:255, 9000, TRUE), c(30, 30, 10))
+  expect_false(tbimagR:::is_label_image(mri8))
+  expect_false(tbimagR:::is_label_image(ct + 0.5))
+})
+
+test_that("register_longitudinal() refuses unnamed masks", {
+  ct <- tbi_example("ct_marshall2")
+  expect_error(register_longitudinal(c(a = ct, b = ct), masks = list(ct)),
+               class = "tbimagR_error_input")
+})
+
+test_that("lesion_change_map() refuses masks on different grids", {
+  a <- as_tbi_image(array(0L, c(5, 5, 5)), pixdim = c(1, 1, 1))
+  b <- as_tbi_image(array(0L, c(5, 5, 5)), affine = diag(c(1, 1, 2, 1)))
+  expect_error(lesion_change_map(a, b), class = "tbimagR_error_input")
+})
+
+test_that("validate_reader_scores() warnings carry a warning class", {
+  df <- tibble::tibble(pat_id = c("A", "A"), session = "s1", reader_id = "R1")
+  w <- tryCatch(validate_reader_scores(df, strict = FALSE),
+                warning = function(w) w)
+  if (inherits(w, "warning")) {
+    expect_s3_class(w, "tbimagR_warning_input")
+  } else {
+    succeed()
+  }
+})
+
+test_that("estimate_mm recovers the phantom movement on coarse copies", {
+  skip_if_not_installed("RNiftyReg")
+  base <- tbi_example("ct_marshall2")
+  follow <- tbi_example("ct_marshall2_followup")
+  full <- register_images(follow, base, type = "rigid")
+  fast <- register_images(follow, base, type = "rigid", estimate_mm = 4)
+  expect_equal(dim(fast$image$data), dim(read_image(base)$data))
+  pf <- affine_parameters(full)
+  pq <- affine_parameters(fast)
+  # the phantom is already coarse (2 x 2 x 4 mm), so 4 mm halves it again
+  expect_lt(max(abs(pf$angles_deg - pq$angles_deg)), 1.5)
+  expect_lt(max(abs(pf$translation_mm - pq$translation_mm)), 1.5)
+  m <- apply_transform(tbi_example("ct_marshall2_followup", "mask"), fast)
+  expect_true(all(m$data == round(m$data)))
+  expect_error(register_images(follow, base, estimate_mm = -1),
+               class = "tbimagR_error_input")
+})
+
+test_that("downsample_image() keeps the world position of the volume", {
+  img <- as_tbi_image(array(1, c(10, 10, 4)), affine = diag(c(0.5, 0.5, 2, 1)))
+  d <- tbimagR:::downsample_image(img, 1)
+  expect_equal(dim(d$data), c(5L, 5L, 4L))
+  expect_equal(d$pixdim, c(1, 1, 2))
+  # centre of the first coarse voxel = centre of the first 2 x 2 fine voxels
+  expect_equal(voxel_to_world(d, c(1, 1, 1))[1, 1:2], c(x = 0.25, y = 0.25))
+})

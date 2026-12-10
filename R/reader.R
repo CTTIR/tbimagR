@@ -8,13 +8,14 @@
 #' | `pat_id`, `session` | identifiers |
 #' | `reader_id`, `read_type` | who read it; `"central"`, `"local"` or `"automated"` |
 #' | `cisterns` | basal cisterns `"present"`, `"compressed"` or `"absent"` |
+#' | `suprasellar` | optional: suprasellar cistern for the Helsinki score (same levels); if absent, `cisterns` is used |
 #' | `midline_shift_mm` | midline shift in mm (magnitude) |
 #' | `edh`, `sdh`, `ich`, `ivh`, `tsah` | lesion types present (`TRUE`/`FALSE`) |
 #' | `mass_ml` | volume of the largest high- or mixed-density lesion (mL) |
 #' | `evacuated` | a mass lesion was surgically evacuated |
 #' | `any_pathology` | any acute intracranial finding |
 #' | `convexity_sah_mm`, `basal_sah_mm` | thickness of tSAH over the convexity and in the basal cisterns (mm; 0 if none) |
-#' | `dai` | signs of diffuse axonal injury in basal ganglia, corpus callosum or brainstem |
+#' | `dai` | signs of diffuse axonal injury in basal ganglia, splenium or brainstem (Stockholm score) |
 #' | `bilateral_sdh` | subdural haematomas on both sides |
 #' | `notes` | free text |
 #'
@@ -103,10 +104,12 @@ validate_reader_scores <- function(df, strict = TRUE) {
     }
   }
   if (length(issues) > 0) {
-    fun <- if (strict) cli::cli_abort else cli::cli_warn
-    fun(c("Reader scores failed validation:",
-          stats::setNames(issues, rep("x", length(issues)))),
-        class = "tbimagR_error_input")
+    msg <- c("Reader scores failed validation:",
+             stats::setNames(issues, rep("x", length(issues))))
+    if (strict) {
+      cli::cli_abort(msg, class = "tbimagR_error_input")
+    }
+    cli::cli_warn(msg, class = "tbimagR_warning_input")
   }
   invisible(df)
 }
@@ -129,7 +132,8 @@ score_all <- function(df) {
   )
   df$helsinki <- score_helsinki(
     sdh = flag(df$sdh), ich = flag(df$ich), edh = flag(df$edh),
-    mass_gt25 = df$mass_ml > 25, ivh = ivh, cisterns = df$cisterns
+    mass_gt25 = df$mass_ml > 25, ivh = ivh,
+    cisterns = if ("suprasellar" %in% names(df)) df$suprasellar else df$cisterns
   )
   df$stockholm_tsah <- stockholm_tsah_score(
     convexity_mm = df$convexity_sah_mm, basal_mm = df$basal_sah_mm, ivh = ivh
@@ -158,7 +162,8 @@ score_all <- function(df) {
 #' @param item Character. Column to compare.
 #' @param method Character. `"kappa_weighted"` or `"icc"`.
 #' @param levels Character. For `"kappa_weighted"`: the ordered categories.
-#'   Default: the factor levels of the item, else its sorted unique values.
+#'   Default: the factor levels of the item; for numeric scores the values
+#'   in numeric order (so that -1 < 2 < 10); else the sorted unique values.
 #' @return Tibble with `item`, `method`, `estimate`, `n_subjects` and
 #'   `n_readers`.
 #' @references Shrout PE, Fleiss JL (1979). Intraclass correlations: uses in
@@ -198,7 +203,13 @@ reader_agreement <- function(df, item, method = c("kappa_weighted", "icc"),
                      class = "tbimagR_error_input")
     }
     levels <- levels %||%
-      if (is.factor(vals)) levels(vals) else sort(unique(as.character(vals)))
+      if (is.factor(vals)) {
+        levels(vals)
+      } else if (is.numeric(vals)) {
+        as.character(sort(unique(vals[!is.na(vals)])))   # numeric order
+      } else {
+        sort(unique(as.character(vals)))
+      }
     r1 <- factor(as.character(vals[idx[, 1]]), levels = levels)
     r2 <- factor(as.character(vals[idx[, 2]]), levels = levels)
     est <- kappa_quadratic(r1, r2)

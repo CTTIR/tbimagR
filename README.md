@@ -89,8 +89,9 @@ plot_montage(long$image[[2]], change$map, labels = change$labels)
 
 | Module | Key functions | Description |
 |--------|---------------|-------------|
-| **Images** | `read_image()`, `write_image()`, `voxel_to_world()` | NIfTI input and output with world coordinates |
-| **Lesion metrics** | `lesion_volumes()`, `abc2_from_mask()`, `lesion_thickness()`, `contusion_progression()` | Voxel volume, ABC/2, thickness, progression |
+| **Images** | `read_image()`, `write_image()`, `voxel_to_world()`, `reorient_ras()` | NIfTI input and output with world coordinates; any storage orientation |
+| **Lesion metrics** | `lesion_volumes()`, `abc2_from_mask()`, `lesion_thickness()`, `contusion_progression()`, `clean_lesion_mask()` | Voxel volume, ABC/2, thickness, progression with explicit definitions, cleaning of tool masks |
+| **Segmentation agreement** | `segmentation_agreement()` | Dice, HD95, surface Dice and volume difference between two masks |
 | **CT scores** | `score_marshall()`, `score_rotterdam()`, `score_helsinki()`, `score_stockholm()`, `score_fisher()`, `score_graeb()` | Published CT classifications |
 | **Geometry** | `compute_midline_shift()`, `midline_shift_from_landmarks()`, `compute_evans_index()` | Landmark measurements |
 | **Reader tables** | `validate_reader_scores()`, `score_all()`, `reader_agreement()` | Radiologist readings, all scores, agreement |

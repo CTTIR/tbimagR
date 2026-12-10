@@ -1,3 +1,31 @@
+# tbimagR 0.3.0
+
+Refinement after a code and science audit and a test on real head CTs
+(Seg-CQ500, StrokeColombia, BHSD, `dcm_qa_ct`).
+
+## Bug fixes
+
+* Slice plots now honour the image orientation: every image is put in RAS order with the new `reorient_ras()` before plotting, so the patient's right is on the left of the picture also for LAS-stored files (FSL style, most CQ500 scans). Letters at the panel edges show the orientation. Before, such images were shown left-right mirrored.
+* `reader_agreement()` ordered numeric scores as text, which gave a wrong weighted kappa for Helsinki, Graeb and other scores with negative or two-digit values. Numeric scores are now ordered numerically.
+* `anonymize_dicom()` follows the people and places part of the DICOM PS3.15 Basic Profile in both engines: identifiers are removed at every sequence depth (other patient IDs, request attributes, admission ID, requesting physician, military rank, comments, and more), private tags and group lengths are dropped at every depth, `PatientIdentityRemoved` is set, and DICOMDIR files are reported instead of left silently. Dates and UIDs are kept and documented as such.
+* `read_image()` takes the sform when set (as nibabel and FSL do), derives the voxel size from it (with the slice spacing perpendicular to the slice plane, so a gantry tilt keeps the right voxel volume), drops trailing singleton dimensions, pads 2D images and refuses 4D images unless `volume` picks one. `write_image()` keeps sheared affines exactly.
+* `as_tbi_image(x, affine = )` takes the voxel size from the affine; ABC/2, thickness and plots no longer use a default of 1 mm.
+* `apply_transform(interpolation = "auto")` recognises label maps with any number of labels (e.g. SynthSeg), so they are resampled by nearest neighbour.
+* `filter_evaluable()` keeps all modalities by default; before, CT-only sessions were dropped.
+* `ct_brain_mask()` limits the growth step to `extra_mm` on every axis (before, up to three slices on 5 mm CT).
+* `lesion_volumes()` refuses non-integer mask values; `register_longitudinal()` refuses unnamed masks; `lesion_change_map()` checks that both masks share the grid.
+* Every error and warning now has a `tbimagR_*` condition class.
+
+## Changes
+
+* `contusion_progression()` gains the presets `"pct33"`, `"pct33_or_6ml"`, `"pct33_or_12.5ml"` (Dowlatshahi et al. 2011) and `"abs5"`, and `strict = TRUE` for "more than" definitions. A new lesion counts as progression only if it reaches an absolute threshold, when one is set.
+* New `segmentation_agreement()`: Dice, Jaccard, HD95, average surface distance, normalised surface Dice and volume difference between two masks (Metrics Reloaded).
+* New `clean_lesion_mask()`: removes components below a volume per label and clips to a brain mask, with a record of what was removed.
+* `register_images()` gains `estimate_mm`, which estimates rigid and affine transforms (and the affine start of a nonlinear one) on block-averaged copies and applies them to the original images: much faster on thin-slice CT. `symmetric` can be switched off. `affine_parameters()` takes a registration directly.
+* Dataset catalogue: StrokeColombia, STBI (serial TBI CT with outcome, embargoed until mid-2027), `dcm_qa_ct` and the Rorden CT template added; CQ500 now via its Hugging Face mirror, BHSD with its new location and licence note, PhysioNet CT-ICH access updated.
+* `score_all()` uses an optional `suprasellar` column for the Helsinki score (Raj et al. grade the suprasellar cistern), with `cisterns` as proxy.
+* Documentation: bicaudate index after Barr et al. (1978) with the outer-table width; nonlinear registration cites Modat et al. (2010); midline shift relates to the A/2 - B measurement; ABC/2 notes on B and on the unweighted rule; the CT brain mask cites its own validation instead of claiming Muschelli's validated pipeline; epidural thresholds of the BTF guideline.
+
 # tbimagR 0.2.0
 
 * Skull stripping of head CT in R: `ct_brain_mask()` (thresholds and morphology after Muschelli et al. 2015; keeps haematomas next to the skull) and `skull_strip()`.

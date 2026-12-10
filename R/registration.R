@@ -9,8 +9,9 @@
 #' Three engines are available:
 #'
 #' - `"niftyreg"` (default): NiftyReg inside R via the 'RNiftyReg' package
-#'   (Modat et al. 2014). No external tool needed. Rigid, affine and
-#'   nonlinear (free-form deformation).
+#'   (block matching for rigid and affine, Modat et al. 2014; free-form
+#'   deformation for nonlinear, Modat et al. 2010). No external tool
+#'   needed.
 #' - `"synthmorph"`: FreeSurfer's learned, contrast-agnostic registration
 #'   (Hoffmann et al. 2022), see [synthmorph_register()].
 #' - `"ants"`: ANTs SyN (Avants et al. 2008), see [ants_register()].
@@ -44,6 +45,17 @@
 #'   head CT). External tools use their own default unless `threads` is
 #'   given.
 #' @param verbose Logical. Show the tool output. Default `FALSE`.
+#' @param estimate_mm Numeric or `NULL`. With `"niftyreg"`: estimate the
+#'   rigid or affine transform (for `"nonlinear"`, its affine start) on
+#'   copies of the images block-averaged to voxels of about this size, then
+#'   apply it to the original images. Rigid and affine transforms act in
+#'   world space, so this changes the result very little and makes
+#'   registration of thin-slice CT (e.g. 0.5 mm, 512 x 512 x 300) many
+#'   times faster; 2 mm is a good choice there. `NULL` (default) uses the
+#'   full resolution.
+#' @param symmetric Logical. With `"niftyreg"`: symmetric registration
+#'   (default `TRUE`), which is more robust but resamples both images in
+#'   every iteration.
 #' @param pixdim Numeric vector of length 3 (mm), for plain arrays.
 #' @return An object of class `tbi_registration`: a list with `image` (the
 #'   moving image in the fixed grid, a `tbi_image`), `transform` (for
@@ -51,7 +63,12 @@
 #'   transform files), `method`, `type`, `fixed` (the fixed image header,
 #'   used as reference grid) and `affine` (the 4 x 4 world-space matrix for
 #'   rigid and affine registrations with niftyreg, else `NULL`).
-#' @references Modat M, Cash DM, Daga P, et al. (2014). Global image
+#' @references Modat M, Ridgway GR, Taylor ZA, et al. (2010). Fast
+#'   free-form deformation using graphics processing units. *Computer
+#'   Methods and Programs in Biomedicine* 98(3):278--284.
+#'   \doi{10.1016/j.cmpb.2009.09.002}
+#'
+#'   Modat M, Cash DM, Daga P, et al. (2014). Global image
 #'   registration using a symmetric block-matching approach. *Journal of
 #'   Medical Imaging* 1(2):024003. \doi{10.1117/1.JMI.1.2.024003}
 #'
@@ -82,7 +99,8 @@ register_images <- function(moving, fixed,
                             fixed_mask = NULL, moving_mask = NULL,
                             output_dir = NULL,
                             threads = getOption("tbimagR.threads", 1L),
-                            verbose = FALSE, pixdim = NULL) {
+                            verbose = FALSE, pixdim = NULL,
+                            estimate_mm = NULL, symmetric = TRUE) {
   type <- rlang::arg_match(type)
   method <- rlang::arg_match(method)
   moving <- resolve_image(moving, pixdim)
@@ -91,28 +109,52 @@ register_images <- function(moving, fixed,
   if (method == "niftyreg") {
     rlang::check_installed("RNiftyReg", "for registration with NiftyReg")
     scope <- if (type == "nonlinear") "nonlinear" else type
-    args <- list(
-      source = to_nifti(moving), target = to_nifti(fixed),
-      scope = scope, symmetric = TRUE
-    )
-    if (!is.null(fixed_mask)) {
-      args$targetMask <- to_nifti(resolve_image(fixed_mask, fixed$pixdim))
+    fmask <- if (!is.null(fixed_mask)) resolve_image(fixed_mask, fixed$pixdim)
+    mmask <- if (!is.null(moving_mask)) resolve_image(moving_mask, moving$pixdim)
+    niftyreg_args <- function(mov, fix, mm, fm, scope) {
+      a <- list(source = to_nifti(mov), target = to_nifti(fix),
+                scope = scope, symmetric = isTRUE(symmetric))
+      if (!is.null(fm)) a$targetMask <- to_nifti(fm)
+      if (!is.null(mm)) a$sourceMask <- to_nifti(mm)
+      if (!is.null(threads)) a$threads <- as.integer(threads)
+      a
     }
-    if (!is.null(moving_mask)) {
-      args$sourceMask <- to_nifti(resolve_image(moving_mask, moving$pixdim))
+    # Rigid and affine transforms act in world space, so they can be
+    # estimated on coarser copies of the images and then used on the
+    # original grids.
+    linear_scope <- if (type == "nonlinear") "affine" else type
+    if (!is.null(estimate_mm)) {
+      check_estimate_mm(estimate_mm)
+      est <- do.call(RNiftyReg::niftyreg, niftyreg_args(
+        downsample_image(moving, estimate_mm),
+        downsample_image(fixed, estimate_mm),
+        if (!is.null(mmask)) downsample_image(mmask, estimate_mm, mask = TRUE),
+        if (!is.null(fmask)) downsample_image(fmask, estimate_mm, mask = TRUE),
+        linear_scope
+      ))
+      linear <- RNiftyReg::asAffine(world_affine(RNiftyReg::forward(est)),
+                                    source = to_nifti(moving),
+                                    target = to_nifti(fixed))
+    } else {
+      linear <- NULL
     }
-    if (!is.null(threads)) args$threads <- as.integer(threads)
+    args <- niftyreg_args(moving, fixed, mmask, fmask, scope)
     if (type == "nonlinear") {
       # Initialise the deformation with an affine step.
-      init <- do.call(RNiftyReg::niftyreg,
-                      utils::modifyList(args, list(scope = "affine")))
-      args$init <- RNiftyReg::forward(init)
+      if (is.null(linear)) {
+        init <- do.call(RNiftyReg::niftyreg,
+                        utils::modifyList(args, list(scope = "affine")))
+        linear <- RNiftyReg::forward(init)
+      }
+      args$init <- linear
+      reg <- do.call(RNiftyReg::niftyreg, args)
+    } else {
+      reg <- linear %||% do.call(RNiftyReg::niftyreg, args)
     }
-    reg <- do.call(RNiftyReg::niftyreg, args)
     out_img <- from_nifti(niftyreg_resample(reg, moving, nearest = FALSE),
                           fixed)
     aff <- if (type != "nonlinear") {
-      world_affine(RNiftyReg::forward(reg))
+      world_affine(niftyreg_forward(reg))
     }
     transform <- reg
   } else {
@@ -173,8 +215,10 @@ print.tbi_registration <- function(x, ...) {
 #' into the grid of the fixed image.
 #'
 #' Use `interpolation = "nearest"` for label maps and masks so that labels
-#' stay labels; masks are detected automatically (integer images with few
-#' distinct values).
+#' stay labels. With `"auto"`, an image counts as a label map when it
+#' holds only whole numbers and most neighbouring voxels share their value
+#' (true for masks and parcellations with any number of labels, e.g.
+#' 'SynthSeg' output; not for CT in HU or MRI).
 #'
 #' @param x Image in the moving space: `tbi_image`, NIfTI path or array.
 #' @param registration A `tbi_registration` from [register_images()].
@@ -245,7 +289,8 @@ apply_transform <- function(x, registration,
 #' skews. For a rigid registration of two scans of one patient this shows
 #' how far the head moved between the scans.
 #'
-#' @param affine A 4 x 4 matrix.
+#' @param affine A 4 x 4 matrix, or a `tbi_registration` from a rigid or
+#'   affine [register_images()] with `method = "niftyreg"`.
 #' @return A list with `angles_deg` (rotation about x, y and z in degrees),
 #'   `translation_mm`, `scales` and `skews`.
 #' @export
@@ -254,6 +299,15 @@ apply_transform <- function(x, registration,
 #' a[1:3, 4] <- c(5, -2, 3)
 #' affine_parameters(a)
 affine_parameters <- function(affine) {
+  if (inherits(affine, "tbi_registration")) {
+    if (is.null(affine$affine)) {
+      cli::cli_abort(
+        "This registration has no affine matrix (nonlinear or external engine).",
+        class = "tbimagR_error_input"
+      )
+    }
+    affine <- affine$affine
+  }
   check_affine(affine)
   m <- affine[1:3, 1:3]
   # QR-like decomposition: m = R %*% S with R a rotation.
@@ -291,22 +345,52 @@ to_nifti <- function(img) {
   nii <- RNifti::asNifti(img$data)
   RNifti::pixdim(nii) <- img$pixdim
   RNifti::sform(nii) <- structure(img$affine, code = 2L)
-  RNifti::qform(nii) <- structure(img$affine, code = 2L)
+  RNifti::qform(nii) <- structure(img$affine,
+                                  code = if (is_rigid_scaled(img$affine)) 2L else 0L)
   nii
 }
 
 # Resample with a NiftyReg transform. Voxels that come from outside the
 # moving image get its lowest value (air in CT, -1024 HU) rather than 0,
 # which would look like brain tissue.
+# The forward transform of a NiftyReg result, or the affine itself.
+niftyreg_forward <- function(transform) {
+  if (inherits(transform, "niftyreg")) RNiftyReg::forward(transform) else
+    transform
+}
+
+# A block-averaged copy of an image with voxels of about `mm` (never
+# finer than the original); masks are thresholded at one half.
+downsample_image <- function(img, mm, mask = FALSE) {
+  block <- pmax(1L, as.integer(round(mm / img$pixdim)))
+  if (all(block == 1L)) return(img)
+  x <- img$data
+  x[is.na(x)] <- if (mask) 0 else min(x, na.rm = TRUE)
+  data <- block_reduce(x, block)
+  if (mask) data <- array(as.integer(data >= 0.5), dim(data))
+  aff <- img$affine
+  new <- aff
+  new[1:3, 1:3] <- aff[1:3, 1:3] %*% diag(block, 3)
+  new[1:3, 4] <- (aff %*% c((block - 1) / 2, 1))[1:3]
+  new_tbi_image(data, affine_pixdim(new), new, NA_character_)
+}
+
+check_estimate_mm <- function(x, call = rlang::caller_env()) {
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || x <= 0) {
+    cli::cli_abort("{.arg estimate_mm} must be one positive number (mm).",
+                   class = "tbimagR_error_input", call = call)
+  }
+}
+
 niftyreg_resample <- function(transform, img, nearest) {
   if (nearest) {
-    return(RNiftyReg::applyTransform(RNiftyReg::forward(transform),
+    return(RNiftyReg::applyTransform(niftyreg_forward(transform),
                                      to_nifti(img), interpolation = 0L))
   }
   lo <- min(img$data, na.rm = TRUE)
   shifted <- img
   shifted$data <- img$data - lo
-  res <- RNiftyReg::applyTransform(RNiftyReg::forward(transform),
+  res <- RNiftyReg::applyTransform(niftyreg_forward(transform),
                                    to_nifti(shifted), interpolation = 1L)
   as.array(res) + lo
 }
@@ -331,9 +415,29 @@ world_affine <- function(transform) {
 }
 
 is_label_image <- function(x) {
-  v <- x[!is.na(x)]
-  if (!length(v)) return(FALSE)
-  all(v == round(v)) && length(unique(v[seq_len(min(length(v), 1e6))])) <= 32
+  n <- length(x)
+  # a fixed, evenly spaced sample keeps this fast on 512 x 512 x 300 CT
+  idx <- if (n > 2e6) unique(round(seq(1, n, length.out = 2e6))) else seq_len(n)
+  v <- x[idx]
+  v <- v[!is.na(v)]
+  if (!length(v) || any(v != round(v))) return(FALSE)
+  if (length(unique(v)) <= 2L) {
+    return(TRUE)                     # binary mask
+  }
+  d <- dim(x)
+  if (is.null(d) || d[1] < 2L) {
+    return(length(unique(v)) <= 32L)
+  }
+  # Label maps are piecewise constant: away from the most common value
+  # (background), neighbours along axis 1 nearly always agree. Intensity
+  # images (CT in HU, MRI) are noisy, so they rarely do.
+  i <- idx[idx %% d[1] != 0]         # voxels with a neighbour at i + 1
+  a <- x[i]
+  b <- x[i + 1]
+  bg <- as.numeric(names(which.max(table(v))))
+  keep <- !is.na(a) & !is.na(b) & (a != bg | b != bg)
+  if (!any(keep)) return(TRUE)
+  mean(a[keep] == b[keep]) > 0.6
 }
 
 # Path of an image for an external tool: the file itself if it exists,

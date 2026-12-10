@@ -5,8 +5,12 @@
 #' `skull_strip()` applies a brain mask to an image. For MRI, or as a
 #' learned alternative on CT, use [synthstrip_brain()] (FreeSurfer).
 #'
-#' The method follows the threshold approach validated for head CT by
-#' Muschelli et al. (2015), done in R:
+#' The method uses the 0 to 100 HU brain window of Muschelli et al. (2015);
+#' their validated pipeline then smooths the image and runs FSL BET, while
+#' the morphological steps below are tbimagR's own. They were validated
+#' against the expert brain masks of Seg-CQ500 (51 scans: median Dice
+#' 0.963, haemorrhage coverage 0.999; see the package's `validation/`
+#' folder on GitHub). The steps:
 #'
 #' 1. The image is reduced to a coarse grid (`grid_mm`, default 2 mm) by
 #'    block averaging, which makes the steps below fast and robust to noise.
@@ -90,9 +94,12 @@ ct_brain_mask <- function(img, brain_hu = c(0, 100), bone_hu = 300,
   brain <- dilate_mask(core, r) & cand
   # Geodesic growth through non-bone tissue reaches the inner table, so
   # that thin extra-axial collections are included.
-  n_grow <- max(1L, as.integer(ceiling(extra_mm / min(pd))))
+  # Each axis gets its own budget of steps so that the growth stays within
+  # `extra_mm` also along thick slices.
+  budget <- as.integer(floor(extra_mm / pd + 1e-9))
+  n_grow <- max(1L, max(budget))
   for (i in seq_len(n_grow)) {
-    grown <- dilate_mask(brain, as.integer(pd <= extra_mm)) & cand
+    grown <- dilate_mask(brain, as.integer(budget >= i)) & cand
     if (identical(grown, brain)) break
     brain <- grown
   }

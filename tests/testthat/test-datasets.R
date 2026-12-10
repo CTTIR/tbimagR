@@ -5,8 +5,9 @@ test_that("the catalogue is complete", {
   expect_false(anyNA(ds$url))
   expect_false(any(duplicated(ds$id)))
   expect_type(ds$redistributable, "logical")
-  # only CC0 and CC BY may be marked redistributable
-  expect_true(all(grepl("^CC0$|^CC BY [0-9]", ds$licence[ds$redistributable])))
+  # only open licences (CC0, CC BY, BSD-2, ODC-BY) may be marked redistributable
+  expect_true(all(grepl("^CC0$|^CC BY [0-9]|^BSD-2-Clause$|^ODC-BY [0-9]",
+                        ds$licence[ds$redistributable])))
   expect_true(all(grepl("CT", tbi_datasets(modality = "ct")$modality,
                         ignore.case = TRUE)))
   expect_true("seg-cq500" %in% tbi_datasets(open_only = TRUE)$id)
