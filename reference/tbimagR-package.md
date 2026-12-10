@@ -11,12 +11,15 @@ Rotterdam, Helsinki and Stockholm scores; Marshall et al. (1991)
 (1996)
 [doi:10.1161/01.str.27.8.1304](https://doi.org/10.1161/01.str.27.8.1304)
 ), midline shift and ventricular indices from landmarks, contusion
-progression, reader agreement, an imaging registry with TBI phases,
-quality-control logs and plots of image slices with lesion masks. Wraps
-the command-line tools 'BLAST-CT', 'SynthStrip', 'SynthSeg' and
-'TotalSegmentator', and helps download open TBI datasets. A synthetic
-head CT phantom with known lesions lets every example run without
-external tools or patient data.
+progression, skull stripping of head CT, rigid, affine and nonlinear
+registration of scans to follow lesions over time (via 'RNiftyReg'),
+reader agreement, an imaging registry with TBI phases, quality-control
+logs and plots of image slices with lesion masks. Optionally wraps the
+tools 'BLAST-CT', 'SynthStrip', 'SynthSeg', 'SynthMorph', 'ANTs' and
+'TotalSegmentator' and the Python package 'ANTsPy'; all core functions
+work in R alone. Helps download open TBI datasets. Synthetic head CT
+phantoms with known lesions let every example run without external tools
+or patient data.
 
 ## See also
 

@@ -66,9 +66,9 @@ t1 <- file.path(dir, "sub-01_T1w.nii.gz")
 file.create(t1, file.path(dir, "sub-01_T1w_brain.nii.gz"))
 #> [1] TRUE TRUE
 synthstrip_brain(t1)
-#> ℹ Output exists, skipping: /tmp/RtmpGucaHt/synthstrip-example/sub-01_T1w_brain.nii.gz
-#> [1] "/tmp/RtmpGucaHt/synthstrip-example/sub-01_T1w_brain.nii.gz"
+#> ℹ Output exists, skipping: /tmp/RtmpC6KAof/synthstrip-example/sub-01_T1w_brain.nii.gz
+#> [1] "/tmp/RtmpC6KAof/synthstrip-example/sub-01_T1w_brain.nii.gz"
 #> attr(,"mask")
-#> [1] "/tmp/RtmpGucaHt/synthstrip-example/sub-01_T1w_brainmask.nii.gz"
+#> [1] "/tmp/RtmpC6KAof/synthstrip-example/sub-01_T1w_brainmask.nii.gz"
 unlink(dir, recursive = TRUE)
 ```

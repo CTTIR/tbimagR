@@ -18,8 +18,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis">
-<meta name="description" content="Building blocks for computed tomography (CT) and magnetic resonance imaging (MRI) analysis in traumatic brain injury (TBI) research and teaching. Provides the established CT classifications (Marshall, Rotterdam, Helsinki and Stockholm scores; Marshall et al. (1991) &lt;doi:10.3171/sup.1991.75.1s.0s14&gt;, Maas et al. (2005) &lt;doi:10.1227/01.neu.0000186013.63046.6b&gt;), haematoma volume by voxel count and by the ABC/2 rule (Kothari et al. (1996) &lt;doi:10.1161/01.str.27.8.1304&gt;), midline shift and ventricular indices from landmarks, contusion progression, reader agreement, an imaging registry with TBI phases, quality-control logs and plots of image slices with lesion masks. Wraps the command-line tools BLAST-CT, SynthStrip, SynthSeg and TotalSegmentator, and helps download open TBI datasets. A synthetic head CT phantom with known lesions lets every example run without external tools or patient data.">
-<meta property="og:description" content="Building blocks for computed tomography (CT) and magnetic resonance imaging (MRI) analysis in traumatic brain injury (TBI) research and teaching. Provides the established CT classifications (Marshall, Rotterdam, Helsinki and Stockholm scores; Marshall et al. (1991) &lt;doi:10.3171/sup.1991.75.1s.0s14&gt;, Maas et al. (2005) &lt;doi:10.1227/01.neu.0000186013.63046.6b&gt;), haematoma volume by voxel count and by the ABC/2 rule (Kothari et al. (1996) &lt;doi:10.1161/01.str.27.8.1304&gt;), midline shift and ventricular indices from landmarks, contusion progression, reader agreement, an imaging registry with TBI phases, quality-control logs and plots of image slices with lesion masks. Wraps the command-line tools BLAST-CT, SynthStrip, SynthSeg and TotalSegmentator, and helps download open TBI datasets. A synthetic head CT phantom with known lesions lets every example run without external tools or patient data.">
+<meta name="description" content="Building blocks for computed tomography (CT) and magnetic resonance imaging (MRI) analysis in traumatic brain injury (TBI) research and teaching. Provides the established CT classifications (Marshall, Rotterdam, Helsinki and Stockholm scores; Marshall et al. (1991) &lt;doi:10.3171/sup.1991.75.1s.0s14&gt;, Maas et al. (2005) &lt;doi:10.1227/01.neu.0000186013.63046.6b&gt;), haematoma volume by voxel count and by the ABC/2 rule (Kothari et al. (1996) &lt;doi:10.1161/01.str.27.8.1304&gt;), midline shift and ventricular indices from landmarks, contusion progression, skull stripping of head CT, rigid, affine and nonlinear registration of scans to follow lesions over time (via RNiftyReg), reader agreement, an imaging registry with TBI phases, quality-control logs and plots of image slices with lesion masks. Optionally wraps the tools BLAST-CT, SynthStrip, SynthSeg, SynthMorph, ANTs and TotalSegmentator and the Python package ANTsPy; all core functions work in R alone. Helps download open TBI datasets. Synthetic head CT phantoms with known lesions let every example run without external tools or patient data.">
+<meta property="og:description" content="Building blocks for computed tomography (CT) and magnetic resonance imaging (MRI) analysis in traumatic brain injury (TBI) research and teaching. Provides the established CT classifications (Marshall, Rotterdam, Helsinki and Stockholm scores; Marshall et al. (1991) &lt;doi:10.3171/sup.1991.75.1s.0s14&gt;, Maas et al. (2005) &lt;doi:10.1227/01.neu.0000186013.63046.6b&gt;), haematoma volume by voxel count and by the ABC/2 rule (Kothari et al. (1996) &lt;doi:10.1161/01.str.27.8.1304&gt;), midline shift and ventricular indices from landmarks, contusion progression, skull stripping of head CT, rigid, affine and nonlinear registration of scans to follow lesions over time (via RNiftyReg), reader agreement, an imaging registry with TBI phases, quality-control logs and plots of image slices with lesion masks. Optionally wraps the tools BLAST-CT, SynthStrip, SynthSeg, SynthMorph, ANTs and TotalSegmentator and the Python package ANTsPy; all core functions work in R alone. Helps download open TBI datasets. Synthetic head CT phantoms with known lesions let every example run without external tools or patient data.">
 <meta property="og:image" content="https://cttir.github.io/tbimagR/logo.svg">
 <meta name="theme-color" content="#1565c0">
 <script defer data-domain="cttir.github.io/tbimagr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
@@ -40,7 +40,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="index.html"><img src="logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="articles/measuring-haematoma.html">Measuring Haematoma Volume</a></li>
     <li><a class="dropdown-item" href="articles/ct-scores.html">CT Scores in TBI</a></li>
     <li><a class="dropdown-item" href="articles/midline-shift.html">Midline Shift and Ventricular Indices</a></li>
+    <li><a class="dropdown-item" href="articles/longitudinal-registration.html">Following Lesions Over Time: Skull Stripping and Registration</a></li>
     <li><a class="dropdown-item" href="articles/external-tools.html">External Tools and Open Datasets</a></li>
   </ul>
 </li>
@@ -88,7 +89,8 @@
 </div>
 <!-- badges: start -->
 
-<p>Building blocks for CT and MRI analysis in traumatic brain injury (TBI) research and teaching: the established CT scores, lesion volumes by voxel count and by ABC/2, midline shift and ventricular indices, reader tables and reader agreement, an imaging registry with injury phases, quality control, slice plots, wrappers for segmentation tools and a catalogue of open datasets. Three synthetic head CT phantoms with known lesions make every example run without external tools or patient data.</p>
+<p>Building blocks for CT and MRI analysis in traumatic brain injury (TBI) research and teaching: the established CT scores, lesion volumes by voxel count and by ABC/2, midline shift and ventricular indices, reader tables and reader agreement, skull stripping of head CT, registration of follow-up scans with change maps of new and resolved lesion, an imaging registry with injury phases, quality control, slice plots, DICOM reading and anonymisation, wrappers for segmentation and registration tools and a catalogue of open datasets. Four synthetic head CT phantoms with known lesions make every example run without external tools or patient data.</p>
+<p>Everything runs in R. External tools and Python packages are optional connections, never requirements.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -99,7 +101,7 @@
 <div class="section level2">
 <h2 id="optional-external-tools">Optional external tools<a class="anchor" aria-label="anchor" href="#optional-external-tools"></a>
 </h2>
-<p>The segmentation wrappers need the following tools. Everything else works without them.</p>
+<p>The wrappers below connect to tools outside R. Each is optional: for every job there is also a function that runs in R alone (<code><a href="reference/ct_brain_mask.html">ct_brain_mask()</a></code>, <code><a href="reference/register_images.html">register_images()</a></code>, <code><a href="reference/read_dicom_header.html">read_dicom_header()</a></code>, …).</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -130,20 +132,40 @@
 <td>FreeSurfer licence</td>
 </tr>
 <tr>
+<td>
+<a href="https://surfer.nmr.mgh.harvard.edu" class="external-link">FreeSurfer</a> &gt;= 7.4</td>
+<td>SynthMorph registration of CT or MRI</td>
+<td>FreeSurfer licence</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ANTsX/ANTs" class="external-link">ANTs</a></td>
+<td>SyN registration</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
 <td><a href="https://github.com/rordenlab/dcm2niix" class="external-link">dcm2niix</a></td>
 <td>DICOM to NIfTI</td>
 <td>BSD</td>
 </tr>
 <tr>
-<td>Python 3 + pydicom</td>
-<td>DICOM metadata and anonymisation</td>
+<td>Python 3 + <a href="https://pydicom.github.io" class="external-link">pydicom</a>
+</td>
+<td>DICOM metadata and anonymisation (the R engine is the default)</td>
 <td>MIT</td>
+</tr>
+<tr>
+<td>Python 3 + <a href="https://github.com/ANTsX/ANTsPy" class="external-link">ANTsPy</a>
+</td>
+<td>ANTs registration from Python</td>
+<td>Apache-2.0</td>
 </tr>
 </tbody>
 </table>
+<p>Registration in R uses the suggested package <a href="https://cran.r-project.org/package=RNiftyReg" class="external-link">RNiftyReg</a>. <code><a href="reference/tbi_python.html">tbi_python()</a></code> lists the Python packages tbimagR can use and others that are relevant for TBI imaging (nibabel, SimpleITK, HD-BET, nnU-Net, MONAI, TorchIO), each with the R function that does the same job.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/tbimagR" class="external-link">tbimagR</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/check_tools.html">tbi_tools</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/check_tools.html">tbi_tools</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/tbi_python.html">tbi_python</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
@@ -160,7 +182,17 @@
 <span></span>
 <span><span class="va">reader</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/tbi_example.html">tbi_example_truth</a></span><span class="op">(</span><span class="st">"reader"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/reader_template.html">score_all</a></span><span class="op">(</span><span class="va">reader</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/landmarks_template.html">midline_shift_from_landmarks</a></span><span class="op">(</span><span class="fu"><a href="reference/tbi_example.html">tbi_example_truth</a></span><span class="op">(</span><span class="st">"landmarks"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/landmarks_template.html">midline_shift_from_landmarks</a></span><span class="op">(</span><span class="fu"><a href="reference/tbi_example.html">tbi_example_truth</a></span><span class="op">(</span><span class="st">"landmarks"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Follow a contusion over time</span></span>
+<span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/register_longitudinal.html">register_longitudinal</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"day-0"</span> <span class="op">=</span> <span class="fu"><a href="reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall2"</span><span class="op">)</span>,</span>
+<span>    <span class="st">"day-2"</span> <span class="op">=</span> <span class="fu"><a href="reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall2_followup"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  masks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"day-0"</span> <span class="op">=</span> <span class="fu"><a href="reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall2"</span>, <span class="st">"mask"</span><span class="op">)</span>,</span>
+<span>            <span class="st">"day-2"</span> <span class="op">=</span> <span class="fu"><a href="reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall2_followup"</span>, <span class="st">"mask"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/lesion_change_map.html">lesion_change_map</a></span><span class="op">(</span><span class="va">long</span><span class="op">$</span><span class="va">mask</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">long</span><span class="op">$</span><span class="va">mask</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span>, label <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/plot_montage.html">plot_montage</a></span><span class="op">(</span><span class="va">long</span><span class="op">$</span><span class="va">image</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span>, <span class="va">change</span><span class="op">$</span><span class="va">map</span>, labels <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">labels</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="modules">Modules<a class="anchor" aria-label="anchor" href="#modules"></a>
@@ -213,18 +245,32 @@
 <td>Radiologist readings, all scores, agreement</td>
 </tr>
 <tr>
+<td><strong>Skull stripping</strong></td>
+<td>
+<code><a href="reference/ct_brain_mask.html">ct_brain_mask()</a></code>, <code><a href="reference/ct_brain_mask.html">skull_strip()</a></code>
+</td>
+<td>Brain mask of head CT in R</td>
+</tr>
+<tr>
+<td><strong>Registration and follow-up</strong></td>
+<td>
+<code><a href="reference/register_images.html">register_images()</a></code>, <code><a href="reference/apply_transform.html">apply_transform()</a></code>, <code><a href="reference/register_longitudinal.html">register_longitudinal()</a></code>, <code><a href="reference/lesion_change_map.html">lesion_change_map()</a></code>
+</td>
+<td>Align scans over time; new, stable and resolved lesion</td>
+</tr>
+<tr>
 <td><strong>Tool wrappers</strong></td>
 <td>
-<code><a href="reference/blastct_segment.html">blastct_segment()</a></code>, <code><a href="reference/totalseg_bleed.html">totalseg_bleed()</a></code>, <code><a href="reference/synthstrip_brain.html">synthstrip_brain()</a></code>, <code><a href="reference/synthseg_parcellate.html">synthseg_parcellate()</a></code>
+<code><a href="reference/blastct_segment.html">blastct_segment()</a></code>, <code><a href="reference/totalseg_bleed.html">totalseg_bleed()</a></code>, <code><a href="reference/synthstrip_brain.html">synthstrip_brain()</a></code>, <code><a href="reference/synthseg_parcellate.html">synthseg_parcellate()</a></code>, <code><a href="reference/registration_tools.html">synthmorph_register()</a></code>, <code><a href="reference/registration_tools.html">ants_register()</a></code>, <code><a href="reference/registration_tools.html">antspy_register()</a></code>
 </td>
-<td>External segmentation</td>
+<td>Optional external segmentation and registration</td>
 </tr>
 <tr>
 <td><strong>DICOM</strong></td>
 <td>
-<code><a href="reference/extract_dicom_metadata.html">extract_dicom_metadata()</a></code>, <code><a href="reference/anonymize_dicom.html">anonymize_dicom()</a></code>, <code><a href="reference/convert_batch.html">convert_batch()</a></code>
+<code><a href="reference/read_dicom_header.html">read_dicom_header()</a></code>, <code><a href="reference/extract_dicom_metadata.html">extract_dicom_metadata()</a></code>, <code><a href="reference/anonymize_dicom.html">anonymize_dicom()</a></code>, <code><a href="reference/convert_batch.html">convert_batch()</a></code>
 </td>
-<td>Metadata, anonymisation, conversion</td>
+<td>Header reading, metadata and anonymisation in R; conversion</td>
 </tr>
 <tr>
 <td><strong>Registry and QC</strong></td>
@@ -236,9 +282,9 @@
 <tr>
 <td><strong>Plots</strong></td>
 <td>
-<code><a href="reference/plot_slice.html">plot_slice()</a></code>, <code><a href="reference/plot_lesion_volumes.html">plot_lesion_volumes()</a></code>, <code><a href="reference/theme_tbi.html">theme_tbi()</a></code>
+<code><a href="reference/plot_slice.html">plot_slice()</a></code>, <code><a href="reference/plot_montage.html">plot_montage()</a></code>, <code><a href="reference/plot_checkerboard.html">plot_checkerboard()</a></code>, <code><a href="reference/plot_difference.html">plot_difference()</a></code>, <code><a href="reference/plot_lesion_volumes.html">plot_lesion_volumes()</a></code>, <code><a href="reference/theme_tbi.html">theme_tbi()</a></code>
 </td>
-<td>Slices with masks, volumes, publication theme</td>
+<td>Slices with masks, montages, registration checks, volumes, publication theme</td>
 </tr>
 <tr>
 <td><strong>Export</strong></td>

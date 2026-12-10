@@ -5,9 +5,10 @@ articles:
   ct-scores: ct-scores.html
   external-tools: external-tools.html
   getting-started: getting-started.html
+  longitudinal-registration: longitudinal-registration.html
   measuring-haematoma: measuring-haematoma.html
   midline-shift: midline-shift.html
-last_built: 2026-12-10T11:15Z
+last_built: 2026-12-10T12:10Z
 urls:
   reference: https://cttir.github.io/tbimagR/reference
   article: https://cttir.github.io/tbimagR/articles

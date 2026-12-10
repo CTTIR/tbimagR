@@ -65,9 +65,29 @@ Read and write NIfTI images; voxel and world coordinates.
 - [`reader_agreement()`](https://cttir.github.io/tbimagR/reference/reader_agreement.md)
   : Agreement Between Readers
 
-## Segmentation tools
+## Skull stripping, registration and follow-up
 
-Wrappers for optional external tools.
+Brain masks for head CT, registration of scans to each other, and change
+maps over time. All in R.
+
+- [`ct_brain_mask()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md)
+  [`skull_strip()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md)
+  : Brain Mask and Skull Stripping for Head CT
+- [`register_images()`](https://cttir.github.io/tbimagR/reference/register_images.md)
+  : Register One Image to Another
+- [`apply_transform()`](https://cttir.github.io/tbimagR/reference/apply_transform.md)
+  : Apply a Registration to Another Image
+- [`affine_parameters()`](https://cttir.github.io/tbimagR/reference/affine_parameters.md)
+  : Size, Rotation and Translation of an Affine Transform
+- [`register_longitudinal()`](https://cttir.github.io/tbimagR/reference/register_longitudinal.md)
+  : Align All Scans of a Patient to One Reference Scan
+- [`lesion_change_map()`](https://cttir.github.io/tbimagR/reference/lesion_change_map.md)
+  : Map of New, Stable and Resolved Lesion Voxels
+
+## Segmentation and registration tools
+
+Wrappers for optional external tools and Python packages. None is needed
+for the R functions.
 
 - [`check_blastct()`](https://cttir.github.io/tbimagR/reference/check_tools.md)
   [`check_synthseg()`](https://cttir.github.io/tbimagR/reference/check_tools.md)
@@ -76,22 +96,37 @@ Wrappers for optional external tools.
   [`check_pydicom()`](https://cttir.github.io/tbimagR/reference/check_tools.md)
   [`tbi_tools()`](https://cttir.github.io/tbimagR/reference/check_tools.md)
   : Check Whether the External Tools Are Installed
+- [`tbi_python()`](https://cttir.github.io/tbimagR/reference/tbi_python.md)
+  : Optional Python Packages
 - [`blastct_segment()`](https://cttir.github.io/tbimagR/reference/blastct_segment.md)
   : Segment TBI Lesions on Head CT with BLAST-CT
 - [`totalseg_bleed()`](https://cttir.github.io/tbimagR/reference/totalseg_bleed.md)
   [`totalseg_brain()`](https://cttir.github.io/tbimagR/reference/totalseg_bleed.md)
+  [`totalseg_brain_mask()`](https://cttir.github.io/tbimagR/reference/totalseg_bleed.md)
   : Segment Intracerebral Haemorrhage and Brain Structures with
   TotalSegmentator
 - [`synthstrip_brain()`](https://cttir.github.io/tbimagR/reference/synthstrip_brain.md)
   : Strip the Skull with SynthStrip
 - [`synthseg_parcellate()`](https://cttir.github.io/tbimagR/reference/synthseg_parcellate.md)
   : Segment Brain Structures with SynthSeg
+- [`check_registration_tools()`](https://cttir.github.io/tbimagR/reference/check_registration_tools.md)
+  : Check the Optional Registration Tools
+- [`synthmorph_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md)
+  [`synthmorph_apply()`](https://cttir.github.io/tbimagR/reference/registration_tools.md)
+  [`ants_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md)
+  [`ants_apply()`](https://cttir.github.io/tbimagR/reference/registration_tools.md)
+  [`antspy_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md)
+  [`antspy_apply()`](https://cttir.github.io/tbimagR/reference/registration_tools.md)
+  : Registration with External Tools: SynthMorph, ANTs and ANTsPy
 
 ## DICOM tools
 
-Metadata extraction, anonymisation and NIfTI conversion (needs ‘pydicom’
-or ‘dcm2niix’).
+Header reading, metadata extraction and anonymisation in R (‘pydicom’
+optional); NIfTI conversion with ‘dcm2niix’.
 
+- [`read_dicom_header()`](https://cttir.github.io/tbimagR/reference/read_dicom_header.md)
+  [`dicom_value()`](https://cttir.github.io/tbimagR/reference/read_dicom_header.md)
+  : Read a DICOM Header in R
 - [`check_blastct()`](https://cttir.github.io/tbimagR/reference/check_tools.md)
   [`check_synthseg()`](https://cttir.github.io/tbimagR/reference/check_tools.md)
   [`check_totalseg()`](https://cttir.github.io/tbimagR/reference/check_tools.md)
@@ -144,6 +179,12 @@ or ‘dcm2niix’).
 
 - [`plot_slice()`](https://cttir.github.io/tbimagR/reference/plot_slice.md)
   : Plot an Image Slice with an Optional Lesion Mask
+- [`plot_montage()`](https://cttir.github.io/tbimagR/reference/plot_montage.md)
+  : Montage of Several Slices
+- [`plot_checkerboard()`](https://cttir.github.io/tbimagR/reference/plot_checkerboard.md)
+  : Checkerboard of Two Images
+- [`plot_difference()`](https://cttir.github.io/tbimagR/reference/plot_difference.md)
+  : Difference of Two Images
 - [`plot_lesion_volumes()`](https://cttir.github.io/tbimagR/reference/plot_lesion_volumes.md)
   : Plot Lesion Volumes
 - [`pal_lesion()`](https://cttir.github.io/tbimagR/reference/pal_lesion.md)

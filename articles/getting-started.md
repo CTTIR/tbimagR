@@ -17,9 +17,29 @@ library(tbimagR)
 
 ## A head CT phantom
 
-Three phantoms are included. They are a real elderly head CT atlas (CC0)
+Four phantoms are included. They are a real elderly head CT atlas (CC0)
 with synthetic skull, scalp and lesions of known size on a 2 x 2 x 4 mm
-grid. Each has a lesion mask and ground-truth tables.
+grid: a frontal contusion (Marshall II), an acute subdural haematoma
+(Marshall IV), an epidural haematoma with intraventricular blood
+(Marshall VI), and a follow-up of the contusion two days later. Each has
+a lesion mask and ground-truth tables.
+
+``` r
+
+library(patchwork)
+phantoms <- c("ct_marshall2", "ct_marshall4", "ct_marshall6")
+titles <- c("Marshall II: contusion", "Marshall IV: subdural",
+            "Marshall VI: epidural + IVH")
+wrap_plots(lapply(seq_along(phantoms), function(i) {
+  plot_slice(tbi_example(phantoms[i]), tbi_example(phantoms[i], "mask"),
+             window = "subdural") +
+    ggplot2::labs(title = titles[i], subtitle = NULL)
+}), nrow = 1) +
+  plot_layout(guides = "collect") &
+  ggplot2::theme(legend.position = "bottom")
+```
+
+![](getting-started_files/figure-html/gallery-1.png)
 
 ``` r
 
@@ -42,6 +62,17 @@ plot_slice(ct, mask, window = "subdural")
 ```
 
 ![](getting-started_files/figure-html/unnamed-chunk-4-1.png)
+
+[`plot_montage()`](https://cttir.github.io/tbimagR/reference/plot_montage.md)
+shows several slices at once, here through the whole epidural haematoma:
+
+``` r
+
+plot_montage(tbi_example("ct_marshall6"), tbi_example("ct_marshall6", "mask"),
+             n = 6, window = "subdural")
+```
+
+![](getting-started_files/figure-html/montage-1.png)
 
 ## Measure the lesions
 
@@ -68,7 +99,7 @@ The volumes match the ground truth used to build the phantom:
 ``` r
 
 tbi_example_truth("volumes")
-#> # A tibble: 18 × 7
+#> # A tibble: 24 × 7
 #>    label name   n_voxels volume_ml n_components largest_ml variant  
 #>    <dbl> <chr>     <dbl>     <dbl>        <dbl>      <dbl> <chr>    
 #>  1     1 EDH           0      0               0       0    marshall2
@@ -81,14 +112,7 @@ tbi_example_truth("volumes")
 #>  8     2 SDH        1047     16.8             1      16.8  marshall4
 #>  9     3 IPH           0      0               0       0    marshall4
 #> 10     4 IVH           0      0               0       0    marshall4
-#> 11     5 SAH           0      0               0       0    marshall4
-#> 12     6 oedema        0      0               0       0    marshall4
-#> 13     1 EDH        2440     39.0             1      39.0  marshall6
-#> 14     2 SDH           0      0               0       0    marshall6
-#> 15     3 IPH           0      0               0       0    marshall6
-#> 16     4 IVH         158      2.53            2       2.14 marshall6
-#> 17     5 SAH           0      0               0       0    marshall6
-#> 18     6 oedema        0      0               0       0    marshall6
+#> # ℹ 14 more rows
 ```
 
 ## Score the scan
@@ -127,7 +151,7 @@ tbi_create_project(proj, open = FALSE)
 #> ── Creating TBI project: TBI Imaging Analysis ──────────────────────────────────
 #> ✔ Directory structure created.
 #> ✔ Templates created.
-#> ✔ Project created at /tmp/RtmpvBJlGY/tbi-study
+#> ✔ Project created at /tmp/RtmpS5b0bV/tbi-study
 #> ℹ Next steps:
 #>   1. Place DICOM files in data/raw/dicom/
 #>   2. Fill in data/metadata/imaging_registry.csv
@@ -160,6 +184,9 @@ unlink(proj, recursive = TRUE)
   agreement.
 - [`vignette("midline-shift")`](https://cttir.github.io/tbimagR/articles/midline-shift.md):
   landmarks and ventricular indices.
+- [`vignette("longitudinal-registration")`](https://cttir.github.io/tbimagR/articles/longitudinal-registration.md):
+  skull stripping, registration of follow-up scans and maps of new and
+  resolved lesion.
 - [`vignette("external-tools")`](https://cttir.github.io/tbimagR/articles/external-tools.md):
   segmentation with BLAST-CT, TotalSegmentator and SynthSeg, and the
   open datasets.

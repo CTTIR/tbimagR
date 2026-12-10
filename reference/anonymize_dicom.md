@@ -1,8 +1,9 @@
 # Anonymise DICOM Files
 
 Replaces identifying header fields and removes private tags in every
-file below `dicom_dir`, using the bundled Python script and 'pydicom'.
-Each patient folder (`<dicom_dir>/<folder>/`) gets a new ID
+file below `dicom_dir`. By default this is done in R;
+`engine = "pydicom"` uses the bundled Python script and 'pydicom'
+instead. Each patient folder (`<dicom_dir>/<folder>/`) gets a new ID
 `<prefix>001`, `<prefix>002`, ... in alphabetical folder order; the
 mapping from folder name to new ID is saved to `mapping_csv`.
 
@@ -13,6 +14,7 @@ anonymize_dicom(
   dicom_dir,
   mapping_csv,
   prefix = "TBI",
+  engine = c("r", "pydicom"),
   python = Sys.getenv("PYTHON_BIN", "python3")
 )
 ```
@@ -31,14 +33,19 @@ anonymize_dicom(
 
   Character. Anonymised ID prefix. Default `"TBI"`.
 
+- engine:
+
+  Character. `"r"` (default, no external software) or `"pydicom"`
+  (Python 3 with 'pydicom').
+
 - python:
 
-  Character. Python executable. Default uses `PYTHON_BIN` environment
-  variable or `"python3"`.
+  Character. Python executable for `engine = "pydicom"`. Default uses
+  `PYTHON_BIN` environment variable or `"python3"`.
 
 ## Value
 
-Exit code (invisible).
+Exit code (invisible; 0 on success).
 
 ## Details
 
@@ -50,29 +57,35 @@ What is changed: `PatientID` is set to the new ID; `PatientName`,
 `ReferringPhysicianName`, `InstitutionName`, `InstitutionAddress`,
 `InstitutionalDepartmentName`, `PhysiciansOfRecord`,
 `PerformingPhysicianName` and `OperatorsName` are emptied, and all
-private tags are removed. Everything else is kept, including dates,
-`PatientSex`, `PatientAge`, `AccessionNumber`, UIDs and burned-in
-annotations in the pixel data. The folder names are not changed either,
-so rename folders that carry names or hospital numbers yourself. This is
-a minimal de-identification, not the DICOM PS3.15 Basic Application
-Level Confidentiality Profile; check it against your data protection
-requirements before sharing data.
+private tags are removed (the R engine removes those at the top level of
+the header; 'pydicom' also inside sequences). Everything else is kept,
+including dates, `PatientSex`, `PatientAge`, `AccessionNumber`, UIDs and
+burned-in annotations in the pixel data. The folder names are not
+changed either, so rename folders that carry names or hospital numbers
+yourself. This is a minimal de-identification, not the DICOM PS3.15
+Basic Application Level Confidentiality Profile; check it against your
+data protection requirements before sharing data.
 
 ## Examples
 
 ``` r
-# \donttest{
-# Needs Python 3 with 'pydicom'. Works on a copy of the bundled
-# synthetic DICOM files, because the files are changed in place.
-if (check_pydicom(verbose = FALSE)$available) {
-  work <- file.path(tempdir(), "anon-example")
-  dir.create(work, showWarnings = FALSE)
-  file.copy(system.file("extdata", "dicom", package = "tbimagR"), work,
-            recursive = TRUE)
-  mapping <- file.path(tempdir(), "secure", "id_mapping.csv")
-  anonymize_dicom(file.path(work, "dicom"), mapping)
-  utils::read.csv(mapping)
-  unlink(c(work, dirname(mapping)), recursive = TRUE)
-}
-# }
+# Works on a copy of the bundled synthetic DICOM files, because the
+# files are changed in place.
+work <- file.path(tempdir(), "anon-example")
+dir.create(work, showWarnings = FALSE)
+file.copy(system.file("extdata", "dicom", package = "tbimagR"), work,
+          recursive = TRUE)
+#> [1] TRUE
+mapping <- file.path(tempdir(), "secure", "id_mapping.csv")
+anonymize_dicom(file.path(work, "dicom"), mapping)
+#> ! This will modify DICOM files in-place. Ensure you have a backup!
+#> Anonymising TBI001 -> TBI001
+#> ✔ DICOM anonymisation complete. Mapping: /tmp/RtmpC6KAof/secure/id_mapping.csv
+utils::read.csv(mapping)
+#>   original_id anon_id
+#> 1      TBI001  TBI001
+f <- file.path(work, "dicom", "TBI001", "ses-01", "IM0001.dcm")
+dicom_value(read_dicom_header(f), "PatientID")
+#> [1] "TBI001"
+unlink(c(work, dirname(mapping)), recursive = TRUE)
 ```

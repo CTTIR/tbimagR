@@ -15,7 +15,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,7 @@
     <li><a class="dropdown-item" href="../articles/measuring-haematoma.html">Measuring Haematoma Volume</a></li>
     <li><a class="dropdown-item" href="../articles/ct-scores.html">CT Scores in TBI</a></li>
     <li><a class="dropdown-item" href="../articles/midline-shift.html">Midline Shift and Ventricular Indices</a></li>
+    <li><a class="dropdown-item" href="../articles/longitudinal-registration.html">Following Lesions Over Time: Skull Stripping and Registration</a></li>
     <li><a class="dropdown-item" href="../articles/external-tools.html">External Tools and Open Datasets</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -231,9 +232,60 @@
         </dt>
         <dd>Agreement Between Readers</dd>
       </dl></div><div class="section level2">
-      <h2 id="segmentation-tools">Segmentation tools<a class="anchor" aria-label="anchor" href="#segmentation-tools"></a></h2>
+      <h2 id="skull-stripping-registration-and-follow-up">Skull stripping, registration and follow-up<a class="anchor" aria-label="anchor" href="#skull-stripping-registration-and-follow-up"></a></h2>
 
-      <div class="section-desc"><p>Wrappers for optional external tools.</p></div>
+      <div class="section-desc"><p>Brain masks for head CT, registration of scans to each other, and change maps over time. All in R.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="ct_brain_mask.html">ct_brain_mask()</a></code> <code><a href="ct_brain_mask.html">skull_strip()</a></code>
+
+        </dt>
+        <dd>Brain Mask and Skull Stripping for Head CT</dd>
+
+        <dt>
+
+          <code><a href="register_images.html">register_images()</a></code>
+
+        </dt>
+        <dd>Register One Image to Another</dd>
+
+        <dt>
+
+          <code><a href="apply_transform.html">apply_transform()</a></code>
+
+        </dt>
+        <dd>Apply a Registration to Another Image</dd>
+
+        <dt>
+
+          <code><a href="affine_parameters.html">affine_parameters()</a></code>
+
+        </dt>
+        <dd>Size, Rotation and Translation of an Affine Transform</dd>
+
+        <dt>
+
+          <code><a href="register_longitudinal.html">register_longitudinal()</a></code>
+
+        </dt>
+        <dd>Align All Scans of a Patient to One Reference Scan</dd>
+
+        <dt>
+
+          <code><a href="lesion_change_map.html">lesion_change_map()</a></code>
+
+        </dt>
+        <dd>Map of New, Stable and Resolved Lesion Voxels</dd>
+      </dl></div><div class="section level2">
+      <h2 id="segmentation-and-registration-tools">Segmentation and registration tools<a class="anchor" aria-label="anchor" href="#segmentation-and-registration-tools"></a></h2>
+
+      <div class="section-desc"><p>Wrappers for optional external tools and Python packages. None is needed for the R functions.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -249,6 +301,13 @@
 
         <dt>
 
+          <code><a href="tbi_python.html">tbi_python()</a></code>
+
+        </dt>
+        <dd>Optional Python Packages</dd>
+
+        <dt>
+
           <code><a href="blastct_segment.html">blastct_segment()</a></code>
 
         </dt>
@@ -256,7 +315,7 @@
 
         <dt>
 
-          <code><a href="totalseg_bleed.html">totalseg_bleed()</a></code> <code><a href="totalseg_bleed.html">totalseg_brain()</a></code>
+          <code><a href="totalseg_bleed.html">totalseg_bleed()</a></code> <code><a href="totalseg_bleed.html">totalseg_brain()</a></code> <code><a href="totalseg_bleed.html">totalseg_brain_mask()</a></code>
 
         </dt>
         <dd>Segment Intracerebral Haemorrhage and Brain Structures with TotalSegmentator</dd>
@@ -274,10 +333,24 @@
 
         </dt>
         <dd>Segment Brain Structures with SynthSeg</dd>
+
+        <dt>
+
+          <code><a href="check_registration_tools.html">check_registration_tools()</a></code>
+
+        </dt>
+        <dd>Check the Optional Registration Tools</dd>
+
+        <dt>
+
+          <code><a href="registration_tools.html">synthmorph_register()</a></code> <code><a href="registration_tools.html">synthmorph_apply()</a></code> <code><a href="registration_tools.html">ants_register()</a></code> <code><a href="registration_tools.html">ants_apply()</a></code> <code><a href="registration_tools.html">antspy_register()</a></code> <code><a href="registration_tools.html">antspy_apply()</a></code>
+
+        </dt>
+        <dd>Registration with External Tools: SynthMorph, ANTs and ANTsPy</dd>
       </dl></div><div class="section level2">
       <h2 id="dicom-tools">DICOM tools<a class="anchor" aria-label="anchor" href="#dicom-tools"></a></h2>
 
-      <div class="section-desc"><p>Metadata extraction, anonymisation and NIfTI conversion (needs ‘pydicom’ or ‘dcm2niix’).</p></div>
+      <div class="section-desc"><p>Header reading, metadata extraction and anonymisation in R (‘pydicom’ optional); NIfTI conversion with ‘dcm2niix’.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -285,6 +358,13 @@
 
 
       <dl><dt>
+
+          <code><a href="read_dicom_header.html">read_dicom_header()</a></code> <code><a href="read_dicom_header.html">dicom_value()</a></code>
+
+        </dt>
+        <dd>Read a DICOM Header in R</dd>
+
+        <dt>
 
           <code><a href="check_tools.html">check_blastct()</a></code> <code><a href="check_tools.html">check_synthseg()</a></code> <code><a href="check_tools.html">check_totalseg()</a></code> <code><a href="check_tools.html">check_dcm2niix()</a></code> <code><a href="check_tools.html">check_pydicom()</a></code> <code><a href="check_tools.html">tbi_tools()</a></code>
 
@@ -443,6 +523,27 @@
 
         </dt>
         <dd>Plot an Image Slice with an Optional Lesion Mask</dd>
+
+        <dt>
+
+          <code><a href="plot_montage.html">plot_montage()</a></code>
+
+        </dt>
+        <dd>Montage of Several Slices</dd>
+
+        <dt>
+
+          <code><a href="plot_checkerboard.html">plot_checkerboard()</a></code>
+
+        </dt>
+        <dd>Checkerboard of Two Images</dd>
+
+        <dt>
+
+          <code><a href="plot_difference.html">plot_difference()</a></code>
+
+        </dt>
+        <dd>Difference of Two Images</dd>
 
         <dt>
 

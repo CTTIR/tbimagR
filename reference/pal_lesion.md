@@ -4,7 +4,9 @@ A colour for each lesion class of
 [`tbi_labels()`](https://cttir.github.io/tbimagR/reference/tbi_labels.md),
 chosen to be told apart on a grey CT and by readers with colour-vision
 deficiency (based on the Okabe-Ito palette). Classes of both label
-schemes are included.
+schemes are included, plus `brain` for brain masks and `resolved`,
+`stable` and `new` for
+[`lesion_change_map()`](https://cttir.github.io/tbimagR/reference/lesion_change_map.md).
 
 ## Usage
 
@@ -36,8 +38,8 @@ ggplot2 scales.
 pal_lesion()
 #>         EDH         SDH         IPH         IVH         SAH      oedema 
 #>   "#E69F00"   "#56B4E9"   "#D55E00"   "#CC79A7"   "#F0E442"   "#009E73" 
-#> extra-axial 
-#>   "#0072B2" 
+#> extra-axial       brain    resolved      stable         new 
+#>   "#0072B2"   "#009E73"   "#0072B2"   "#F0E442"   "#D55E00" 
 library(ggplot2)
 vols <- data.frame(name = c("EDH", "SDH", "IPH"), volume_ml = c(30, 12, 5))
 ggplot(vols, aes(name, volume_ml, fill = name)) +

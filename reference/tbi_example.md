@@ -1,6 +1,6 @@
 # Example Head CT Phantoms
 
-`tbimagR` ships three synthetic head CTs for teaching and examples. Each
+`tbimagR` ships four synthetic head CTs for teaching and examples. Each
 is a real elderly head CT atlas (the CC0 MIPLAB NCCT atlas of Rajashekar
 et al. 2020) with synthetic skull, scalp and lesions of known size, on a
 2 x 2 x 4 mm grid. No patient data is included.
@@ -9,19 +9,21 @@ et al. 2020) with synthetic skull, scalp and lesions of known size, on a
 
 ``` r
 tbi_example(
-  name = c("ct_marshall2", "ct_marshall4", "ct_marshall6"),
+  name = c("ct_marshall2", "ct_marshall2_followup", "ct_marshall4", "ct_marshall6"),
   what = c("image", "mask")
 )
 
-tbi_example_truth(table = c("volumes", "landmarks", "reader", "scores"))
+tbi_example_truth(
+  table = c("volumes", "landmarks", "reader", "scores", "movement")
+)
 ```
 
 ## Arguments
 
 - name:
 
-  Character. Phantom name: `"ct_marshall2"`, `"ct_marshall4"` or
-  `"ct_marshall6"`.
+  Character. Phantom name: `"ct_marshall2"`, `"ct_marshall2_followup"`,
+  `"ct_marshall4"` or `"ct_marshall6"`.
 
 - what:
 
@@ -31,7 +33,8 @@ tbi_example_truth(table = c("volumes", "landmarks", "reader", "scores"))
 
 - table:
 
-  Character. `"volumes"`, `"landmarks"`, `"reader"` or `"scores"`.
+  Character. `"volumes"`, `"landmarks"`, `"reader"`, `"scores"` or
+  `"movement"` (the head movement of the follow-up phantom).
 
 ## Value
 
@@ -45,6 +48,14 @@ tbi_example_truth(table = c("volumes", "landmarks", "reader", "scores"))
 | `ct_marshall2` | right frontal contusion with oedema; no shift | II |
 | `ct_marshall4` | left acute subdural haematoma under 25 mL; 7 mm midline shift | IV |
 | `ct_marshall6` | right epidural haematoma over 25 mL; intraventricular blood; 6 mm shift | VI |
+| `ct_marshall2_followup` | follow-up of `ct_marshall2`: the contusion has grown, the head lies differently | II |
+
+The follow-up phantom is for registration and progression exercises: its
+head was moved by a known rigid transform
+(`tbi_example_truth("movement")`), so
+[`register_longitudinal()`](https://cttir.github.io/tbimagR/reference/register_longitudinal.md)
+has to undo that movement before the masks can be compared voxel by
+voxel.
 
 `tbi_example_truth()` gives the ground truth: lesion volumes, landmarks,
 a reader table as a radiologist would fill it in, and the expected

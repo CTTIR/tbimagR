@@ -27,6 +27,14 @@ totalseg_brain(
   overwrite = FALSE,
   verbose = TRUE
 )
+
+totalseg_brain_mask(
+  input,
+  output_dir = NULL,
+  device = "cpu",
+  overwrite = FALSE,
+  verbose = TRUE
+)
 ```
 
 ## Arguments
@@ -64,6 +72,14 @@ totalseg_brain(
 `totalseg_brain()`: path of the output folder, with attribute `files`
 (one mask per structure). `NA` with a warning on failure.
 
+`totalseg_brain_mask()`: path of `brain.nii.gz` (a whole-brain mask from
+the openly licensed `total` task, restricted to the brain with
+`--roi_subset brain`), or `NA` with a warning on failure. It is a
+learned alternative to
+[`ct_brain_mask()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md);
+unlike the latter it leaves out extra-axial collections and CSF spaces
+outside the brain.
+
 ## References
 
 Wasserthal J, Breit HC, Meyer MT, et al. (2023). TotalSegmentator:
@@ -81,7 +97,7 @@ ct <- file.path(dir, "sub-01_ct.nii.gz")
 file.create(ct, file.path(out, "intracerebral_hemorrhage.nii.gz"))
 #> [1] TRUE TRUE
 totalseg_bleed(ct)
-#> ℹ Output exists, skipping: /tmp/RtmpGucaHt/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz
-#> [1] "/tmp/RtmpGucaHt/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz"
+#> ℹ Output exists, skipping: /tmp/RtmpC6KAof/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz
+#> [1] "/tmp/RtmpC6KAof/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz"
 unlink(dir, recursive = TRUE)
 ```

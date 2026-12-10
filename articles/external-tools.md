@@ -22,6 +22,17 @@ the tool fails.
 | TotalSegmentator | [`totalseg_brain()`](https://cttir.github.io/tbimagR/reference/totalseg_bleed.md) | head CT | brain structures | free licence for academic use |
 | SynthStrip | [`synthstrip_brain()`](https://cttir.github.io/tbimagR/reference/synthstrip_brain.md) | CT or MRI | skull-stripped brain | FreeSurfer licence |
 | SynthSeg | [`synthseg_parcellate()`](https://cttir.github.io/tbimagR/reference/synthseg_parcellate.md) | CT or MRI | brain parcellation and volumes | FreeSurfer licence |
+| TotalSegmentator | [`totalseg_brain_mask()`](https://cttir.github.io/tbimagR/reference/totalseg_bleed.md) | head CT | brain mask | Apache-2.0 |
+| SynthMorph | [`synthmorph_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md) | CT or MRI | registered image, transform | FreeSurfer licence |
+| ANTs | [`ants_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md) | CT or MRI | registered image, transforms | Apache-2.0 |
+| ANTsPy | [`antspy_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md) | CT or MRI | registered image, transforms | Apache-2.0 |
+
+For each of these jobs tbimagR also has a function that runs in R alone:
+[`ct_brain_mask()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md)
+instead of SynthStrip or TotalSegmentator for CT brain masks,
+[`register_images()`](https://cttir.github.io/tbimagR/reference/register_images.md)
+(NiftyReg via the ‘RNiftyReg’ package) instead of SynthMorph or ANTs,
+and manual or imported masks for lesion volumes.
 
 ``` r
 
@@ -31,14 +42,20 @@ tbi_tools()
 #> ✖ TotalSegmentator: not found
 #> ✖ dcm2niix: not found
 #> ✖ pydicom: not found
-#> # A tibble: 5 × 5
+#> ✖ SynthMorph: not found
+#> ✖ ANTs: not found
+#> ✔ RNiftyReg: 2.8.6
+#> # A tibble: 8 × 5
 #>   tool             available version path  used_for                             
 #>   <chr>            <lgl>     <chr>   <chr> <chr>                                
 #> 1 BLAST-CT         FALSE     NA      NA    CT lesion segmentation (blastct_segm…
 #> 2 SynthSeg         FALSE     NA      NA    Skull stripping and brain parcellati…
 #> 3 TotalSegmentator FALSE     NA      NA    Haemorrhage and brain structures (to…
 #> 4 dcm2niix         FALSE     NA      NA    DICOM to NIfTI (convert_dcm2niix)    
-#> 5 pydicom          FALSE     NA      NA    DICOM metadata and anonymisation
+#> 5 pydicom          FALSE     NA      NA    DICOM metadata and anonymisation (op…
+#> 6 SynthMorph       FALSE     NA      NA    Registration of CT and MRI (synthmor…
+#> 7 ANTs             FALSE     NA      NA    Registration with SyN (ants_register)
+#> 8 RNiftyReg        TRUE      2.8.6   NA    Registration in R, default engine (r…
 ```
 
 A typical CT run (not evaluated here):
@@ -54,6 +71,59 @@ Automated masks need a visual check before they are used: look at every
 mask with
 [`plot_slice()`](https://cttir.github.io/tbimagR/reference/plot_slice.md)
 and record the decision in the quality-control log.
+
+## Python
+
+tbimagR never needs Python. Where a Python package does a job well,
+tbimagR can call it as a separate process (no Python is embedded in R,
+and nothing is installed for you).
+[`tbi_python()`](https://cttir.github.io/tbimagR/reference/tbi_python.md)
+lists these packages, and other Python packages that are useful for TBI
+imaging, with the R function that does the same job:
+
+``` r
+
+py <- tbi_python()
+py[, c("package", "purpose", "tbimagR")]
+#> # A tibble: 11 × 3
+#>    package          purpose                                              tbimagR
+#>    <chr>            <chr>                                                <chr>  
+#>  1 pydicom          DICOM metadata and anonymisation                     "extra…
+#>  2 antspyx          ANTs registration (rigid, affine, SyN)               "regis…
+#>  3 TotalSegmentator CT segmentation: haemorrhage, brain, brain structur… "total…
+#>  4 blast-ct         CT lesion segmentation (IPH, extra-axial, oedema, I… "blast…
+#>  5 nibabel          NIfTI and other neuroimaging formats                 "refer…
+#>  6 SimpleITK        Image processing and registration (ITK)              "refer…
+#>  7 dicom2nifti      DICOM to NIfTI conversion                            "refer…
+#>  8 HD-BET           Brain extraction for MRI (deep learning)             "refer…
+#>  9 nnunetv2         Training of own segmentation models                  "refer…
+#> 10 monai            Deep learning for medical imaging (PyTorch)          "refer…
+#> 11 torchio          Augmentation and patch sampling for 3D images        "refer…
+```
+
+To use them, install them in a virtual environment and point tbimagR at
+its Python with the `PYTHON_BIN` environment variable (in `.Renviron` to
+make it permanent). Command-line tools installed with pip
+(`TotalSegmentator`, `blast-ct`) must be on the `PATH`.
+
+``` bash
+python3 -m venv ~/venvs/tbi
+~/venvs/tbi/bin/pip install pydicom antspyx TotalSegmentator
+```
+
+``` r
+
+Sys.setenv(PYTHON_BIN = "~/venvs/tbi/bin/python")
+tbi_python(check = TRUE)[, c("package", "installed")]
+
+# DICOM: the R engine is the default; pydicom also reads big-endian files.
+extract_dicom_metadata("data/dicom", "data/dicom_metadata.csv",
+                       engine = "pydicom")
+
+# Registration with ANTs from Python instead of NiftyReg in R
+reg <- register_images("ses-02_ct.nii.gz", "ses-01_ct.nii.gz",
+                       type = "nonlinear", method = "antspy")
+```
 
 ## Open datasets
 
