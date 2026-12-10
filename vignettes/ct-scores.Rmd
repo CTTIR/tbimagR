@@ -1,0 +1,102 @@
+---
+title: "CT Scores in TBI"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CT Scores in TBI}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="tbimagR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="tbimagR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+```{r}
+library(tbimagR)
+```
+
+tbimagR computes the CT classifications most used in TBI research. Each
+function takes vectors (or a data frame with `data =`) and returns one
+score per row.
+
+| Score | Function | Range | Main items |
+|---|---|---|---|
+| Marshall | `score_marshall()` | I-VI | cisterns, midline shift, mass lesion > 25 mL, evacuation |
+| Rotterdam | `score_rotterdam()` | 1-6 | cisterns, shift > 5 mm, EDH (protective), IVH or tSAH |
+| Helsinki | `score_helsinki()` | -3 to 14 | lesion type, size > 25 mL, IVH, cisterns |
+| Stockholm | `score_stockholm()` | continuous | shift, tSAH score, EDH, DAI, bilateral SDH |
+| Fisher | `score_fisher()` | 1-4 | SAH thickness, IVH, ICH |
+| Graeb | `score_graeb()` | 0-12 (modified 0-32) | blood in each ventricle |
+
+## From a reader table
+
+```{r}
+reader <- tbi_example_truth("reader")
+score_all(reader)[, c("pat_id", "marshall", "rotterdam", "helsinki",
+                      "stockholm_tsah", "stockholm")]
+```
+
+The expected values, worked out by hand from the published definitions:
+
+```{r}
+tbi_example_truth("scores")
+```
+
+## Single scores
+
+```{r}
+score_marshall(midline_shift_mm = c(0, 3, 8), cisterns = "present",
+               mass_ml = c(0, 10, 40), evacuated = c(FALSE, FALSE, TRUE),
+               any_pathology = c(FALSE, TRUE, TRUE))
+score_rotterdam(cisterns = c("present", "compressed", "absent"),
+                midline_shift_mm = c(0, 6, 12),
+                edh = c(FALSE, TRUE, FALSE),
+                ivh_or_tsah = c(FALSE, TRUE, TRUE))
+```
+
+## Reader agreement
+
+When two or more readers score the same scans, `reader_agreement()` gives
+the weighted kappa (quadratic weights) for ordinal items and ICC(2,1) for
+numbers:
+
+```{r}
+reads <- data.frame(
+  pat_id = rep(c("A", "B", "C", "D", "E"), times = 2), session = "s1",
+  reader_id = rep(c("R1", "R2"), each = 5),
+  cisterns = c("present", "compressed", "absent", "present", "compressed",
+               "present", "compressed", "compressed", "present", "absent"),
+  midline_shift_mm = c(0, 6, 11, 2, 4, 0, 5, 12, 3, 6)
+)
+reader_agreement(reads, "cisterns", "kappa_weighted",
+                 levels = c("present", "compressed", "absent"))
+reader_agreement(reads, "midline_shift_mm", "icc")
+```
+
+Record who read the scans (`reader_id`, `read_type`): central and local
+readings can differ.

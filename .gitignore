@@ -50,3 +50,5 @@ validation/local/
 *.Rcheck/
 _coverage/
 docs/
+/doc/
+/Meta/

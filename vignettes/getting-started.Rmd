@@ -1,0 +1,120 @@
+---
+title: "Getting Started with tbimagR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with tbimagR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="tbimagR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="tbimagR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+tbimagR collects the building blocks of a CT and MRI analysis in traumatic
+brain injury (TBI): reading images, measuring lesions, the CT scores used in
+TBI research, landmark measurements, reader tables, an imaging registry with
+injury phases, quality control and plots. It is written for research and for
+teaching, so every example runs on a synthetic head CT that ships with the
+package. No external tool and no patient data are needed to follow this
+vignette.
+
+```{r}
+library(tbimagR)
+```
+
+## A head CT phantom
+
+Three phantoms are included. They are a real elderly head CT atlas (CC0)
+with synthetic skull, scalp and lesions of known size on a 2 x 2 x 4 mm
+grid. Each has a lesion mask and ground-truth tables.
+
+```{r}
+ct <- read_image(tbi_example("ct_marshall4"))
+ct
+```
+
+`plot_slice()` shows a slice in a CT window, in radiological convention
+(the patient's right on the left of the picture). With a mask it picks the
+slice with the largest lesion:
+
+```{r}
+mask <- read_image(tbi_example("ct_marshall4", "mask"))
+plot_slice(ct, mask, window = "subdural")
+```
+
+## Measure the lesions
+
+```{r}
+vols <- lesion_volumes(mask)
+vols
+plot_lesion_volumes(vols)
+```
+
+The volumes match the ground truth used to build the phantom:
+
+```{r}
+tbi_example_truth("volumes")
+```
+
+## Score the scan
+
+Most CT scores are read by a radiologist. tbimagR keeps the readings in a
+reader table (one row per patient, session and reader) and computes all
+scores from it:
+
+```{r}
+reader <- tbi_example_truth("reader")
+scored <- score_all(reader)
+scored[, c("pat_id", "midline_shift_mm", "mass_ml", "marshall",
+           "rotterdam", "helsinki", "stockholm")]
+```
+
+## A study project
+
+`tbi_create_project()` sets up a project folder with registry templates,
+analysis scripts and a quality-control log. `tbi_run_pipeline()` lists the
+processing steps and the function that performs each one.
+
+```{r}
+proj <- file.path(tempdir(), "tbi-study")
+tbi_create_project(proj, open = FALSE)
+plan <- tbi_run_pipeline(proj, verbose = FALSE)
+plan[, c("step", "name", "message")]
+unlink(proj, recursive = TRUE)
+```
+
+## Where next
+
+- `vignette("measuring-haematoma")`: voxel volume against ABC/2, thickness
+  and progression.
+- `vignette("ct-scores")`: the Marshall, Rotterdam, Helsinki and Stockholm
+  scores and reader agreement.
+- `vignette("midline-shift")`: landmarks and ventricular indices.
+- `vignette("external-tools")`: segmentation with BLAST-CT, TotalSegmentator
+  and SynthSeg, and the open datasets.

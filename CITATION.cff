@@ -1,11 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "tbimagR: tbimagR"
-version: 0.0.0.9000
+title: "tbimagR: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis"
+version: 0.1.0
 authors:
   - family-names: "Heller"
     given-names: "R."
+    affiliation: "Ulm University"
 repository-code: "https://github.com/CTTIR/tbimagR"
+url: "https://cttir.github.io/tbimagR/"
 license: MIT
-
+keywords:
+  - traumatic brain injury
+  - neuroimaging
+  - computed tomography
+  - mri
+  - r-package

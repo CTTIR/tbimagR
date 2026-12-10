@@ -1,3 +1,119 @@
 url: https://cttir.github.io/tbimagR/
+
 template:
-  bootstrap: 5
+  includes:
+    in_header: |
+      <meta name="theme-color" content="#D55E00">
+      <script defer data-domain="cttir.github.io/tbimagr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
+  package: themakR
+
+development:
+  mode: auto
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - getting-started
+      - measuring-haematoma
+      - ct-scores
+      - midline-shift
+      - external-tools
+
+reference:
+  - title: Images
+    desc: Read and write NIfTI images; voxel and world coordinates.
+    contents:
+      - read_image
+      - as_tbi_image
+      - write_image
+      - voxel_to_world
+  - title: Lesion metrics
+    contents:
+      - tbi_labels
+      - lesion_volumes
+      - label_components
+      - abc2_from_mask
+      - lesion_thickness
+      - contusion_progression
+  - title: CT scores
+    contents:
+      - score_marshall
+      - score_rotterdam
+      - score_helsinki
+      - score_stockholm
+      - stockholm_tsah_score
+      - score_fisher
+      - score_graeb
+  - title: Midline shift and ventricles
+    contents:
+      - compute_midline_shift
+      - landmarks_template
+      - midline_shift_from_landmarks
+      - compute_evans_index
+  - title: Reader tables
+    contents:
+      - reader_template
+      - reader_agreement
+  - title: Segmentation tools
+    desc: Wrappers for optional external tools.
+    contents:
+      - tbi_tools
+      - check_blastct
+      - blastct_segment
+      - totalseg_bleed
+      - synthstrip_brain
+      - synthseg_parcellate
+  - title: DICOM tools
+    desc: Metadata extraction, anonymisation and NIfTI conversion (needs 'pydicom' or 'dcm2niix').
+    contents:
+      - check_pydicom
+      - check_dcm2niix
+      - extract_dicom_metadata
+      - anonymize_dicom
+      - convert_dcm2niix
+      - convert_batch
+  - title: Imaging registry and phases
+    contents:
+      - create_registry
+      - validate_registry
+      - coverage_matrix
+      - plot_coverage
+      - classify_phase
+      - phase_from_days
+      - classify_artifact
+  - title: Quality control
+    contents:
+      - create_qc_log
+      - update_qc_log
+      - validate_qc_log
+      - filter_evaluable
+      - log_exclusion
+      - integrity_summary
+  - title: Plots, theme and palettes
+    contents:
+      - plot_slice
+      - plot_lesion_volumes
+      - pal_lesion
+      - theme_tbi
+      - plot_violin_box
+      - plot_spaghetti
+      - plot_forest
+      - starts_with("scale_")
+      - starts_with("pal_")
+  - title: Teaching data and open datasets
+    contents:
+      - tbi_example
+      - tbi_datasets
+      - download_dataset
+      - tbi_cache_dir
+  - title: Projects, pipeline and export
+    contents:
+      - tbi_create_project
+      - tbi_run_pipeline
+      - tbi_pipeline_status
+      - export_bids_derivatives
+      - cde_dictionary
+      - save_fig
+      - save_table
+      - save_rds

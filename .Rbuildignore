@@ -16,3 +16,6 @@
 ^cran-comments\.md$
 ^data-raw$
 ^validation$
+^repo\.yml$
+^doc$
+^Meta$

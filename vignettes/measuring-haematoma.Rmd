@@ -1,0 +1,102 @@
+---
+title: "Measuring Haematoma Volume"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Measuring Haematoma Volume}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="tbimagR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="tbimagR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+```{r}
+library(tbimagR)
+mask <- read_image(tbi_example("ct_marshall6", "mask"))
+```
+
+## Voxel counting
+
+With a segmentation, the volume of a lesion is the number of its voxels
+times the voxel volume. `lesion_volumes()` does this for each label, and
+also counts the connected parts of each lesion:
+
+```{r}
+lesion_volumes(mask)
+```
+
+The labels follow `tbi_labels()`; BLAST-CT output uses its own scheme,
+`tbi_labels("blastct")`.
+
+## ABC/2
+
+At the bedside, haematoma volume is estimated with the ABC/2 rule (Kothari
+et al. 1996): A is the largest diameter on the slice with the largest
+haemorrhage area, B the largest diameter perpendicular to A, and C the
+number of slices with haemorrhage times the slice thickness, each in cm.
+In the original method each slice counts 1 if its haemorrhage area is at
+least 75 % of the largest one, 0.5 if it is 25-75 % and 0 below 25 %.
+
+```{r}
+abc2_from_mask(mask, label = 1)
+abc2_from_mask(mask, label = 1, weights = FALSE)
+```
+
+For an ellipsoid, ABC/2 without the slice weights gives the true volume.
+With the weights, a smooth ellipsoid gives about two thirds of it, since
+its end slices are small. This is a property of the rule, not an error in
+the code. In teaching, comparing `voxel_ml` and `abc2_ml` makes this point,
+and shows how irregular shapes (e.g. subdural haematomas) break the
+ellipsoid assumption.
+
+## Thickness of an extra-axial haematoma
+
+For epidural and subdural haematomas, the maximal thickness perpendicular
+to the skull is the usual measure:
+
+```{r}
+lesion_thickness(mask, label = 1)
+```
+
+## Progression
+
+Contusions often grow in the first days. There is no single definition of
+progression, so `contusion_progression()` needs one:
+
+```{r}
+v1 <- c(4, 10, 0, 22)
+v2 <- c(6, 11, 3, 22)
+contusion_progression(v1, v2, definition = "pct30")
+contusion_progression(v1, v2, definition = list(relative = 0.3,
+                                                 absolute = 5,
+                                                 rule = "either"))
+```
+
+Report the definition with the results; it is stored as the attribute
+`definition`.

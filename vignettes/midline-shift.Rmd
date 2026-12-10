@@ -1,0 +1,83 @@
+---
+title: "Midline Shift and Ventricular Indices"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midline Shift and Ventricular Indices}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="tbimagR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="tbimagR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+```{r}
+library(tbimagR)
+```
+
+## Midline shift from three landmarks
+
+Midline shift is the distance of the septum pellucidum from the ideal
+midline, the line between the anterior and posterior attachments of the
+falx. With three points in world coordinates (mm) it is computed in the
+axial plane; the sign tells the direction (positive: towards the patient's
+right).
+
+```{r}
+compute_midline_shift(anterior = c(0, 61, 12), posterior = c(0, -99, 12),
+                      septum = c(-6, -13, 12))
+```
+
+## From a landmark table
+
+Landmarks are collected in a table, one row per point. The phantoms come
+with theirs:
+
+```{r}
+lm <- tbi_example_truth("landmarks")
+lm
+midline_shift_from_landmarks(lm)
+```
+
+`landmarks_template()` gives an empty table to fill in, for example from
+coordinates read in a viewer such as ITK-SNAP or 3D Slicer.
+
+```{r}
+ct <- tbi_example("ct_marshall6")
+plot_slice(ct, tbi_example("ct_marshall6", "mask"))
+```
+
+## Ventricular indices
+
+The Evans index (largest width of the frontal horns divided by the largest
+inner skull width) and the bicaudate index are measured on one axial slice:
+
+```{r}
+compute_evans_index(frontal_horn_mm = 38, inner_skull_mm = 128)
+compute_bicaudate_index(intercaudate_mm = 18, width_mm = 120)
+```
