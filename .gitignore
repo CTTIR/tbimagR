@@ -44,3 +44,9 @@ GEMINI.md
 .github/instructions/
 .github/prompts/
 # --- end agent block ---
+
+# Local validation data and outputs
+validation/local/
+*.Rcheck/
+_coverage/
+docs/
