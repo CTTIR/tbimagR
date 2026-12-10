@@ -1,0 +1,77 @@
+# Plot an Image Slice with an Optional Lesion Mask
+
+Draws one slice of a CT or MRI with ggplot2, optionally with a lesion
+label map on top. CT is shown in a standard window: `"brain"` (width 80,
+level 40 HU), `"subdural"` (width 200, level 80 HU) or `"bone"` (width
+2800, level 600 HU). Images are shown in radiological convention: the
+patient's right on the left of the picture, anterior at the top (axial)
+and superior at the top (coronal, sagittal).
+
+## Usage
+
+``` r
+plot_slice(
+  img,
+  mask = NULL,
+  slice = NULL,
+  plane = c("axial", "coronal", "sagittal"),
+  window = c("brain", "subdural", "bone", "none"),
+  labels = tbi_labels("tbimagR"),
+  alpha = 0.5,
+  pixdim = NULL
+)
+```
+
+## Arguments
+
+- img:
+
+  The image: a `tbi_image`, a NIfTI path, or an array (then `pixdim` is
+  needed).
+
+- mask:
+
+  Optional label map of the same size (same forms as `img`).
+
+- slice:
+
+  Integer. Slice index along the plane's axis. Default: the slice with
+  the largest lesion area if `mask` is given, else the middle slice.
+
+- plane:
+
+  Character. `"axial"` (default), `"coronal"` or `"sagittal"`; the image
+  axes are assumed to be in RAS order, as in most NIfTI files from
+  'dcm2niix'.
+
+- window:
+
+  Character. CT window: `"brain"`, `"subdural"`, `"bone"`, or `"none"`
+  for the full intensity range (e.g. MRI).
+
+- labels:
+
+  Tibble with `label` and `name` for the mask legend. Default
+  `tbi_labels("tbimagR")`.
+
+- alpha:
+
+  Numeric. Opacity of the mask. Default 0.5.
+
+- pixdim:
+
+  Numeric vector of length 3 (mm), for plain arrays.
+
+## Value
+
+A ggplot object.
+
+## Examples
+
+``` r
+ct <- tbi_example("ct_marshall4")
+mask <- tbi_example("ct_marshall4", "mask")
+plot_slice(ct)
+
+plot_slice(ct, mask, window = "subdural")
+```

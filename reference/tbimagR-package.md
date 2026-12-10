@@ -1,0 +1,39 @@
+# tbimagR: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis
+
+Building blocks for computed tomography (CT) and magnetic resonance
+imaging (MRI) analysis in traumatic brain injury (TBI) research and
+teaching. Provides the established CT classifications (Marshall,
+Rotterdam, Helsinki and Stockholm scores; Marshall et al. (1991)
+[doi:10.3171/sup.1991.75.1s.0s14](https://doi.org/10.3171/sup.1991.75.1s.0s14)
+, Maas et al. (2005)
+[doi:10.1227/01.neu.0000186013.63046.6b](https://doi.org/10.1227/01.neu.0000186013.63046.6b)
+), haematoma volume by voxel count and by the ABC/2 rule (Kothari et al.
+(1996)
+[doi:10.1161/01.str.27.8.1304](https://doi.org/10.1161/01.str.27.8.1304)
+), midline shift and ventricular indices from landmarks, contusion
+progression, reader agreement, an imaging registry with TBI phases,
+quality-control logs and plots of image slices with lesion masks. Wraps
+the command-line tools 'BLAST-CT', 'SynthStrip', 'SynthSeg' and
+'TotalSegmentator', and helps download open TBI datasets. A synthetic
+head CT phantom with known lesions lets every example run without
+external tools or patient data.
+
+## See also
+
+Useful links:
+
+- <https://github.com/CTTIR/tbimagR>
+
+- <https://cttir.github.io/tbimagR/>
+
+- Report bugs at <https://github.com/CTTIR/tbimagR/issues>
+
+## Author
+
+**Maintainer**: R. Heller <raban.heller@uni-ulm.de> (affiliation: Ulm
+University) \[copyright holder\]
+
+Authors:
+
+- R. Heller <raban.heller@uni-ulm.de> (affiliation: Ulm University)
+  \[copyright holder\]
