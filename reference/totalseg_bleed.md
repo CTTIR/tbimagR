@@ -97,7 +97,7 @@ ct <- file.path(dir, "sub-01_ct.nii.gz")
 file.create(ct, file.path(out, "intracerebral_hemorrhage.nii.gz"))
 #> [1] TRUE TRUE
 totalseg_bleed(ct)
-#> ℹ Output exists, skipping: /tmp/RtmpcvSLpy/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz
-#> [1] "/tmp/RtmpcvSLpy/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz"
+#> ℹ Output exists, skipping: /tmp/Rtmpv405r5/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz
+#> [1] "/tmp/Rtmpv405r5/totalseg-example/sub-01_ct_totalseg_cerebral_bleed/intracerebral_hemorrhage.nii.gz"
 unlink(dir, recursive = TRUE)
 ```

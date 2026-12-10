@@ -60,6 +60,13 @@ Refinement after a code and science audit and a test on real head CTs
   (Dowlatshahi et al. 2011) and `"abs5"`, and `strict = TRUE` for “more
   than” definitions. A new lesion counts as progression only if it
   reaches an absolute threshold, when one is set.
+- [`ct_brain_mask()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md)
+  refines the mask at full resolution up to the inner table, and keeps
+  large brain parts that erosion splits off inside the skull (thin
+  slabs). Dice with the Seg-CQ500 brain masks rose from 0.963 to 0.983;
+  on BHSD the share of subdural haematomas fully inside the mask rose
+  from 27 % to 94 %, of epidural ones from 43 % to 91 %, at no extra run
+  time.
 - New
   [`segmentation_agreement()`](https://cttir.github.io/tbimagR/reference/segmentation_agreement.md):
   Dice, Jaccard, HD95, average surface distance, normalised surface Dice

@@ -91,7 +91,7 @@ ct <- file.path(dir, "sub-01_ct.nii.gz")
 file.create(ct, file.path(dir, "sub-01_ct_blastct.nii.gz"))
 #> [1] TRUE TRUE
 blastct_segment(ct)
-#> ℹ Output exists, skipping: /tmp/RtmpcvSLpy/blastct-example/sub-01_ct_blastct.nii.gz
-#> [1] "/tmp/RtmpcvSLpy/blastct-example/sub-01_ct_blastct.nii.gz"
+#> ℹ Output exists, skipping: /tmp/Rtmpv405r5/blastct-example/sub-01_ct_blastct.nii.gz
+#> [1] "/tmp/Rtmpv405r5/blastct-example/sub-01_ct_blastct.nii.gz"
 unlink(dir, recursive = TRUE)
 ```

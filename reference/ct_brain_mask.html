@@ -151,14 +151,20 @@ is the largest connected part above -500 HU.</p></li>
 <li><p>Candidate tissue is head tissue in <code>brain_hu</code> (default 0 to 100 HU:
 CSF, brain, oedema and fresh blood) that is not bone.</p></li>
 <li><p>Opening: the candidate is eroded by <code>erode_mm</code> (default 4 mm) to cut
-the thin bridges through the skull base and orbits, the largest
-connected part is kept, and it is dilated back and limited to the
-candidate again.</p></li>
+the thin bridges through the skull base and orbits; the largest
+connected part is kept, together with other large parts that lie
+inside the bone ring (thin slabs can split the brain), and the result
+is dilated back and limited to the candidate again.</p></li>
 <li><p>The result grows by up to <code>extra_mm</code> (default 6 mm) through
 candidate tissue only, so it reaches the inner table of the skull and
 includes thin extra-axial collections without crossing bone.</p></li>
 <li><p>Holes are filled (e.g. calcified choroid plexus) and the mask is taken
 back to the full grid, where bone voxels are removed once more.</p></li>
+<li><p>At full resolution the mask grows by up to one coarse block through
+tissue, so it ends at the inner table rather than up to one block
+short of it. On 51 Seg-CQ500 scans this raised the median Dice with
+the reference brain mask from 0.965 to about 0.98, and it keeps thin
+subdural and epidural collections inside the mask.</p></li>
 </ol><p>Extra-axial haematomas lie inside the skull and are part of the mask;
 that is intended, so that lesion masks stay inside it. Check every mask
 visually, e.g. <code>plot_slice(ct, mask)</code>: images with large skull defects

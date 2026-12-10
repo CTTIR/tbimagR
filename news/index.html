@@ -82,6 +82,8 @@
 <h3 id="changes-0-3-0">Changes<a class="anchor" aria-label="anchor" href="#changes-0-3-0"></a></h3>
 <ul><li>
 <code><a href="../reference/contusion_progression.html">contusion_progression()</a></code> gains the presets <code>"pct33"</code>, <code>"pct33_or_6ml"</code>, <code>"pct33_or_12.5ml"</code> (Dowlatshahi et al. 2011) and <code>"abs5"</code>, and <code>strict = TRUE</code> for “more than” definitions. A new lesion counts as progression only if it reaches an absolute threshold, when one is set.</li>
+<li>
+<code><a href="../reference/ct_brain_mask.html">ct_brain_mask()</a></code> refines the mask at full resolution up to the inner table, and keeps large brain parts that erosion splits off inside the skull (thin slabs). Dice with the Seg-CQ500 brain masks rose from 0.963 to 0.983; on BHSD the share of subdural haematomas fully inside the mask rose from 27 % to 94 %, of epidural ones from 43 % to 91 %, at no extra run time.</li>
 <li>New <code><a href="../reference/segmentation_agreement.html">segmentation_agreement()</a></code>: Dice, Jaccard, HD95, average surface distance, normalised surface Dice and volume difference between two masks (Metrics Reloaded).</li>
 <li>New <code><a href="../reference/clean_lesion_mask.html">clean_lesion_mask()</a></code>: removes components below a volume per label and clips to a brain mask, with a record of what was removed.</li>
 <li>

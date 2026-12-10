@@ -96,9 +96,10 @@ folder on GitHub). The steps:
     CSF, brain, oedema and fresh blood) that is not bone.
 
 4.  Opening: the candidate is eroded by `erode_mm` (default 4 mm) to cut
-    the thin bridges through the skull base and orbits, the largest
-    connected part is kept, and it is dilated back and limited to the
-    candidate again.
+    the thin bridges through the skull base and orbits; the largest
+    connected part is kept, together with other large parts that lie
+    inside the bone ring (thin slabs can split the brain), and the
+    result is dilated back and limited to the candidate again.
 
 5.  The result grows by up to `extra_mm` (default 6 mm) through
     candidate tissue only, so it reaches the inner table of the skull
@@ -107,6 +108,12 @@ folder on GitHub). The steps:
 6.  Holes are filled (e.g. calcified choroid plexus) and the mask is
     taken back to the full grid, where bone voxels are removed once
     more.
+
+7.  At full resolution the mask grows by up to one coarse block through
+    tissue, so it ends at the inner table rather than up to one block
+    short of it. On 51 Seg-CQ500 scans this raised the median Dice with
+    the reference brain mask from 0.965 to about 0.98, and it keeps thin
+    subdural and epidural collections inside the mask.
 
 Extra-axial haematomas lie inside the skull and are part of the mask;
 that is intended, so that lesion masks stay inside it. Check every mask

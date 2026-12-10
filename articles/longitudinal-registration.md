@@ -169,7 +169,10 @@ a learned CT alternative is
 [`register_images()`](https://cttir.github.io/tbimagR/reference/register_images.md)
 aligns a moving image to a fixed one. Within one patient a rigid
 registration (rotation and translation) is the right choice, because the
-skull keeps its shape.
+skull keeps its shape. For thin-slice clinical CT (512 x 512 x 300
+voxels and more), add `estimate_mm = 2`: the transform is then estimated
+on 2 mm copies and applied to the original images, which is several
+times faster and changes the result very little.
 
 ``` r
 

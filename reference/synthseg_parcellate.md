@@ -84,9 +84,9 @@ t1 <- file.path(dir, "sub-01_T1w.nii.gz")
 file.create(t1, file.path(dir, "sub-01_T1w_synthseg.nii.gz"))
 #> [1] TRUE TRUE
 synthseg_parcellate(t1)
-#> ℹ Output exists, skipping: /tmp/RtmpcvSLpy/synthseg-example/sub-01_T1w_synthseg.nii.gz
-#> [1] "/tmp/RtmpcvSLpy/synthseg-example/sub-01_T1w_synthseg.nii.gz"
+#> ℹ Output exists, skipping: /tmp/Rtmpv405r5/synthseg-example/sub-01_T1w_synthseg.nii.gz
+#> [1] "/tmp/Rtmpv405r5/synthseg-example/sub-01_T1w_synthseg.nii.gz"
 #> attr(,"volumes")
-#> [1] "/tmp/RtmpcvSLpy/synthseg-example/sub-01_T1w_synthseg_volumes.csv"
+#> [1] "/tmp/Rtmpv405r5/synthseg-example/sub-01_T1w_synthseg_volumes.csv"
 unlink(dir, recursive = TRUE)
 ```
