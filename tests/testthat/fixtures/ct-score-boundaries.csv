@@ -1,0 +1,9 @@
+id,midline_shift_mm,cisterns,mass_ml,evacuated,any_pathology,marshall_expected,rotterdam_expected
+below_both,4.999,present,24.999,FALSE,TRUE,II,1
+exact_boundaries,5,present,25,FALSE,TRUE,II,1
+above_shift,5.001,present,25,FALSE,TRUE,IV,2
+compressed_at_boundary,5,compressed,25,FALSE,TRUE,III,2
+absent_at_boundary,5,absent,25,FALSE,TRUE,III,3
+absent_above_shift,5.001,absent,25,FALSE,TRUE,IV,4
+above_volume,0,present,25.001,FALSE,TRUE,VI,1
+no_pathology,0,present,0,FALSE,FALSE,I,1

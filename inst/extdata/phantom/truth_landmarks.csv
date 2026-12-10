@@ -1,0 +1,10 @@
+pat_id,session,landmark,x,y,z,space
+marshall2,ses-01,midline_anterior,0,61,12.22410687481237,world
+marshall2,ses-01,midline_posterior,0,-99,12.22410687481237,world
+marshall2,ses-01,septum_pellucidum,0,-13.262533773641549,12.22410687481237,world
+marshall4,ses-01,midline_anterior,0,61,12.22410687481237,world
+marshall4,ses-01,midline_posterior,0,-99,12.22410687481237,world
+marshall4,ses-01,septum_pellucidum,7,-13.262533773641549,12.22410687481237,world
+marshall6,ses-01,midline_anterior,0,61,12.22410687481237,world
+marshall6,ses-01,midline_posterior,0,-99,12.22410687481237,world
+marshall6,ses-01,septum_pellucidum,-6,-13.262533773641549,12.22410687481237,world

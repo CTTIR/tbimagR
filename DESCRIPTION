@@ -1,0 +1,73 @@
+Package: tbimagR
+Title: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis
+Version: 0.3.0.9000
+Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
+                   email = "raban.heller@uni-ulm.de",
+      comment = c(affiliation = "Ulm University"))
+Description: Building blocks for computed tomography (CT) and magnetic
+    resonance imaging (MRI) analysis in traumatic brain injury (TBI)
+    research and teaching. Provides the established CT classifications
+    (Marshall, Rotterdam, Helsinki and Stockholm scores; Marshall et al.
+    (1991) <doi:10.3171/sup.1991.75.1s.0s14>, Maas et al. (2005)
+    <doi:10.1227/01.neu.0000186013.63046.6b>), haematoma volume by voxel
+    count and by the ABC/2 rule (Kothari et al. (1996)
+    <doi:10.1161/01.str.27.8.1304>), midline shift and ventricular indices
+    from landmarks, contusion progression, skull stripping of head CT,
+    rigid, affine and nonlinear registration of scans to follow lesions
+    over time (via 'RNiftyReg'), reader agreement, an imaging
+    registry with TBI phases, quality-control logs and plots of image
+    slices with lesion masks. Optionally wraps the tools 'BLAST-CT',
+    'SynthStrip', 'SynthSeg', 'SynthMorph', 'ANTs' and 'TotalSegmentator'
+    and the Python package 'ANTsPy'; all core functions work in R alone.
+    Helps download
+    open TBI datasets. Synthetic head CT phantoms with known lesions let
+    every example run without external tools or patient data.
+License: MIT + file LICENSE
+URL: https://github.com/CTTIR/tbimagR, https://cttir.github.io/tbimagR/
+BugReports: https://github.com/CTTIR/tbimagR/issues
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+Depends: R (>= 4.1.0)
+Imports:
+    cli (>= 3.0),
+    dplyr (>= 1.1),
+    ggplot2 (>= 3.4),
+    glue (>= 1.6),
+    readr,
+    rlang (>= 1.0),
+    RNifti (>= 1.5),
+    RANN (>= 2.6.1),
+    tibble,
+    tidyr,
+    viridisLite,
+    writexl
+Suggests:
+    covr,
+    here,
+    htmltools,
+    htmlwidgets,
+    irr,
+    jsonlite,
+    knitr,
+    patchwork,
+    RNiftyReg (>= 2.8.0),
+    rmarkdown,
+    rstudioapi,
+    testthat (>= 3.1.7),
+    withr,
+    workflowr
+SystemRequirements: Optional: BLAST-CT
+    <https://github.com/biomedia-mira/blast-ct>, FreeSurfer (>= 7.3) for
+    mri_synthstrip and mri_synthseg <https://surfer.nmr.mgh.harvard.edu>,
+    TotalSegmentator (>= 2.4) <https://github.com/wasserth/TotalSegmentator>,
+    FreeSurfer (>= 7.4) for mri_synthmorph, ANTs
+    <https://github.com/ANTsX/ANTs>, dcm2niix
+    <https://github.com/rordenlab/dcm2niix>, Python 3 with pydicom
+    <https://pydicom.github.io> or antspyx
+    <https://github.com/ANTsX/ANTsPy>. None is needed for the R
+    functions.
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/Needs/website: CTTIR/themakR
+Config/roxygen2/version: 8.0.0

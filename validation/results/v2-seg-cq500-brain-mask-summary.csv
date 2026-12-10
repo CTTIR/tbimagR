@@ -1,0 +1,9 @@
+"measure","median_iqr","n"
+"Dice with the Seg-CQ500 brain mask","0.983 [0.980, 0.984]",51
+"Brain volume, ct_brain_mask() (mL)","1352.882 [1225.311, 1450.515]",51
+"Brain volume, Seg-CQ500 mask (mL)","1365.903 [1228.634, 1461.895]",51
+"Share of the Seg-CQ500 mask inside ct_brain_mask()","0.981 [0.978, 0.981]",51
+"Volume in ct_brain_mask() outside the Seg-CQ500 mask (mL)","20.595 [16.859, 23.355]",51
+"Share of haemorrhage voxels inside ct_brain_mask()","1.000 [1.000, 1.000]",51
+"Share of haemorrhage voxels inside the Seg-CQ500 mask","1.000 [1.000, 1.000]",51
+"Seconds per scan","11.118 [9.679, 12.472]",51

@@ -1,0 +1,155 @@
+---
+title: "External Tools and Open Datasets"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{External Tools and Open Datasets}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+resource_files:
+  - figures/logo.svg
+  - figures/logo-dark.svg
+---
+
+<!-- cttir-vignette-logo: start -->
+<style>
+.cttir-vignette-logo { float: right; width: 120px; max-width: 30%; margin: 0 0 1rem 1.5rem; }
+.cttir-vignette-logo img { width: 100%; height: auto; border: 0; background: transparent; box-shadow: none; }
+.cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+.cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+  .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+}
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-light { display: block; }
+[data-bs-theme="light"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-light { display: none; }
+[data-bs-theme="dark"] .cttir-vignette-logo .cttir-vignette-logo-dark { display: block; }
+</style>
+<div class="cttir-vignette-logo">
+  <img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="tbimagR logo" width="120" height="139" />
+  <img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="tbimagR logo" width="120" height="139" />
+</div>
+<!-- cttir-vignette-logo: end -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+```
+
+```{r}
+library(tbimagR)
+```
+
+## Segmentation tools
+
+tbimagR wraps command-line tools that segment CT and MRI. They are optional
+and installed separately. Each wrapper writes its output next to the input
+(or in `output_dir`), reuses complete outputs only when their input/parameter receipt matches, and
+returns the path of the result, or `NA` with a warning if the tool fails.
+
+| Tool | Wrapper | Input | Output | Licence |
+|---|---|---|---|---|
+| BLAST-CT | `blastct_segment()` | head CT | IPH, extra-axial, oedema, IVH | Apache-2.0 |
+| TotalSegmentator | `totalseg_bleed()` | head CT | intracerebral haemorrhage | Apache-2.0 |
+| TotalSegmentator | `totalseg_brain()` | head CT | brain structures | free licence for academic use |
+| SynthStrip | `synthstrip_brain()` | CT or MRI | skull-stripped brain | FreeSurfer licence |
+| SynthSeg | `synthseg_parcellate()` | CT or MRI | brain parcellation and volumes | FreeSurfer licence |
+| TotalSegmentator | `totalseg_brain_mask()` | head CT | brain mask | Apache-2.0 |
+| SynthMorph | `synthmorph_register()` | CT or MRI | registered image, transform | FreeSurfer licence |
+| ANTs | `ants_register()` | CT or MRI | registered image, transforms | Apache-2.0 |
+| ANTsPy | `antspy_register()` | CT or MRI | registered image, transforms | Apache-2.0 |
+
+Several core operations have R implementations:
+`ct_brain_mask()` instead of SynthStrip or TotalSegmentator for CT brain
+masks, `register_images()` (NiftyReg via the 'RNiftyReg' package) instead
+of SynthMorph or ANTs, and manual or imported masks for lesion volumes. Manual masks are reference
+inputs; they are not an automatic lesion-segmentation engine. DICOM conversion
+requires dcm2niix.
+
+```{r}
+tbi_tools()
+```
+
+A typical CT run (not evaluated here):
+
+```{r, eval = FALSE}
+ct <- "data/nifti/TBI001/ses-01/TBI001_ses-01_ct.nii.gz"
+mask <- blastct_segment(ct, device = "cuda")
+vols <- lesion_volumes(mask, labels = tbi_labels("blastct"))
+```
+
+Automated masks need a visual check before they are used: look at every mask
+with `plot_slice()` and record the decision in the quality-control log.
+
+## Keep the evidence chain visible
+
+```{r tool-flow, fig.width=8, fig.height=3.2, fig.alt="Processing flow from input image through an optional external tool, label-map verification, human QC and measured outputs with a matching run receipt."}
+steps <- data.frame(x=1:5, y=1, label=c("Input image", "External tool", "Label map", "Visual QC", "Measurement"))
+ggplot2::ggplot(steps, ggplot2::aes(x,y)) +
+  ggplot2::geom_segment(data=data.frame(x=1:4,y=1), ggplot2::aes(xend=x+.7,yend=1),
+                        arrow=grid::arrow(length=grid::unit(.12,"inches")), colour="#56758A") +
+  ggplot2::geom_label(ggplot2::aes(label=label), fill="#EAF3F8", colour="#17374D", size=3.5) +
+  ggplot2::coord_cartesian(xlim=c(.5,5.5),ylim=c(.7,1.3)) +
+  ggplot2::labs(title="A file is one part of a completed run", subtitle="Keep input hashes, parameters, tool identity, required outputs and the QC decision") +
+  ggplot2::theme_void()
+```
+
+No external-model prediction is substituted for a manual mask in this tutorial.
+The commands above are examples until the named tools have actually run. An
+existing image with a missing requested mask or volume table is incomplete.
+
+## Python
+
+tbimagR never needs Python. Where a Python package does a job well,
+tbimagR can call it as a separate process (no Python is embedded in R, and
+nothing is installed for you). `tbi_python()` lists these packages, and
+other Python packages that are useful for TBI imaging, with the R function
+that does the same job:
+
+```{r}
+py <- tbi_python()
+py[, c("package", "purpose", "tbimagR")]
+```
+
+To use them, install them in a virtual environment and point tbimagR at
+its Python with the `PYTHON_BIN` environment variable (in `.Renviron` to
+make it permanent). Command-line tools installed with pip (`TotalSegmentator`,
+`blast-ct`) must be on the `PATH`.
+
+```{bash, eval = FALSE}
+python3 -m venv ~/venvs/tbi
+~/venvs/tbi/bin/pip install pydicom antspyx TotalSegmentator
+```
+
+```{r, eval = FALSE}
+Sys.setenv(PYTHON_BIN = "~/venvs/tbi/bin/python")
+tbi_python(check = TRUE)[, c("package", "installed")]
+
+# DICOM: the R engine is the default; pydicom also reads big-endian files.
+extract_dicom_metadata("data/dicom", "data/dicom_metadata.csv",
+                       engine = "pydicom")
+
+# Registration with ANTs from Python instead of NiftyReg in R
+reg <- register_images("ses-02_ct.nii.gz", "ses-01_ct.nii.gz",
+                       type = "nonlinear", method = "antspy")
+```
+
+## Open datasets
+
+`tbi_datasets()` lists CT and MRI datasets useful for TBI method
+development and teaching, with how to get access and the licence:
+
+```{r}
+ds <- tbi_datasets()
+ds[, c("id", "modality", "n", "licence", "redistributable")]
+```
+
+`use_academic` marks datasets that may be used for research and teaching at
+an academic institution (some after registration or a data use agreement);
+`redistributable` marks those whose licence also allows sharing copies.
+Datasets that can be downloaded without registration are fetched with
+`download_dataset()`; for the others it prints how to apply.
+
+```{r}
+download_dataset("center-tbi")
+```

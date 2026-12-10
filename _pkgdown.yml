@@ -1,0 +1,151 @@
+url: https://cttir.github.io/tbimagR/
+
+template:
+  includes:
+    in_header: |
+      <meta name="theme-color" content="#1565c0">
+      <script defer data-domain="cttir.github.io/tbimagr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
+  package: themakR
+
+development:
+  mode: auto
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - getting-started
+      - measuring-haematoma
+      - ct-scores
+      - midline-shift
+      - longitudinal-registration
+      - external-tools
+      - three-dimensional
+      - study-workflow
+      - validation-agreement
+
+reference:
+  - title: Images
+    desc: Read and write NIfTI images; voxel and world coordinates.
+    contents:
+      - read_image
+      - as_tbi_image
+      - reorient_ras
+      - write_image
+      - voxel_to_world
+  - title: Lesion metrics
+    contents:
+      - tbi_labels
+      - lesion_volumes
+      - label_components
+      - abc2_from_mask
+      - segmentation_agreement
+      - clean_lesion_mask
+      - lesion_thickness
+      - contusion_progression
+  - title: CT scores
+    contents:
+      - score_marshall
+      - score_rotterdam
+      - score_helsinki
+      - score_stockholm
+      - stockholm_tsah_score
+      - score_fisher
+      - score_graeb
+  - title: Midline shift and ventricles
+    contents:
+      - compute_midline_shift
+      - landmarks_template
+      - midline_shift_from_landmarks
+      - compute_evans_index
+  - title: Reader tables
+    contents:
+      - reader_template
+      - reader_agreement
+  - title: Skull stripping, registration and follow-up
+    desc: Brain masks for head CT, registration of scans to each other, and change maps over time. All in R.
+    contents:
+      - ct_brain_mask
+      - skull_strip
+      - register_images
+      - apply_transform
+      - affine_parameters
+      - register_longitudinal
+      - lesion_change_map
+  - title: Segmentation and registration tools
+    desc: Wrappers for optional external tools and Python packages. None is needed for the R functions.
+    contents:
+      - tbi_tools
+      - tbi_python
+      - check_blastct
+      - blastct_segment
+      - totalseg_bleed
+      - synthstrip_brain
+      - synthseg_parcellate
+      - check_registration_tools
+      - registration_tools
+  - title: DICOM tools
+    desc: Header reading, metadata extraction and anonymisation in R ('pydicom' optional); NIfTI conversion with 'dcm2niix'.
+    contents:
+      - read_dicom_header
+      - check_pydicom
+      - check_dcm2niix
+      - extract_dicom_metadata
+      - anonymize_dicom
+      - convert_dcm2niix
+      - convert_batch
+  - title: Imaging registry and phases
+    contents:
+      - create_registry
+      - validate_registry
+      - coverage_matrix
+      - plot_coverage
+      - classify_phase
+      - phase_from_days
+      - classify_artifact
+  - title: Quality control
+    contents:
+      - create_qc_log
+      - update_qc_log
+      - validate_qc_log
+      - apply_qc
+      - filter_evaluable
+      - log_exclusion
+      - integrity_summary
+  - title: Plots, theme and palettes
+    contents:
+      - plot_slice
+      - plot_orthogonal
+      - plot_midline
+      - plot_abc2
+      - lesion_mesh
+      - plot_lesion_3d
+      - view_lesions
+      - plot_montage
+      - plot_checkerboard
+      - plot_difference
+      - plot_lesion_volumes
+      - pal_lesion
+      - theme_tbi
+      - plot_violin_box
+      - plot_spaghetti
+      - plot_forest
+      - starts_with("scale_")
+      - starts_with("pal_")
+  - title: Teaching data and open datasets
+    contents:
+      - tbi_example
+      - tbi_datasets
+      - download_dataset
+      - tbi_cache_dir
+  - title: Projects, pipeline and export
+    contents:
+      - tbi_create_project
+      - tbi_run_pipeline
+      - tbi_plan_pipeline
+      - tbi_pipeline_status
+      - export_bids_derivatives
+      - cde_dictionary
+      - save_fig
+      - save_table
+      - save_rds
