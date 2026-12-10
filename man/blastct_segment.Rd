@@ -29,7 +29,14 @@ folder of \code{input}.}
 slower). Default \code{FALSE}.}
 
 \item{overwrite}{Logical. Run again if the output exists? Default \code{FALSE},
-so finished images are skipped.}
+so only outputs with matching complete run receipts are reused. Existing
+outputs without a receipt, changed inputs/parameters, or missing sidecars
+require a new output path or explicit \code{overwrite = TRUE}. Each successful
+run writes \verb{<output>.tbimagr-run.rds} with command, tool identity,
+package version and input/output checksums.
+Replacement runs preserve the previous files until every requested
+artifact is produced; failed runs restore the prior files and receipt.
+Output locks prevent concurrent writers to the same artifacts.}
 
 \item{verbose}{Logical. Print progress. Default \code{TRUE}.}
 }
@@ -53,13 +60,9 @@ not run two BLAST-CT jobs at the same time on one machine. On a CPU one
 image can take up to an hour.
 }
 \examples{
-# Without BLAST-CT: an existing output is returned as is.
-dir <- file.path(tempdir(), "blastct-example")
-dir.create(dir, showWarnings = FALSE)
-ct <- file.path(dir, "sub-01_ct.nii.gz")
-file.create(ct, file.path(dir, "sub-01_ct_blastct.nii.gz"))
-blastct_segment(ct)
-unlink(dir, recursive = TRUE)
+\dontrun{
+blastct_segment("head_ct.nii.gz", output_dir = "derivatives")
+}
 }
 \references{
 Monteiro M, Newcombe VFJ, Mathieu F, et al. (2020).

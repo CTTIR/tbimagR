@@ -1,0 +1,140 @@
+---
+title: "Lesion surfaces and linked image exploration"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lesion surfaces and linked image exploration}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 5, dpi = 120)
+library(tbimagR)
+```
+
+A lesion surface helps explain *where* labelled voxels lie and how separate
+components relate. Linked slices retain the image evidence behind that surface.
+This article uses the bundled contusion phantom: an atlas-based head with
+synthetic intraparenchymal haemorrhage (IPH) and oedema, sampled at
+**2 × 2 × 4 mm**. The steps visible on its surface reflect that coarse grid.
+
+## From a label map to a surface
+
+Read the image and mask on the same physical grid, then extract the mask's
+exposed voxel faces. No browser, graphics device or optional reconstruction
+package is needed to create the geometry.
+
+```{r mesh}
+ct <- read_image(tbi_example("ct_marshall2"))
+mask <- read_image(tbi_example("ct_marshall2", "mask"))
+mesh <- lesion_mesh(mask)
+mesh$summary[c("name", "n_voxels", "volume_ml")]
+```
+
+```{r source-and-surface, fig.width=9, fig.height=4.8, fig.alt="Left: axial CT with the synthetic frontal contusion and surrounding oedema. Right: exact voxel-boundary surfaces of those same classes; the block steps reflect the 2 by 2 by 4 millimetre acquisition grid.", eval=requireNamespace("patchwork", quietly=TRUE)}
+patchwork::wrap_plots(
+  plot_slice(ct, mask) + ggplot2::labs(title = "Image evidence", subtitle = NULL),
+  plot_lesion_3d(mesh, title = "The same labelled voxels"),
+  ncol = 2
+)
+```
+
+The mesh's `vertices` are **world RAS millimetres**; `triangles` are one-based
+row indices into that vertex matrix. The full image affine determines their
+positions, including reflections, translation and gantry shear. A voxel centre
+at index zero has its faces half a voxel away. Faces at the image edge are
+closed, and adjacent voxels of the same class share no interior face.
+
+`mesh$label` and `mesh$component` identify every triangle. Components use
+six-neighbour connectivity within each class. The volumes in `mesh$summary`
+come directly from the source mask and the affine's voxel volume. Rotating a
+view cannot change them.
+
+This is an **unsmoothed voxel-boundary reconstruction**. It does not estimate
+an anatomical boundary between sampled voxels, and it does not reconstruct
+the cortex. No hidden smoothing or decimation is applied.
+
+## Show the anatomical context explicitly
+
+Use a brain mask as a translucent spatial reference. Here the context is the
+result of `ct_brain_mask()` on the teaching CT, not a cortical segmentation.
+The IPH and oedema retain their own measured volumes and label colours.
+
+```{r context-surface, fig.alt="The frontal contusion and oedema lie inside a translucent brain-mask surface. The context shows the location of the lesions; it is not a cortical reconstruction."}
+brain <- ct_brain_mask(ct)
+brain_surface <- lesion_mesh(brain,
+  labels = data.frame(label = 1L, name = "brain"))
+plot_lesion_3d(mesh, context = brain_surface,
+  context_alpha = 0.06, title = "Lesions in brain-mask context")
+```
+
+To inspect one class, select its integer label explicitly. The source mask
+stays unchanged.
+
+```{r selected-class, fig.alt="The IPH class alone, viewed from a different angle. Oedema is excluded from this displayed mesh but retained in the original mask."}
+iph <- lesion_mesh(mask, select = 3L)
+plot_lesion_3d(iph, azimuth = -35, elevation = 35,
+  title = "Intraparenchymal haemorrhage")
+```
+
+The default limit of 200,000 triangles is an explicit resource guard. For a
+larger surface, select the relevant classes or deliberately increase
+`max_triangles`. The function does not silently drop components or simplify
+small lesions to fit a display budget.
+
+## Explore slices and surfaces together
+
+The viewer below bundles its data, controls and rendering code. It uses
+Canvas 2D and works without WebGL or network access. The only optional R
+packages needed for this part are `htmlwidgets`, `htmltools` and `jsonlite`.
+The static surface preview and volume table remain available when scripting
+is disabled or interactive controls cannot be used.
+
+```{r interactive-view, eval=requireNamespace("htmlwidgets", quietly=TRUE) && requireNamespace("htmltools", quietly=TRUE) && requireNamespace("jsonlite", quietly=TRUE)}
+view_lesions(ct, mask)
+```
+
+Try these comparisons:
+
+1. Move the **axial slice** slider with the arrow keys. The crosshair position
+   changes in all views, and the RAS coordinates update in millimetres.
+2. Turn **oedema** off to reveal the IPH surface. The corresponding overlay
+   also disappears from each slice. The source volume table stays fixed.
+3. Change the **window width/level** to inspect the image around the lesion;
+   these display settings do not alter the mask or measurements.
+4. Rotate the 3D view by dragging or using the labelled **azimuth/elevation**
+   controls. R/A/S markers identify the world axes. Use **Reset view** to
+   restore the initial state, and **Save 3D PNG** for a snapshot.
+
+Images are permuted and flipped to the nearest RAS storage orientation;
+**they are not anatomically resliced**. Oblique/sheared acquisitions therefore
+show native acquisition planes, clearly labelled as such. Their in-plane
+shear is preserved and the shared world coordinate uses the full affine.
+The 3D crosshair is a projection of that position; its depth may be hidden
+inside a surface. Slice views provide the image context.
+
+For bounded HTML size, displayed intensities use linear 16-bit quantization.
+The viewer reports the intensity interval. Masks and geometric coordinates
+remain unchanged. The default payload guard is two million voxels; larger
+volumes require an explicit crop/resample or an increased `max_voxels` budget.
+This viewer supports one image/mask pair, rather than a full clinical image
+archive or arbitrary longitudinal image synchronisation.
+
+## Reuse the same result in documents
+
+`plot_lesion_3d()` returns a normal ggplot, so static figures can be saved using
+`save_fig()` or `ggplot2::ggsave()`. The surface geometry and source-mask
+volumes are the same in static and interactive views.
+
+```{r exports, eval=FALSE}
+ggplot2::ggsave("lesion-surface.png", plot_lesion_3d(mesh),
+  width = 7, height = 5, dpi = 300)
+htmlwidgets::saveWidget(view_lesions(ct, mask),
+  "lesion-explorer.html", selfcontained = TRUE)
+```
+
+A self-contained HTML file embeds the displayed image and mask. Share only
+examples or research derivatives that are appropriate for the intended
+recipients; the viewer itself does not anonymise source data. The bundled
+example is synthetic and includes no patient identifiers.

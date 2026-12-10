@@ -20,6 +20,9 @@ articles:
       - midline-shift
       - longitudinal-registration
       - external-tools
+      - three-dimensional
+      - study-workflow
+      - validation-agreement
 
 reference:
   - title: Images
@@ -105,12 +108,19 @@ reference:
       - create_qc_log
       - update_qc_log
       - validate_qc_log
+      - apply_qc
       - filter_evaluable
       - log_exclusion
       - integrity_summary
   - title: Plots, theme and palettes
     contents:
       - plot_slice
+      - plot_orthogonal
+      - plot_midline
+      - plot_abc2
+      - lesion_mesh
+      - plot_lesion_3d
+      - view_lesions
       - plot_montage
       - plot_checkerboard
       - plot_difference
@@ -132,6 +142,7 @@ reference:
     contents:
       - tbi_create_project
       - tbi_run_pipeline
+      - tbi_plan_pipeline
       - tbi_pipeline_status
       - export_bids_derivatives
       - cde_dictionary

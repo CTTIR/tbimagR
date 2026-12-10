@@ -61,7 +61,7 @@ The method uses the 0 to 100 HU brain window of Muschelli et al. (2015);
 their validated pipeline then smooths the image and runs FSL BET, while
 the morphological steps below are tbimagR's own. They were validated
 against the expert brain masks of Seg-CQ500 (51 scans: median Dice
-0.963, haemorrhage coverage 0.999; see the package's \verb{validation/}
+0.983, haemorrhage coverage 1.000; see the package's \verb{validation/}
 folder on GitHub). The steps:
 \enumerate{
 \item The image is reduced to a coarse grid (\code{grid_mm}, default 2 mm) by
@@ -83,7 +83,7 @@ back to the full grid, where bone voxels are removed once more.
 \item At full resolution the mask grows by up to one coarse block through
 tissue, so it ends at the inner table rather than up to one block
 short of it. On 51 Seg-CQ500 scans this raised the median Dice with
-the reference brain mask from 0.965 to about 0.98, and it keeps thin
+the reference brain mask from 0.965 to 0.983, and it keeps thin
 subdural and epidural collections inside the mask.
 }
 

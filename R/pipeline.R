@@ -95,6 +95,13 @@ tbi_run_pipeline <- function(project_dir, steps = 1:9, anonymize = FALSE,
   res
 }
 
+#' @rdname tbi_run_pipeline
+#' @export
+tbi_plan_pipeline <- function(project_dir, steps = 1:9, anonymize = FALSE,
+                              verbose = TRUE) {
+  tbi_run_pipeline(project_dir, steps, anonymize, verbose)
+}
+
 pipeline_steps <- function() {
   tibble::tibble(
     step = 1:9,

@@ -26,7 +26,14 @@ for \verb{<input>_brainmask.nii.gz} next to \code{output}. \code{NA} writes no m
 folder of \code{input}.}
 
 \item{overwrite}{Logical. Run again if the output exists? Default \code{FALSE},
-so finished images are skipped.}
+so only outputs with matching complete run receipts are reused. Existing
+outputs without a receipt, changed inputs/parameters, or missing sidecars
+require a new output path or explicit \code{overwrite = TRUE}. Each successful
+run writes \verb{<output>.tbimagr-run.rds} with command, tool identity,
+package version and input/output checksums.
+Replacement runs preserve the previous files until every requested
+artifact is produced; failed runs restore the prior files and receipt.
+Output locks prevent concurrent writers to the same artifacts.}
 
 \item{verbose}{Logical. Print progress. Default \code{TRUE}.}
 }
@@ -39,12 +46,9 @@ Runs FreeSurfer's \code{mri_synthstrip} (Hoopes et al. 2022), which removes
 non-brain tissue from MRI of any contrast and from CT.
 }
 \examples{
-dir <- file.path(tempdir(), "synthstrip-example")
-dir.create(dir, showWarnings = FALSE)
-t1 <- file.path(dir, "sub-01_T1w.nii.gz")
-file.create(t1, file.path(dir, "sub-01_T1w_brain.nii.gz"))
-synthstrip_brain(t1)
-unlink(dir, recursive = TRUE)
+\dontrun{
+synthstrip_brain("head_ct.nii.gz", output_dir = "derivatives")
+}
 }
 \references{
 Hoopes A, Mora JS, Dalca AV, Fischl B, Hoffmann M (2022).

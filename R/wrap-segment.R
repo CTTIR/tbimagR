@@ -22,7 +22,14 @@
 #' @param ensemble Logical. Use the ensemble of models (more accurate,
 #'   slower). Default `FALSE`.
 #' @param overwrite Logical. Run again if the output exists? Default `FALSE`,
-#'   so finished images are skipped.
+#'   so only outputs with matching complete run receipts are reused. Existing
+#'   outputs without a receipt, changed inputs/parameters, or missing sidecars
+#'   require a new output path or explicit `overwrite = TRUE`. Each successful
+#'   run writes `<output>.tbimagr-run.rds` with command, tool identity,
+#'   package version and input/output checksums.
+#'   Replacement runs preserve the previous files until every requested
+#'   artifact is produced; failed runs restore the prior files and receipt.
+#'   Output locks prevent concurrent writers to the same artifacts.
 #' @param verbose Logical. Print progress. Default `TRUE`.
 #' @return Character. Path of the label map, or `NA` with a warning when
 #'   BLAST-CT fails or writes no file.
@@ -34,13 +41,9 @@
 #' @seealso [check_blastct()], [lesion_volumes()]
 #' @export
 #' @examples
-#' # Without BLAST-CT: an existing output is returned as is.
-#' dir <- file.path(tempdir(), "blastct-example")
-#' dir.create(dir, showWarnings = FALSE)
-#' ct <- file.path(dir, "sub-01_ct.nii.gz")
-#' file.create(ct, file.path(dir, "sub-01_ct_blastct.nii.gz"))
-#' blastct_segment(ct)
-#' unlink(dir, recursive = TRUE)
+#' \dontrun{
+#' blastct_segment("head_ct.nii.gz", output_dir = "derivatives")
+#' }
 blastct_segment <- function(input, output = NULL, output_dir = NULL,
                             device = "cpu", ensemble = FALSE,
                             overwrite = FALSE, verbose = TRUE) {
@@ -50,17 +53,21 @@ blastct_segment <- function(input, output = NULL, output_dir = NULL,
     cli::cli_abort("BLAST-CT writes {.file .nii.gz} only; change {.arg output}.",
                    class = "tbimagR_error_input")
   }
-  if (reuse_output(output, overwrite, verbose)) {
-    return(output)
-  }
+
   dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
   args <- c("--input", input, "--output", output,
             "--device", as.character(device))
   if (isTRUE(ensemble)) {
     args <- c(args, "--ensemble")
   }
+  request <- tool_request("blast-ct", args, input, NULL)
+  if (reuse_output(output, overwrite, verbose, request)) {
+    return(output)
+  }
+  transaction <- begin_tool_outputs(output, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("blast-ct", args, verbose = verbose)
-  tool_result(res, output, "blast-ct")
+  tool_result(res, output, "blast-ct", request, transaction)
 }
 
 #' Strip the Skull with SynthStrip
@@ -81,12 +88,9 @@ blastct_segment <- function(input, output = NULL, output_dir = NULL,
 #'   260:119474. \doi{10.1016/j.neuroimage.2022.119474}
 #' @export
 #' @examples
-#' dir <- file.path(tempdir(), "synthstrip-example")
-#' dir.create(dir, showWarnings = FALSE)
-#' t1 <- file.path(dir, "sub-01_T1w.nii.gz")
-#' file.create(t1, file.path(dir, "sub-01_T1w_brain.nii.gz"))
-#' synthstrip_brain(t1)
-#' unlink(dir, recursive = TRUE)
+#' \dontrun{
+#' synthstrip_brain("head_ct.nii.gz", output_dir = "derivatives")
+#' }
 synthstrip_brain <- function(input, output = NULL, mask = NULL,
                              output_dir = NULL, overwrite = FALSE,
                              verbose = TRUE) {
@@ -96,18 +100,23 @@ synthstrip_brain <- function(input, output = NULL, mask = NULL,
     mask <- file.path(dirname(output),
                       paste0(basename(nii_stem(input)), "_brainmask.nii.gz"))
   }
-  if (reuse_output(output, overwrite, verbose)) {
-    return(structure(output, mask = if (is.na(mask)) NA_character_ else mask))
-  }
+  expected <- if (is.na(mask)) output else c(output, mask)
+
   dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
   args <- c("-i", input, "-o", output)
   if (!is.na(mask)) {
     args <- c(args, "-m", mask)
   }
+  request <- tool_request("mri_synthstrip", args, input, "FREESURFER_HOME")
+  if (reuse_output(expected, overwrite, verbose, request)) {
+    return(structure(output, mask = if (is.na(mask)) NA_character_ else mask))
+  }
+  transaction <- begin_tool_outputs(expected, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("mri_synthstrip", args, env_var = "FREESURFER_HOME",
                   verbose = verbose)
   expected <- if (is.na(mask)) output else c(output, mask)
-  out <- tool_result(res, expected, "mri_synthstrip")
+  out <- tool_result(res, expected, "mri_synthstrip", request, transaction)
   if (is.na(out)) {
     return(out)
   }
@@ -138,12 +147,9 @@ synthstrip_brain <- function(input, output = NULL, mask = NULL,
 #'   \doi{10.1016/j.media.2023.102789}
 #' @export
 #' @examples
-#' dir <- file.path(tempdir(), "synthseg-example")
-#' dir.create(dir, showWarnings = FALSE)
-#' t1 <- file.path(dir, "sub-01_T1w.nii.gz")
-#' file.create(t1, file.path(dir, "sub-01_T1w_synthseg.nii.gz"))
-#' synthseg_parcellate(t1)
-#' unlink(dir, recursive = TRUE)
+#' \dontrun{
+#' synthseg_parcellate("T1w.nii.gz", output_dir = "derivatives")
+#' }
 synthseg_parcellate <- function(input, output = NULL, output_dir = NULL,
                                 robust = TRUE, parc = FALSE, volumes = TRUE,
                                 threads = NULL, overwrite = FALSE,
@@ -155,18 +161,23 @@ synthseg_parcellate <- function(input, output = NULL, output_dir = NULL,
   } else {
     NA_character_
   }
-  if (reuse_output(output, overwrite, verbose)) {
-    return(structure(output, volumes = vol_csv))
-  }
+  expected <- if (is.na(vol_csv)) output else c(output, vol_csv)
+
   dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
   args <- c("--i", input, "--o", output)
   if (isTRUE(robust)) args <- c(args, "--robust")
   if (isTRUE(parc)) args <- c(args, "--parc")
   if (!is.na(vol_csv)) args <- c(args, "--vol", vol_csv)
   if (!is.null(threads)) args <- c(args, "--threads", as.integer(threads))
+  request <- tool_request("mri_synthseg", args, input, "FREESURFER_HOME")
+  if (reuse_output(expected, overwrite, verbose, request)) {
+    return(structure(output, volumes = vol_csv))
+  }
+  transaction <- begin_tool_outputs(expected, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("mri_synthseg", args, env_var = "FREESURFER_HOME",
                   verbose = verbose)
-  out <- tool_result(res, output, "mri_synthseg")
+  out <- tool_result(res, expected, "mri_synthseg", request, transaction)
   if (is.na(out)) {
     return(out)
   }
@@ -200,27 +211,27 @@ synthseg_parcellate <- function(input, output = NULL, output_dir = NULL,
 #'   \doi{10.1148/ryai.230024}
 #' @export
 #' @examples
-#' dir <- file.path(tempdir(), "totalseg-example")
-#' out <- file.path(dir, "sub-01_ct_totalseg_cerebral_bleed")
-#' dir.create(out, recursive = TRUE, showWarnings = FALSE)
-#' ct <- file.path(dir, "sub-01_ct.nii.gz")
-#' file.create(ct, file.path(out, "intracerebral_hemorrhage.nii.gz"))
-#' totalseg_bleed(ct)
-#' unlink(dir, recursive = TRUE)
+#' \dontrun{
+#' totalseg_bleed("head_ct.nii.gz", output_dir = "derivatives/bleed")
+#' }
 totalseg_bleed <- function(input, output_dir = NULL, device = "cpu",
                            overwrite = FALSE, verbose = TRUE) {
   check_nifti_input(input)
   output_dir <- output_dir %||%
     paste0(nii_stem(input), "_totalseg_cerebral_bleed")
   output <- file.path(output_dir, "intracerebral_hemorrhage.nii.gz")
-  if (reuse_output(output, overwrite, verbose)) {
-    return(output)
-  }
+
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   args <- c("-i", input, "-o", output_dir, "-ta", "cerebral_bleed",
             "--device", device)
+  request <- tool_request("TotalSegmentator", args, input, NULL)
+  if (reuse_output(output, overwrite, verbose, request)) {
+    return(output)
+  }
+  transaction <- begin_tool_outputs(output, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("TotalSegmentator", args, verbose = verbose)
-  tool_result(res, output, "TotalSegmentator")
+  tool_result(res, output, "TotalSegmentator", request, transaction)
 }
 
 #' @rdname totalseg_bleed
@@ -231,7 +242,15 @@ totalseg_brain <- function(input, output_dir = NULL, device = "cpu",
   output_dir <- output_dir %||%
     paste0(nii_stem(input), "_totalseg_brain_structures")
   marker <- file.path(output_dir, "ventricle.nii.gz")
-  if (reuse_output(marker, overwrite, verbose)) {
+
+
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  args <- c("-i", input, "-o", output_dir, "-ta", "brain_structures",
+            "--device", device)
+  if (isTRUE(fast)) args <- c(args, "--fast")
+  expected <- c(marker, setdiff(list_nifti(output_dir), marker))
+  request <- tool_request("TotalSegmentator", args, input, NULL)
+  if (reuse_output(expected, overwrite, verbose, request)) {
     return(structure(output_dir, files = list_nifti(output_dir)))
   }
   if (!totalseg_licence_set()) {
@@ -247,12 +266,11 @@ totalseg_brain <- function(input, output_dir = NULL, device = "cpu",
       class = "tbimagR_error_licence"
     )
   }
-  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-  args <- c("-i", input, "-o", output_dir, "-ta", "brain_structures",
-            "--device", device)
-  if (isTRUE(fast)) args <- c(args, "--fast")
+  transaction <- begin_tool_outputs(expected, request, discover = function() list_nifti(output_dir))
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("TotalSegmentator", args, verbose = verbose)
-  out <- tool_result(res, marker, "TotalSegmentator")
+  out <- tool_result(res, unique(c(expected, list_nifti(output_dir))),
+                     "TotalSegmentator", request, transaction)
   if (is.na(out)) {
     return(out)
   }
@@ -275,12 +293,16 @@ totalseg_brain_mask <- function(input, output_dir = NULL, device = "cpu",
   check_nifti_input(input)
   output_dir <- output_dir %||% paste0(nii_stem(input), "_totalseg_brain")
   output <- file.path(output_dir, "brain.nii.gz")
-  if (reuse_output(output, overwrite, verbose)) {
-    return(output)
-  }
+
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   args <- c("-i", input, "-o", output_dir, "--roi_subset", "brain",
             "--device", device)
+  request <- tool_request("TotalSegmentator", args, input, NULL)
+  if (reuse_output(output, overwrite, verbose, request)) {
+    return(output)
+  }
+  transaction <- begin_tool_outputs(output, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("TotalSegmentator", args, verbose = verbose)
-  tool_result(res, output, "TotalSegmentator")
+  tool_result(res, output, "TotalSegmentator", request, transaction)
 }

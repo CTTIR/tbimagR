@@ -35,7 +35,10 @@ name or number (labels not named keep all components). Default 0.01
 \value{
 A \code{tbi_image} with the cleaned label map. Its attribute
 \code{removed} is a tibble with, per label, the number of components and
-the volume removed.
+the volume removed. \code{volume_clipped_ml} records brain-mask clipping;
+\code{volume_filtered_ml} and \code{components_removed} describe subsequent
+small-component filtering. \code{volume_removed_ml} is their sum, including
+labels removed entirely by clipping.
 }
 \description{
 Removes small connected parts of each label and, optionally, everything

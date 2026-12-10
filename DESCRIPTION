@@ -1,6 +1,6 @@
 Package: tbimagR
 Title: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis
-Version: 0.3.0
+Version: 0.3.0.9000
 Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
                    email = "raban.heller@uni-ulm.de",
       comment = c(affiliation = "Ulm University"))
@@ -37,6 +37,7 @@ Imports:
     readr,
     rlang (>= 1.0),
     RNifti (>= 1.5),
+    RANN (>= 2.6.1),
     tibble,
     tidyr,
     viridisLite,
@@ -44,6 +45,8 @@ Imports:
 Suggests:
     covr,
     here,
+    htmltools,
+    htmlwidgets,
     irr,
     jsonlite,
     knitr,

@@ -221,32 +221,32 @@ validate_registry <- function(registry, strict = TRUE) {
     }
   }
 
-  if ("days_post_trauma" %in% names(registry)) {
-    neg <- !is.na(registry$days_post_trauma) & registry$days_post_trauma < 0
-    if (any(neg)) {
-      issues <- c(issues, glue::glue(
-        "{sum(neg)} records have negative days_post_trauma"
-      ))
+  for (field in intersect(c("pat_id", "session"), names(registry))) {
+    x <- registry[[field]]
+    if (any(is.na(x) | !nzchar(trimws(as.character(x))))) {
+      issues <- c(issues, sprintf("%s must contain nonmissing, nonempty identifiers", field))
     }
   }
-
-  if ("hours_post_trauma" %in% names(registry)) {
-    neg <- !is.na(registry$hours_post_trauma) &
-      registry$hours_post_trauma < 0
-    if (any(neg)) {
-      issues <- c(issues, glue::glue(
-        "{sum(neg)} records have negative hours_post_trauma"
-      ))
+  for (field in intersect(c("study_date", "trauma_date", "op_date"), names(registry))) {
+    x <- registry[[field]]
+    txt <- as.character(x)
+    parsed <- suppressWarnings(as.Date(txt, format = "%Y-%m-%d"))
+    bad <- !is.na(x) & (is.na(parsed) | !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", txt) |
+                         (!is.na(parsed) & format(parsed, "%Y-%m-%d") != txt))
+    if (any(bad)) issues <- c(issues, sprintf("%s must contain valid YYYY-MM-DD dates or NA", field))
+  }
+  for (field in intersect(c("days_post_trauma", "hours_post_trauma"), names(registry))) {
+    x <- registry[[field]]
+    if (!is.numeric(x) || any(!is.na(x) & !is.finite(x))) {
+      issues <- c(issues, sprintf("%s must contain finite numeric values or NA", field))
+    } else if (any(x < 0, na.rm = TRUE)) {
+      issues <- c(issues, sprintf("%d records have negative %s", sum(x < 0, na.rm = TRUE), field))
     }
   }
-
   if ("artifact_grade" %in% names(registry)) {
-    invalid <- !is.na(registry$artifact_grade) &
-      (registry$artifact_grade < 0 | registry$artifact_grade > 4)
-    if (any(invalid)) {
-      issues <- c(issues, glue::glue(
-        "{sum(invalid)} records have artifact_grade outside 0-4"
-      ))
+    x <- registry$artifact_grade
+    if (!is.numeric(x) || any(!is.na(x) & (!is.finite(x) | x < 0 | x > 4 | x != floor(x)))) {
+      issues <- c(issues, "artifact_grade must contain whole numbers from 0 to 4 or NA")
     }
   }
 

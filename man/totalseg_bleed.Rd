@@ -41,7 +41,14 @@ Default: \verb{<input>_totalseg_<task>} next to the input.}
 \item{device}{Character. \code{"cpu"}, \code{"gpu"} or \code{"gpu:X"}.}
 
 \item{overwrite}{Logical. Run again if the output exists? Default \code{FALSE},
-so finished images are skipped.}
+so only outputs with matching complete run receipts are reused. Existing
+outputs without a receipt, changed inputs/parameters, or missing sidecars
+require a new output path or explicit \code{overwrite = TRUE}. Each successful
+run writes \verb{<output>.tbimagr-run.rds} with command, tool identity,
+package version and input/output checksums.
+Replacement runs preserve the previous files until every requested
+artifact is produced; failed runs restore the prior files and receipt.
+Output locks prevent concurrent writers to the same artifacts.}
 
 \item{verbose}{Logical. Print progress. Default \code{TRUE}.}
 
@@ -69,13 +76,9 @@ needs a TotalSegmentator licence, free for non-commercial (academic) use
 and set once with \verb{totalseg_set_license -l <number>}.
 }
 \examples{
-dir <- file.path(tempdir(), "totalseg-example")
-out <- file.path(dir, "sub-01_ct_totalseg_cerebral_bleed")
-dir.create(out, recursive = TRUE, showWarnings = FALSE)
-ct <- file.path(dir, "sub-01_ct.nii.gz")
-file.create(ct, file.path(out, "intracerebral_hemorrhage.nii.gz"))
-totalseg_bleed(ct)
-unlink(dir, recursive = TRUE)
+\dontrun{
+totalseg_bleed("head_ct.nii.gz", output_dir = "derivatives/bleed")
+}
 }
 \references{
 Wasserthal J, Breit HC, Meyer MT, et al. (2023).

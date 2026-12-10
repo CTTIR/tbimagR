@@ -113,7 +113,7 @@ abc2_from_mask <- function(mask, label = 1L, pixdim = NULL, weights = TRUE) {
 # Largest diameter (a) of a 2D binary slice and the largest extent
 # perpendicular to it (b), in mm, measured on the pixel corners so that a
 # single pixel has the extent of its size.
-slice_diameters <- function(slice, pix) {
+slice_diameters <- function(slice, pix, details = FALSE) {
   idx <- which(slice, arr.ind = TRUE)
   cx <- (idx[, 1] - 1) * pix[1]
   cy <- (idx[, 2] - 1) * pix[2]
@@ -131,6 +131,13 @@ slice_diameters <- function(slice, pix) {
   dir <- (hull[best[2], ] - hull[best[1], ]) / a
   normal <- c(-dir[2], dir[1])
   proj <- hull %*% normal
+  if (isTRUE(details)) {
+    along <- mean(range(hull %*% dir))
+    return(list(a = a, b = max(proj) - min(proj),
+                a_points = hull[best, , drop = FALSE],
+                b_points = rbind(along * dir + min(proj) * normal,
+                                 along * dir + max(proj) * normal)))
+  }
   c(a = a, b = max(proj) - min(proj))
 }
 

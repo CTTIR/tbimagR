@@ -131,11 +131,7 @@ ct_brain_mask <- function(img, brain_hu = c(0, 100), bone_hu = 300,
 #' @export
 skull_strip <- function(img, mask, fill = NA, pixdim = NULL) {
   img <- resolve_image(img, pixdim)
-  mask <- resolve_image(mask, img$pixdim)
-  if (!identical(dim(mask$data), dim(img$data))) {
-    cli::cli_abort("{.arg mask} must have the dimensions of {.arg img}.",
-                   class = "tbimagR_error_input")
-  }
+  mask <- resolve_paired_image(mask, img)
   out <- img$data
   if (is.na(fill) && is.integer(out)) storage.mode(out) <- "double"
   out[is.na(mask$data) | mask$data == 0] <- fill

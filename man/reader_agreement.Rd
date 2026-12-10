@@ -4,14 +4,20 @@
 \alias{reader_agreement}
 \title{Agreement Between Readers}
 \usage{
-reader_agreement(df, item, method = c("kappa_weighted", "icc"), levels = NULL)
+reader_agreement(
+  df,
+  item,
+  method = c("auto", "kappa", "kappa_weighted", "icc"),
+  levels = NULL
+)
 }
 \arguments{
 \item{df}{Reader table with \code{pat_id}, \code{session}, \code{reader_id} and \code{item}.}
 
 \item{item}{Character. Column to compare.}
 
-\item{method}{Character. \code{"kappa_weighted"} or \code{"icc"}.}
+\item{method}{Character. \code{"auto"} (default), \code{"kappa"},
+\code{"kappa_weighted"} or \code{"icc"}.}
 
 \item{levels}{Character. For \code{"kappa_weighted"}: the ordered categories.
 Default: the factor levels of the item; for numeric scores the values
@@ -19,7 +25,8 @@ in numeric order (so that -1 < 2 < 10); else the sorted unique values.}
 }
 \value{
 Tibble with \code{item}, \code{method}, \code{estimate}, \code{n_subjects} and
-\code{n_readers}.
+\code{n_readers}, \code{n_total}, \code{n_excluded}, \code{n_unpaired} and \code{n_missing}.
+\code{n_missing} counts paired subjects excluded because an item is missing.
 }
 \description{
 Agreement of two or more readers on one item of the reader table:
@@ -27,13 +34,19 @@ Agreement of two or more readers on one item of the reader table:
 \details{
 \itemize{
 \item \code{"kappa_weighted"}: Cohen's kappa with quadratic weights for two
-readers and an ordinal item (e.g. \code{cisterns}, \code{marshall}).
+readers and an ordinal item (e.g. \code{cisterns}).
+\item \code{"kappa"}: unweighted Cohen's kappa for two readers and a nominal
+item, including the Marshall classification.
 \item \code{"icc"}: ICC(2,1), two-way random effects, absolute agreement, single
 rater (Shrout and Fleiss 1979), for a numeric item (e.g.
 \code{midline_shift_mm}, \code{mass_ml}) and two or more readers.
 }
 
-Only patients and sessions read by all readers are used.
+Only patient/session pairs with a nonmissing item from every reader are
+used. Duplicate readings and missing identifiers are errors. The result
+reports the full denominator, incomplete reading sets and missing items.
+\code{method = "auto"} selects weighted kappa for numeric/ordered items or
+when an explicit category order is supplied, otherwise nominal kappa.
 }
 \examples{
 reads <- data.frame(

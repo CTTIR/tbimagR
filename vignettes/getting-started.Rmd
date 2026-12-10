@@ -57,15 +57,15 @@ grid: a frontal contusion (Marshall II), an acute subdural haematoma
 (Marshall VI), and a follow-up of the contusion two days later. Each has a
 lesion mask and ground-truth tables.
 
-```{r gallery, fig.height = 3.4, fig.width = 8.5, eval = requireNamespace("patchwork", quietly = TRUE)}
+```{r gallery, fig.height = 4.2, fig.width = 10.5, eval = requireNamespace("patchwork", quietly = TRUE), fig.alt="Three synthetic CT cases with known contusion, subdural, epidural and ventricular lesion masks; short headings identify the teaching classifications."}
 library(patchwork)
 phantoms <- c("ct_marshall2", "ct_marshall4", "ct_marshall6")
-titles <- c("Marshall II: contusion", "Marshall IV: subdural",
-            "Marshall VI: epidural + IVH")
+titles <- c("Contusion · II", "Subdural · IV", "Epidural + IVH · VI")
 wrap_plots(lapply(seq_along(phantoms), function(i) {
   plot_slice(tbi_example(phantoms[i]), tbi_example(phantoms[i], "mask"),
              window = "subdural") +
-    ggplot2::labs(title = titles[i], subtitle = NULL)
+    ggplot2::labs(title = titles[i], subtitle = NULL) +
+    ggplot2::theme(plot.title = ggplot2::element_text(size = 12))
 }), nrow = 1) +
   plot_layout(guides = "collect") &
   ggplot2::theme(legend.position = "bottom")
@@ -80,7 +80,7 @@ ct
 (the patient's right on the left of the picture). With a mask it picks the
 slice with the largest lesion:
 
-```{r}
+```{r, fig.alt="Synthetic CT slice with the supplied lesion mask; orientation letters show patient side and the displayed CT window is stated."}
 mask <- read_image(tbi_example("ct_marshall4", "mask"))
 plot_slice(ct, mask, window = "subdural")
 ```
@@ -88,14 +88,24 @@ plot_slice(ct, mask, window = "subdural")
 `plot_montage()` shows several slices at once, here through the whole
 epidural haematoma:
 
-```{r montage, fig.height = 5.5}
+```{r montage, fig.height = 5.5, fig.alt="Six axial slices show the extent of the synthetic epidural lesion in a consistent subdural window."}
 plot_montage(tbi_example("ct_marshall6"), tbi_example("ct_marshall6", "mask"),
              n = 6, window = "subdural")
 ```
 
+## Inspect one location in three planes
+
+```{r three-planes, fig.width=10.5, fig.height=4.5, eval=requireNamespace("patchwork", quietly=TRUE), fig.alt="Linked axial, coronal and sagittal views through the synthetic subdural mask; blue crosshairs mark one location and scale bars show millimetres."}
+plot_orthogonal(ct, mask, window = "subdural")
+```
+
+The crosshairs identify the same voxel. Oblique acquisitions retain their native
+planes; this view does not silently reslice the anatomy. See the
+[3D and interactive tutorial](three-dimensional.html) to navigate the volume.
+
 ## Measure the lesions
 
-```{r}
+```{r, fig.alt="Voxel-count lesion volumes by class for the synthetic subdural teaching case."}
 vols <- lesion_volumes(mask)
 vols
 plot_lesion_volumes(vols)
@@ -143,5 +153,8 @@ unlink(proj, recursive = TRUE)
 - `vignette("midline-shift")`: landmarks and ventricular indices.
 - `vignette("longitudinal-registration")`: skull stripping, registration
   of follow-up scans and maps of new and resolved lesion.
+- `vignette("three-dimensional")`: exact lesion surfaces and linked interactive inspection.
+- `vignette("study-workflow")`: a registry, explicit QC decisions and traceable exports.
+- `vignette("validation-agreement")`: overlap, boundaries and method agreement.
 - `vignette("external-tools")`: segmentation with BLAST-CT, TotalSegmentator
   and SynthSeg, and the open datasets.

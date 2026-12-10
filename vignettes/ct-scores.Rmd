@@ -67,6 +67,28 @@ The expected values, worked out by hand from the published definitions:
 tbi_example_truth("scores")
 ```
 
+## Read the findings beside the resulting scores
+
+Marshall classes are nominal categories, not an ordered severity scale. The
+following table-shaped figure keeps each score's own definition and range;
+colours identify columns rather than implying comparability across scores.
+
+```{r score-matrix, fig.width=8, fig.height=3.5, fig.alt="Recorded phantom findings and computed scores shown side by side for three cases; Marshall classes remain nominal and are not mapped to a severity gradient."}
+scored <- score_all(reader)
+shown <- scored[, c("pat_id", "midline_shift_mm", "mass_ml", "marshall", "rotterdam", "helsinki")]
+shown$pat_id <- sub("marshall", "Case ", shown$pat_id)
+long <- do.call(rbind, lapply(names(shown)[-1], function(item) {
+  data.frame(case = shown$pat_id, item = item, value = as.character(shown[[item]]))
+}))
+long$item <- factor(long$item, levels=names(shown)[-1],
+                    labels=c("Shift (mm)","Mass (mL)","Marshall","Rotterdam","Helsinki"))
+ggplot2::ggplot(long, ggplot2::aes(item, case)) +
+  ggplot2::geom_tile(fill="#EDF4F8", colour="white", linewidth=2) +
+  ggplot2::geom_text(ggplot2::aes(label=value), colour="#17374D", size=4.5) +
+  ggplot2::labs(x=NULL,y=NULL,title="Recorded inputs and computed classifications") +
+  theme_tbi() + ggplot2::theme(panel.grid=ggplot2::element_blank())
+```
+
 ## Single scores
 
 ```{r}
@@ -82,8 +104,10 @@ score_rotterdam(cisterns = c("present", "compressed", "absent"),
 ## Reader agreement
 
 When two or more readers score the same scans, `reader_agreement()` gives
-the weighted kappa (quadratic weights) for ordinal items and ICC(2,1) for
-numbers:
+weighted kappa (quadratic weights) for explicitly ordered items, unweighted
+kappa for nominal classifications, and ICC(2,1) for numeric measurements.
+Missing items are excluded per estimate and reported in `n_excluded`; duplicate
+patient/session/reader rows are rejected:
 
 ```{r}
 reads <- data.frame(

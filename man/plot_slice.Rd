@@ -19,7 +19,8 @@ plot_slice(
 \item{img}{The image: a \code{tbi_image}, a NIfTI path, or an array (then
 \code{pixdim} is needed).}
 
-\item{mask}{Optional label map of the same size (same forms as \code{img}).}
+\item{mask}{Optional label map in the same physical grid. A bare array
+inherits the image coordinates; image objects and paths must match them.}
 
 \item{slice}{Integer. Slice index along the plane's axis of the image
 in RAS order (see \code{\link[=reorient_ras]{reorient_ras()}}; for RAS files the same as the file's
@@ -50,7 +51,9 @@ label map on top. CT is shown in a standard window: \code{"brain"} (width 80,
 level 40 HU), \code{"subdural"} (width 200, level 80 HU) or \code{"bone"} (width
 2800, level 600 HU). Images are shown in radiological convention: the
 patient's right on the left of the picture, anterior at the top
-(axial) and superior at the top (coronal, sagittal).
+(axial) and superior at the top (coronal, sagittal). Nonorthogonal
+in-plane grids must be resliced explicitly; use \code{\link[=view_lesions]{view_lesions()}} to
+inspect a sheared acquisition without reslicing.
 }
 \examples{
 ct <- tbi_example("ct_marshall4")

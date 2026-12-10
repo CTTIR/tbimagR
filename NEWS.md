@@ -1,3 +1,17 @@
+# tbimagR (development version)
+
+* NIfTI units are normalized to mm; paired operations enforce physical grids,
+  sparse overlays preserve voxel size and external tools receive current data.
+* DICOM handling traverses supported sequence encodings and reports incomplete
+  batches; derivative exports detect identifier collisions and protect outputs.
+* Reader agreement reports evaluable denominators and respects nominal classes.
+  Mask cleaning accounts for clipping; exact nearest-neighbour searches bound
+  surface-distance memory. Output reuse requires complete, matching receipts.
+* New exact lesion meshes, static 3D plots and an optional offline linked viewer
+  accompany orthogonal views, annotated midline measurements and ABC/2 calipers.
+* The README and tutorials include reproducible figures, meaningful text
+  alternatives and explicit limits on synthetic and recorded validation evidence.
+
 # tbimagR 0.3.0
 
 Refinement after a code and science audit and a test on real head CTs

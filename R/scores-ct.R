@@ -31,11 +31,18 @@
 #'   visible?
 #' @param data Optional data frame. Arguments not given in the call are
 #'   taken from the columns of the same name.
-#' @return Ordered factor with levels `"I"` < `"II"` < ... < `"VI"`.
+#' @return Unordered factor with display levels `"I"`, `"II"`, ..., `"VI"`.
+#'   These categories are not a monotonic severity scale; use nominal
+#'   agreement and do not infer ordinal contrasts from their display order.
 #' @references Marshall LF, Marshall SB, Klauber MR, et al. (1991). A new
 #'   classification of head injury based on computerized tomography.
 #'   *Journal of Neurosurgery* 75(Suppl):S14--S20.
 #'   \doi{10.3171/sup.1991.75.1s.0s14}
+#'
+#'   Thelin EP, Nelson DW, Vehviläinen J, et al. (2017). Evaluation of novel
+#'   computerized tomography scoring systems in human traumatic brain
+#'   injury. *PLOS Medicine* 14(8):e1002368.
+#'   \doi{10.1371/journal.pmed.1002368}
 #' @family CT scores
 #' @export
 #' @examples
@@ -87,7 +94,7 @@ score_marshall <- function(midline_shift_mm, cisterns, mass_ml, evacuated,
   }
   out[todo] <- "I"
 
-  factor(out, levels = c("I", "II", "III", "IV", "V", "VI"), ordered = TRUE)
+  factor(out, levels = c("I", "II", "III", "IV", "V", "VI"), ordered = FALSE)
 }
 
 #' Rotterdam CT Score

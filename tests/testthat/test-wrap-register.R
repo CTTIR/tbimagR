@@ -5,7 +5,6 @@ test_that("synthmorph_register() builds the command", {
   mov <- touch(file.path(dir, "fu.nii.gz"))
   fix <- touch(file.path(dir, "base.nii.gz"))
   rec <- local_fake_tools()
-  local_mocked_bindings(tool_result = function(result, path, cmd) path[1])
   out <- synthmorph_register(mov, fix, type = "affine", threads = 2,
                              verbose = FALSE)
   args <- rec$calls[[1]]$args
@@ -22,7 +21,6 @@ test_that("ants_register() and ants_apply() order the transforms", {
   mov <- touch(file.path(dir, "fu.nii.gz"))
   fix <- touch(file.path(dir, "base.nii.gz"))
   rec <- local_fake_tools()
-  local_mocked_bindings(tool_result = function(result, path, cmd) path[1])
   out <- ants_register(mov, fix, type = "s", threads = 4, verbose = FALSE)
   args <- rec$calls[[1]]$args
   expect_equal(arg_value(args, "-t"), "s")
@@ -44,17 +42,14 @@ test_that("antspy_register() runs the bundled script in isolated mode", {
   mov <- touch(file.path(dir, "fu.nii.gz"))
   fix <- touch(file.path(dir, "base.nii.gz"))
   rec <- local_fake_tools()
-  local_mocked_bindings(tool_result = function(result, path, cmd) {
-    writeLines("x_0Transform.mat", path[2])
-    path[1]
-  })
+
   out <- antspy_register(mov, fix, type = "Affine", python = "python3",
                          verbose = FALSE)
   args <- rec$calls[[1]]$args
   expect_equal(args[1], "-I")
   expect_match(args[2], "register_antspy\\.py$")
   expect_equal(arg_value(args, "--type"), "Affine")
-  expect_equal(attr(out, "transform"), "x_0Transform.mat")
+  expect_match(attr(out, "transform"), "0GenericAffine.mat$")
 })
 
 test_that("tool overviews list the optional engines", {

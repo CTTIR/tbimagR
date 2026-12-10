@@ -94,6 +94,7 @@ register_longitudinal <- function(images, masks = NULL, reference = 1,
   rows <- lapply(seq_along(imgs), function(i) {
     ses <- sessions[i]
     mask_in <- masks[[ses]]
+    if (!is.null(mask_in)) mask_in <- resolve_paired_image(mask_in, imgs[[i]])
     if (i == ref) {
       reg <- NULL
       img <- fixed

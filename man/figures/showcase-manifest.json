@@ -1,0 +1,44 @@
+{
+  "package_version": "0.3.0.9000",
+  "r_version": "R version 4.6.1 (2026-06-24)",
+  "seed": 20261210,
+  "generator_md5": "30ecb3529f7efa8a27c9a11974aa5939",
+  "input_md5": {
+    "ct_marshall2.nii.gz": "c5f948a87a793a6e04b2d01026f73453",
+    "ct_marshall2_mask.nii.gz": "71df96b97edbd9621d57e1757179fc9a",
+    "ct_marshall4.nii.gz": "9599139f272e4f299b6e68c5a04c144d",
+    "ct_marshall4_mask.nii.gz": "b4ca3dad5678e344d6f7150aa0aa83b8",
+    "ct_marshall6.nii.gz": "4700dddb67e0a83a7e85301dccd178cb",
+    "ct_marshall6_mask.nii.gz": "7f373d552610bf0124d335aad0efd87d",
+    "ct_marshall2_followup.nii.gz": "720464fc9aba6b690be0369ebacf8101",
+    "ct_marshall2_followup_mask.nii.gz": "a87db5b7a066ad15200d421460111f41",
+    "v1-seg-cq500-volume-per-mask.csv": "2a03a3a4d993cbb0f76d777ffd8eea19"
+  },
+  "parameters": {
+    "registration": "rigid, RNiftyReg, threads=1",
+    "display": "native resolution; no smoothing"
+  },
+  "change": {
+    "label": 3,
+    "baseline_ml": 4.16,
+    "followup_ml": 6.592,
+    "stable_ml": 3.904,
+    "new_ml": 2.688,
+    "resolved_ml": 0.256,
+    "change_ml": 2.432,
+    "dice": 0.7261904761905
+  },
+  "validation_n": 51,
+  "validation_baseline": "e015697",
+  "bias_ml": 4.671297067878,
+  "limits_ml": [-63.221251467835, 72.563845603592],
+  "output_md5": {
+    "showcase-atlas.png": "47600413ec5a7dfa0906c78949e8cd46",
+    "showcase-overview.png": "97875cfe376ccec8b8f1f648f919c9cd",
+    "showcase-orthogonal.png": "1a012ce9d6e78818ac5e2439ef22de16",
+    "showcase-midline.png": "e65fa20d58ee60fdc127e2126e011a53",
+    "showcase-surface.png": "190a44be8549b556761de484c2fe506e",
+    "showcase-longitudinal.png": "662a05c19bbf18534acc6485ea193d00",
+    "showcase-validation.png": "60d9647ec339dd21b23341fbc5cb0998"
+  }
+}

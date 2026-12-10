@@ -36,9 +36,11 @@ test_that("existing outputs are reused without running the tool", {
   ct <- touch(file.path(dir, "ct.nii.gz"))
   touch(file.path(dir, "ct_blastct.nii.gz"))
   rec <- local_fake_tools()
-  blastct_segment(ct, verbose = FALSE)
+  expect_error(blastct_segment(ct, verbose = FALSE), "receipt")
   expect_length(rec$calls, 0)
   blastct_segment(ct, overwrite = TRUE, verbose = FALSE)
+  expect_length(rec$calls, 1)
+  blastct_segment(ct, verbose = FALSE)
   expect_length(rec$calls, 1)
 })
 

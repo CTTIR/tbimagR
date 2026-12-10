@@ -107,12 +107,16 @@ register_images <- function(moving, fixed,
   method <- rlang::arg_match(method)
   moving <- resolve_image(moving, pixdim)
   fixed <- resolve_image(fixed, pixdim)
+  if (method != "niftyreg" && (!is.null(fixed_mask) || !is.null(moving_mask))) {
+    cli::cli_abort("Registration masks are currently supported only by method = 'niftyreg'.",
+                   class = "tbimagR_error_input")
+  }
 
   if (method == "niftyreg") {
     rlang::check_installed("RNiftyReg", "for registration with NiftyReg")
     scope <- if (type == "nonlinear") "nonlinear" else type
-    fmask <- if (!is.null(fixed_mask)) resolve_image(fixed_mask, fixed$pixdim)
-    mmask <- if (!is.null(moving_mask)) resolve_image(moving_mask, moving$pixdim)
+    fmask <- if (!is.null(fixed_mask)) resolve_paired_image(fixed_mask, fixed, "fixed_mask")
+    mmask <- if (!is.null(moving_mask)) resolve_paired_image(moving_mask, moving, "moving_mask")
     niftyreg_args <- function(mov, fix, mm, fm, scope) {
       a <- list(source = to_nifti(mov), target = to_nifti(fix),
                 scope = scope, symmetric = isTRUE(symmetric))
@@ -442,12 +446,24 @@ is_label_image <- function(x) {
   mean(a[keep] == b[keep]) > 0.6
 }
 
-# Path of an image for an external tool: the file itself if it exists,
-# otherwise a temporary NIfTI.
+# Materialize the current object: a source path may predate edits to its
+# voxel array or affine, so it cannot establish that its contents match.
 image_path <- function(img, dir, stem) {
-  if (!is.na(img$path) && file.exists(img$path) &&
-        grepl("\\.nii(\\.gz)?$", img$path)) {
-    return(img$path)
+  inputs <- file.path(dir, "inputs")
+  dir.create(inputs, recursive = TRUE, showWarnings = FALSE)
+  stage <- tempfile(paste0(stem, "-"), tmpdir = inputs, fileext = ".nii.gz")
+  on.exit(unlink(stage), add = TRUE)
+  write_image(img, stage)
+  checksum <- unname(tools::md5sum(stage))
+  path <- file.path(inputs, paste0(stem, "-", checksum, ".nii.gz"))
+  if (file.exists(path)) {
+    if (!identical(unname(tools::md5sum(path)), checksum)) {
+      cli::cli_abort("A materialized input has changed unexpectedly: {.path {path}}.",
+                     class = "tbimagR_error_input")
+    }
+  } else if (!file.rename(stage, path)) {
+    cli::cli_abort("Could not materialize the current image in {.path {inputs}}.",
+                   class = "tbimagR_error_input")
   }
-  write_image(img, file.path(dir, paste0(stem, ".nii.gz")))
+  path
 }

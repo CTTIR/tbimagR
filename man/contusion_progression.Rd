@@ -11,7 +11,7 @@ lesion_change(v1, v2)
 }
 \arguments{
 \item{v1, v2}{Numeric. Lesion volume (mL) on the first and the second
-scan.}
+scan. Values must be finite and nonnegative; missing values propagate.}
 
 \item{definition}{One of \code{"any"}, \code{"pct30"}, \code{"pct33"},
 \code{"pct33_or_6ml"}, \code{"pct33_or_12.5ml"}, \code{"abs5"}, or a list (see

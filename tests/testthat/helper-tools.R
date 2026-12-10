@@ -24,7 +24,17 @@ tool_outputs <- function(cmd, args) {
         file.path(dir, c("ventricle.nii.gz", "septum_pellucidum.nii.gz"))
       }
     },
-    character()
+    "mri_synthmorph" = if (args[1] == "register") c(arg_value(args, "-o"), arg_value(args, "-t")) else tail(args, 1),
+    "antsRegistrationSyNQuick.sh" = {
+      prefix <- arg_value(args, "-o")
+      c(paste0(prefix, "Warped.nii.gz"), tbimagR:::ants_transform_files(prefix, arg_value(args, "-t")))
+    },
+    "antsApplyTransforms" = arg_value(args, "-o"),
+    if ("--prefix" %in% args) {
+      prefix <- arg_value(args, "--prefix")
+      c(arg_value(args, "--output"), paste0(prefix, "transforms.txt"),
+        paste0(prefix, "0GenericAffine.mat"))
+    } else if ("--transforms" %in% args) arg_value(args, "--output") else character()
   )
 }
 
@@ -33,12 +43,17 @@ local_fake_tools <- function(exit_code = 0L, write = TRUE,
   rec <- new.env()
   rec$calls <- list()
   testthat::local_mocked_bindings(
+    find_tool = function(...) "",
     run_tool = function(cmd, args = character(), ...) {
       rec$calls[[length(rec$calls) + 1L]] <- list(cmd = cmd, args = args)
       if (exit_code == 0L && write) {
         for (f in tool_outputs(cmd, args)) {
           dir.create(dirname(f), recursive = TRUE, showWarnings = FALSE)
           file.create(f)
+        }
+        if ("--prefix" %in% args) {
+          prefix <- arg_value(args, "--prefix")
+          writeLines(paste0(prefix, "0GenericAffine.mat"), paste0(prefix, "transforms.txt"))
         }
       }
       list(exit_code = as.integer(exit_code), stdout = character(),

@@ -33,7 +33,9 @@ visible?}
 taken from the columns of the same name.}
 }
 \value{
-Ordered factor with levels \code{"I"} < \code{"II"} < ... < \code{"VI"}.
+Unordered factor with display levels \code{"I"}, \code{"II"}, ..., \code{"VI"}.
+These categories are not a monotonic severity scale; use nominal
+agreement and do not infer ordinal contrasts from their display order.
 }
 \description{
 Classifies an admission head CT in traumatic brain injury (TBI) into the
@@ -77,6 +79,11 @@ Marshall LF, Marshall SB, Klauber MR, et al. (1991). A new
 classification of head injury based on computerized tomography.
 \emph{Journal of Neurosurgery} 75(Suppl):S14--S20.
 \doi{10.3171/sup.1991.75.1s.0s14}
+
+Thelin EP, Nelson DW, Vehviläinen J, et al. (2017). Evaluation of novel
+computerized tomography scoring systems in human traumatic brain
+injury. \emph{PLOS Medicine} 14(8):e1002368.
+\doi{10.1371/journal.pmed.1002368}
 }
 \seealso{
 Other CT scores:

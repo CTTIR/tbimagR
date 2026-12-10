@@ -28,7 +28,7 @@
 #' increase is unbounded).
 #'
 #' @param v1,v2 Numeric. Lesion volume (mL) on the first and the second
-#'   scan.
+#'   scan. Values must be finite and nonnegative; missing values propagate.
 #' @param definition One of `"any"`, `"pct30"`, `"pct33"`,
 #'   `"pct33_or_6ml"`, `"pct33_or_12.5ml"`, `"abs5"`, or a list (see
 #'   Details).
@@ -53,7 +53,7 @@
 #' lesion_change(10, 13)
 contusion_progression <- function(v1, v2, definition) {
   rlang::check_required(definition)
-  check_metric_inputs(v1 = v1, v2 = v2)
+  check_progression_volumes(v1, v2)
   def <- progression_definition(definition)
   n <- common_length(list(v1, v2))
   v1 <- rep_len(v1, n)
@@ -92,7 +92,10 @@ contusion_progression <- function(v1, v2, definition) {
 #' @rdname contusion_progression
 #' @export
 lesion_change <- function(v1, v2) {
-  check_metric_inputs(v1 = v1, v2 = v2)
+  check_progression_volumes(v1, v2)
+  n <- common_length(list(v1, v2))
+  v1 <- rep_len(v1, n)
+  v2 <- rep_len(v2, n)
   tibble::tibble(
     change_ml = v2 - v1,
     change_pct = ifelse(v1 > 0, 100 * (v2 - v1) / v1, NA_real_)
@@ -100,7 +103,7 @@ lesion_change <- function(v1, v2) {
 }
 
 progression_definition <- function(definition, call = rlang::caller_env()) {
-  if (is.character(definition) && length(definition) == 1L) {
+  if (is.character(definition) && length(definition) == 1L && !is.na(definition)) {
     return(switch(definition,
       any = list(type = "any", label = "any increase in volume"),
       pct30 = list(type = "rule", relative = 0.3, absolute = NULL,
@@ -127,14 +130,27 @@ progression_definition <- function(definition, call = rlang::caller_env()) {
     rel <- definition$relative
     abs <- definition$absolute
     rule <- definition$rule %||% "either"
-    strict <- isTRUE(definition$strict)
+    strict <- definition$strict %||% FALSE
+    if (!is.logical(strict) || length(strict) != 1L || is.na(strict)) {
+      cli::cli_abort("{.field strict} must be TRUE or FALSE.",
+                     class = "tbimagR_error_input", call = call)
+    }
+    for (field in c("relative", "absolute")) {
+      value <- definition[[field]]
+      if (!is.null(value) && (!is.numeric(value) || length(value) != 1L ||
+                              !is.finite(value) || value < 0)) {
+        cli::cli_abort("{.field {field}} must be one finite nonnegative number.",
+                       class = "tbimagR_error_input", call = call)
+      }
+    }
     if (is.null(rel) && is.null(abs)) {
       cli::cli_abort(
         "A list {.arg definition} needs {.field relative} and/or {.field absolute}.",
         class = "tbimagR_error_input", call = call
       )
     }
-    if (!rule %in% c("either", "both")) {
+    if (!is.character(rule) || length(rule) != 1L || is.na(rule) ||
+          !rule %in% c("either", "both")) {
       cli::cli_abort("{.field rule} must be {.val either} or {.val both}.",
                      class = "tbimagR_error_input", call = call)
     }
@@ -155,3 +171,15 @@ progression_definition <- function(definition, call = rlang::caller_env()) {
 
 progression_presets <- c("any", "pct30", "pct33", "pct33_or_6ml",
                          "pct33_or_12.5ml", "abs5")
+
+check_progression_volumes <- function(v1, v2) {
+  check_metric_inputs(v1 = v1, v2 = v2)
+  for (arg in c("v1", "v2")) {
+    x <- get(arg)
+    if (any(!is.na(x) & (!is.finite(x) | x < 0))) {
+      cli::cli_abort("{.arg {arg}} must contain finite nonnegative volumes or NA.",
+                     class = "tbimagR_error_input")
+    }
+  }
+  invisible(TRUE)
+}

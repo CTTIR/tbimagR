@@ -67,10 +67,19 @@ midline_shift_from_landmarks(lm)
 `landmarks_template()` gives an empty table to fill in, for example from
 coordinates read in a viewer such as ITK-SNAP or 3D Slicer.
 
-```{r}
-ct <- tbi_example("ct_marshall6")
-plot_slice(ct, tbi_example("ct_marshall6", "mask"))
+```{r, fig.alt="Known phantom landmarks overlaid on the CT: the ideal midline and perpendicular septum displacement are shown with the signed result."}
+case <- subset(lm, pat_id == "marshall4")
+xyz <- function(name) as.numeric(case[case$landmark == name, c("x", "y", "z")])
+plot_midline(tbi_example("ct_marshall4"), xyz("midline_anterior"),
+              xyz("midline_posterior"), xyz("septum_pellucidum"),
+              mask = tbi_example("ct_marshall4", "mask"))
 ```
+
+The blue dashed line is the recorded ideal midline. Yellow points identify the
+three supplied landmarks; the solid yellow segment is the perpendicular
+displacement. These are known teaching landmarks, not automatically detected
+anatomy. The caption reports the signed world-coordinate result. This overlay
+requires axis-aligned images; oblique acquisitions need explicit reslicing.
 
 ## Ventricular indices
 

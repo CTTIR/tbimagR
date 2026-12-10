@@ -82,7 +82,12 @@ of \code{moving}.}
 \item{gpu}{Logical. Use the GPU (SynthMorph only). Default \code{FALSE}.}
 
 \item{overwrite}{Logical. Run again if the output exists. Default
-\code{FALSE}.}
+\code{FALSE}: reuse requires the complete output set and a matching
+\verb{<output>.tbimagr-run.rds} receipt. Outputs from older versions without
+receipts need a new output directory or explicit \code{overwrite = TRUE}.
+Replacement runs preserve and restore previous outputs on failure;
+requested transforms must be produced by the current run. Output locks
+prevent concurrent writes to the same artifacts.}
 
 \item{verbose}{Logical. Show the command. Default \code{TRUE}.}
 

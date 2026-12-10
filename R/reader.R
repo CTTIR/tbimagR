@@ -91,8 +91,8 @@ validate_reader_scores <- function(df, strict = TRUE) {
                 "basal_sah_mm")) {
     if (col %in% names(df)) {
       x <- df[[col]]
-      if (!is.numeric(x) || any(x < 0, na.rm = TRUE)) {
-        issues <- c(issues, sprintf("%s must be numbers >= 0", col))
+      if (!is.numeric(x) || any(!is.na(x) & (!is.finite(x) | x < 0))) {
+        issues <- c(issues, sprintf("%s must be finite numbers >= 0", col))
       }
     }
   }
@@ -151,21 +151,29 @@ score_all <- function(df) {
 #' Agreement of two or more readers on one item of the reader table:
 #'
 #' - `"kappa_weighted"`: Cohen's kappa with quadratic weights for two
-#'   readers and an ordinal item (e.g. `cisterns`, `marshall`).
+#'   readers and an ordinal item (e.g. `cisterns`).
+#' - `"kappa"`: unweighted Cohen's kappa for two readers and a nominal
+#'   item, including the Marshall classification.
 #' - `"icc"`: ICC(2,1), two-way random effects, absolute agreement, single
 #'   rater (Shrout and Fleiss 1979), for a numeric item (e.g.
 #'   `midline_shift_mm`, `mass_ml`) and two or more readers.
 #'
-#' Only patients and sessions read by all readers are used.
+#' Only patient/session pairs with a nonmissing item from every reader are
+#' used. Duplicate readings and missing identifiers are errors. The result
+#' reports the full denominator, incomplete reading sets and missing items.
+#' `method = "auto"` selects weighted kappa for numeric/ordered items or
+#' when an explicit category order is supplied, otherwise nominal kappa.
 #'
 #' @param df Reader table with `pat_id`, `session`, `reader_id` and `item`.
 #' @param item Character. Column to compare.
-#' @param method Character. `"kappa_weighted"` or `"icc"`.
+#' @param method Character. `"auto"` (default), `"kappa"`,
+#'   `"kappa_weighted"` or `"icc"`.
 #' @param levels Character. For `"kappa_weighted"`: the ordered categories.
 #'   Default: the factor levels of the item; for numeric scores the values
 #'   in numeric order (so that -1 < 2 < 10); else the sorted unique values.
 #' @return Tibble with `item`, `method`, `estimate`, `n_subjects` and
-#'   `n_readers`.
+#'   `n_readers`, `n_total`, `n_excluded`, `n_unpaired` and `n_missing`.
+#'   `n_missing` counts paired subjects excluded because an item is missing.
 #' @references Shrout PE, Fleiss JL (1979). Intraclass correlations: uses in
 #'   assessing rater reliability. *Psychological Bulletin* 86(2):420--428.
 #'   \doi{10.1037/0033-2909.86.2.420}
@@ -181,7 +189,8 @@ score_all <- function(df) {
 #' reader_agreement(reads, "cisterns", "kappa_weighted",
 #'                  levels = c("present", "compressed", "absent"))
 #' reader_agreement(reads, "midline_shift_mm", "icc")
-reader_agreement <- function(df, item, method = c("kappa_weighted", "icc"),
+reader_agreement <- function(df, item,
+                             method = c("auto", "kappa", "kappa_weighted", "icc"),
                              levels = NULL) {
   method <- rlang::arg_match(method)
   check_string(item)
@@ -190,44 +199,92 @@ reader_agreement <- function(df, item, method = c("kappa_weighted", "icc"),
     cli::cli_abort("{.arg df} needs columns {.field {needed}}.",
                    class = "tbimagR_error_input")
   }
-  key <- paste(df$pat_id, df$session, sep = "\r")
-  readers <- unique(df$reader_id)
-  wide <- tapply(seq_len(nrow(df)), list(key, df$reader_id), function(i) i[1])
-  idx <- wide[stats::complete.cases(wide), , drop = FALSE]
-  vals <- df[[item]]
-  n_sub <- nrow(idx)
-
-  if (method == "kappa_weighted") {
-    if (length(readers) != 2L) {
-      cli::cli_abort("Weighted kappa needs exactly 2 readers.",
+  df <- tibble::as_tibble(df)
+  for (field in c("pat_id", "session", "reader_id")) {
+    value <- df[[field]]
+    if (any(is.na(value) | !nzchar(trimws(as.character(value))))) {
+      cli::cli_abort("{.field {field}} must contain nonmissing, nonempty identifiers.",
                      class = "tbimagR_error_input")
     }
+  }
+  if (anyDuplicated(df[c("pat_id", "session", "reader_id")])) {
+    cli::cli_abort("Duplicate patient/session/reader measurements are ambiguous.",
+                   class = "tbimagR_error_input")
+  }
+  vals <- df[[item]]
+  if (!is.atomic(vals) || !is.null(dim(vals))) {
+    cli::cli_abort("{.arg item} must identify an atomic vector.",
+                   class = "tbimagR_error_input")
+  }
+  if (is.numeric(vals) && any(!is.na(vals) & !is.finite(vals))) {
+    cli::cli_abort("{.arg item} must contain finite values or NA.",
+                   class = "tbimagR_error_input")
+  }
+  if (method == "auto") {
+    method <- if (!is.null(levels) || is.ordered(vals) || is.numeric(vals)) {
+      "kappa_weighted"
+    } else "kappa"
+  }
+  readers <- unique(df$reader_id)
+  if (method %in% c("kappa", "kappa_weighted") && length(readers) != 2L) {
+    cli::cli_abort("Kappa needs exactly 2 readers.", class = "tbimagR_error_input")
+  }
+  if (method == "icc" && !is.numeric(vals)) {
+    cli::cli_abort("ICC requires a numeric item, not category codes.",
+                   class = "tbimagR_error_input")
+  }
+  if (method == "kappa_weighted" && is.factor(vals) && !is.ordered(vals) &&
+        is.null(levels)) {
+    cli::cli_abort("Weighted kappa requires an explicit category order for an unordered factor.",
+                   class = "tbimagR_error_input")
+  }
+  subject <- dplyr::group_indices(dplyr::group_by(df, .data$pat_id, .data$session))
+  n_total <- length(unique(subject))
+  wide <- matrix(NA_integer_, nrow = n_total, ncol = length(readers))
+  if (nrow(df)) wide[cbind(subject, match(df$reader_id, readers))] <- seq_len(nrow(df))
+  paired <- stats::complete.cases(wide)
+  idx <- wide[paired, , drop = FALSE]
+  complete <- if (ncol(idx)) rowSums(matrix(is.na(vals[idx]), nrow = nrow(idx),
+                                         ncol = ncol(idx))) == 0L else rep(FALSE, nrow(idx))
+  n_missing <- sum(!complete)
+  idx <- idx[complete, , drop = FALSE]
+  n_sub <- nrow(idx)
+  if (method %in% c("kappa", "kappa_weighted")) {
     levels <- levels %||%
       if (is.factor(vals)) {
-        levels(vals)
+        base::levels(vals)
       } else if (is.numeric(vals)) {
-        as.character(sort(unique(vals[!is.na(vals)])))   # numeric order
+        as.character(sort(unique(vals[!is.na(vals)])))
       } else {
-        sort(unique(as.character(vals)))
+        sort(unique(as.character(vals[!is.na(vals)])))
       }
-    r1 <- factor(as.character(vals[idx[, 1]]), levels = levels)
-    r2 <- factor(as.character(vals[idx[, 2]]), levels = levels)
-    est <- kappa_quadratic(r1, r2)
+    if (!is.atomic(levels) || anyNA(levels) || anyDuplicated(levels) ||
+          any(!is.na(vals) & !as.character(vals) %in% as.character(levels))) {
+      cli::cli_abort("{.arg levels} must be unique and include every observed category.",
+                     class = "tbimagR_error_input")
+    }
+    r1 <- factor(as.character(vals[idx[, 1]]), levels = as.character(levels))
+    r2 <- factor(as.character(vals[idx[, 2]]), levels = as.character(levels))
+    est <- kappa_quadratic(r1, r2, weighted = method == "kappa_weighted")
   } else {
-    m <- matrix(as.numeric(vals[idx]), nrow = n_sub)
+    m <- matrix(vals[idx], nrow = n_sub, ncol = length(readers))
     est <- icc_2_1(m)
   }
   tibble::tibble(item = item, method = method, estimate = est,
-                 n_subjects = n_sub, n_readers = length(readers))
+                 n_subjects = n_sub, n_readers = length(readers),
+                 n_total = n_total, n_excluded = n_total - n_sub,
+                 n_unpaired = sum(!paired), n_missing = n_missing)
 }
 
-kappa_quadratic <- function(r1, r2) {
+kappa_quadratic <- function(r1, r2, weighted = TRUE) {
   k <- nlevels(r1)
   ok <- !is.na(r1) & !is.na(r2)
   if (sum(ok) == 0L || k < 2L) return(NA_real_)
   o <- table(r1[ok], r2[ok]) / sum(ok)
   e <- outer(rowSums(o), colSums(o))
-  w <- 1 - outer(seq_len(k), seq_len(k), function(i, j) (i - j)^2) / (k - 1)^2
+  w <- if (weighted) {
+    1 - outer(seq_len(k), seq_len(k), function(i, j) (i - j)^2) / (k - 1)^2
+  } else diag(k)
   pe <- sum(w * e)
   if (isTRUE(all.equal(pe, 1))) return(NA_real_)
   (sum(w * o) - pe) / (1 - pe)

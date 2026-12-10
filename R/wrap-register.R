@@ -31,7 +31,12 @@
 #' @param python Character. Python executable for ANTsPy. Default: the
 #'   `PYTHON_BIN` environment variable or `"python3"`.
 #' @param overwrite Logical. Run again if the output exists. Default
-#'   `FALSE`.
+#'   `FALSE`: reuse requires the complete output set and a matching
+#'   `<output>.tbimagr-run.rds` receipt. Outputs from older versions without
+#'   receipts need a new output directory or explicit `overwrite = TRUE`.
+#'   Replacement runs preserve and restore previous outputs on failure;
+#'   requested transforms must be produced by the current run. Output locks
+#'   prevent concurrent writes to the same artifacts.
 #' @param verbose Logical. Show the command. Default `TRUE`.
 #' @return The `*_register()` functions: path of the registered image with
 #'   attribute `transform` (path or paths of the transform files), or `NA`.
@@ -64,17 +69,21 @@ synthmorph_register <- function(moving, fixed, output_dir = NULL,
   output <- default_output(moving, NULL, output_dir, "_synthmorph.nii.gz")
   ext <- if (type %in% c("rigid", "affine")) ".lta" else "_warp.nii.gz"
   transform <- paste0(nii_stem(output), ext)
-  if (reuse_output(c(output, transform), overwrite, verbose)) {
-    return(structure(output, transform = transform))
-  }
+
   dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
   args <- c("register", "-m", type, "-o", output, "-t", transform)
   if (!is.null(threads)) args <- c(args, "-j", as.character(threads))
   if (isTRUE(gpu)) args <- c(args, "-g")
   args <- c(args, moving, fixed)
+  request <- tool_request("mri_synthmorph", args, c(moving, fixed), "FREESURFER_HOME")
+  if (reuse_output(c(output, transform), overwrite, verbose, request)) {
+    return(structure(output, transform = transform))
+  }
+  transaction <- begin_tool_outputs(c(output, transform), request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("mri_synthmorph", args, env_var = "FREESURFER_HOME",
                   verbose = verbose)
-  out <- tool_result(res, c(output, transform), "mri_synthmorph")
+  out <- tool_result(res, c(output, transform), "mri_synthmorph", request, transaction)
   if (is.na(out[1])) return(NA_character_)
   structure(output, transform = transform)
 }
@@ -93,9 +102,13 @@ synthmorph_apply <- function(transform, image, output,
   interpolation <- rlang::arg_match(interpolation)
   check_nifti_input(image)
   args <- c("apply", "-m", interpolation, transform, image, output)
+  request <- tool_request("mri_synthmorph", args, c(image, transform), "FREESURFER_HOME")
+  reuse_output(output, overwrite = TRUE, verbose = FALSE, request = request)
+  transaction <- begin_tool_outputs(output, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("mri_synthmorph", args, env_var = "FREESURFER_HOME",
                   verbose = verbose)
-  tool_result(res, output, "mri_synthmorph")
+  tool_result(res, output, "mri_synthmorph", request, transaction)
 }
 
 #' @rdname registration_tools
@@ -110,15 +123,19 @@ ants_register <- function(moving, fixed, output_dir = NULL,
                    "_ants_")
   output <- paste0(prefix, "Warped.nii.gz")
   transform <- ants_transform_files(prefix, type)
-  if (reuse_output(c(output, transform), overwrite, verbose)) {
-    return(structure(output, transform = transform))
-  }
+
   dir.create(dirname(prefix), recursive = TRUE, showWarnings = FALSE)
   args <- c("-d", "3", "-f", fixed, "-m", moving, "-o", prefix, "-t", type)
   if (!is.null(threads)) args <- c(args, "-n", as.character(threads))
+  request <- tool_request("antsRegistrationSyNQuick.sh", args, c(moving, fixed), "ANTSPATH")
+  if (reuse_output(c(output, transform), overwrite, verbose, request)) {
+    return(structure(output, transform = transform))
+  }
+  transaction <- begin_tool_outputs(c(output, transform), request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("antsRegistrationSyNQuick.sh", args, env_var = "ANTSPATH",
                   verbose = verbose)
-  out <- tool_result(res, c(output, transform), "antsRegistrationSyNQuick.sh")
+  out <- tool_result(res, c(output, transform), "antsRegistrationSyNQuick.sh", request, transaction)
   if (is.na(out[1])) return(NA_character_)
   structure(output, transform = transform)
 }
@@ -138,9 +155,13 @@ ants_apply <- function(image, reference, transform, output,
           transform[grepl("GenericAffine\\.mat$", transform)])
   args <- c("-d", "3", "-i", image, "-r", reference, "-o", output,
             "-n", method, as.vector(rbind("-t", ts)))
+  request <- tool_request("antsApplyTransforms", args, c(image, reference, transform), "ANTSPATH")
+  reuse_output(output, overwrite = TRUE, verbose = FALSE, request = request)
+  transaction <- begin_tool_outputs(output, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool("antsApplyTransforms", args, env_var = "ANTSPATH",
                   verbose = verbose)
-  tool_result(res, output, "antsApplyTransforms")
+  tool_result(res, output, "antsApplyTransforms", request, transaction)
 }
 
 #' @rdname registration_tools
@@ -155,15 +176,30 @@ antspy_register <- function(moving, fixed, output_dir = NULL,
   output <- default_output(moving, NULL, output_dir, "_antspy.nii.gz")
   prefix <- paste0(nii_stem(output), "_")
   manifest <- paste0(prefix, "transforms.txt")
-  if (reuse_output(c(output, manifest), overwrite, verbose)) {
-    return(structure(output, transform = readLines(manifest)))
-  }
+
   dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
   script <- python_script("register_antspy.py")
   args <- c("-I", script, "--fixed", fixed, "--moving", moving,
             "--type", type, "--output", output, "--prefix", prefix)
+  request <- tool_request(python, args, c(moving, fixed, script), NULL)
+  expected <- c(output, manifest,
+                if (file.exists(manifest)) readLines(manifest, warn = FALSE))
+  if (reuse_output(expected, overwrite, verbose, request)) {
+    return(structure(output, transform = readLines(manifest, warn = FALSE)))
+  }
+  transaction <- begin_tool_outputs(expected, request, discover = function() {
+    files <- list.files(dirname(output), full.names = TRUE)
+    files[!dir.exists(files) & startsWith(basename(files), basename(prefix))]
+  })
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool(python, args, verbose = verbose)
-  out <- tool_result(res, c(output, manifest), python)
+  transforms <- if (file.exists(manifest)) readLines(manifest, warn = FALSE) else character()
+  expected <- c(output, manifest, transforms)
+  if (identical(res$exit_code, 0L) && !length(transforms)) {
+    cli::cli_warn("ANTsPy did not list any transform files.", class = "tbimagR_warning_tool")
+    return(NA_character_)
+  }
+  out <- tool_result(res, expected, python, request, transaction)
   if (is.na(out[1])) return(NA_character_)
   structure(output, transform = readLines(manifest))
 }
@@ -182,8 +218,12 @@ antspy_apply <- function(image, reference, transform, output,
             "--interpolation",
             if (interpolation == "label") "genericLabel" else "linear",
             "--transforms", transform)
+  request <- tool_request(python, args, c(image, reference, transform, script), NULL)
+  reuse_output(output, overwrite = TRUE, verbose = FALSE, request = request)
+  transaction <- begin_tool_outputs(output, request)
+  on.exit(finish_tool_outputs(transaction), add = TRUE)
   res <- run_tool(python, args, verbose = verbose)
-  tool_result(res, output, python)
+  tool_result(res, output, python, request, transaction)
 }
 
 #' Check the Optional Registration Tools

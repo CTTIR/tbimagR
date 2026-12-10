@@ -80,7 +80,7 @@ base_mask <- read_image(tbi_example("ct_marshall2", "mask"))
 fu_mask <- read_image(tbi_example("ct_marshall2_followup", "mask"))
 ```
 
-```{r series, fig.height = 4.2}
+```{r series, fig.height = 4.2, fig.alt="Baseline and follow-up synthetic contusion scans before alignment, with consistent lesion colours."}
 library(patchwork)
 (plot_slice(base, base_mask, plane = "axial") + labs(title = "Day 0")) +
   (plot_slice(fu, fu_mask, plane = "axial") + labs(title = "Day 2")) +
@@ -104,13 +104,13 @@ brain <- ct_brain_mask(base)
 brain
 ```
 
-```{r strip-montage, fig.height = 5.5}
+```{r strip-montage, fig.height = 5.5, fig.alt="CT brain mask shown across six axial slices for visual inspection."}
 plot_montage(base, brain, n = 6, ncol = 3,
              labels = data.frame(label = 1, name = "brain"), alpha = 0.35) +
   labs(title = "Brain mask on the baseline CT")
 ```
 
-```{r strip-planes, fig.height = 3.6}
+```{r strip-planes, fig.height = 3.6, fig.alt="Axial, coronal and sagittal views compare the source CT and the skull-stripped image."}
 stripped <- skull_strip(base, brain, fill = -1024)
 planes <- c("axial", "coronal", "sagittal")
 wrap_plots(lapply(planes, function(p) plot_slice(base, plane = p) +
@@ -142,7 +142,7 @@ cov <- do.call(rbind, lapply(c("ct_marshall2", "ct_marshall4", "ct_marshall6"),
 cov
 ```
 
-```{r coverage-plot, fig.height = 3.2}
+```{r coverage-plot, fig.height = 3.2, fig.alt="Fraction of each known synthetic lesion retained by the CT brain mask."}
 ggplot(cov, aes(covered, interaction(name, phantom, sep = "  "),
                 colour = name)) +
   geom_segment(aes(x = 0, xend = covered), linewidth = 1.2) +
@@ -177,7 +177,7 @@ reg
 The recovered movement agrees with the known one (NiftyReg reports the
 transform from the fixed to the moving image, so the signs are flipped):
 
-```{r movement, fig.height = 3}
+```{r movement, fig.height = 3, fig.alt="Estimated rigid movement compared with the known movement used to create the follow-up phantom."}
 truth <- tbi_example_truth("movement")
 est <- affine_parameters(reg$affine)
 mv <- data.frame(
@@ -201,7 +201,7 @@ A checkerboard takes alternate tiles from the two scans. Before
 registration the skull and the ventricles break at every tile border;
 after it they run straight across.
 
-```{r checkerboard, fig.height = 4.2}
+```{r checkerboard, fig.height = 4.2, fig.alt="Paired checkerboards compare alignment before and after registration at the same anatomical location."}
 plot_checkerboard(base, fu, tiles = 6) + labs(title = "Before") +
   plot_checkerboard(base, reg$image, tiles = 6) + labs(title = "After")
 ```
@@ -213,7 +213,7 @@ change, the ring of new blood and oedema around the contusion in the right
 frontal lobe, plus a thin rim at the edge of the mask where interpolation
 blurs the skull.
 
-```{r difference, fig.height = 4.2}
+```{r difference, fig.height = 4.2, fig.alt="Paired CT difference maps show reduced skull-edge mismatch after registration, using common intensity limits."}
 s <- which.max(apply(base_mask$data == 3, 3, sum))
 plot_difference(base, fu, slice = s) + labs(title = "Before") +
   plot_difference(base, reg$image, slice = s, mask = brain) +
@@ -261,14 +261,14 @@ change <- lesion_change_map(long$mask[[1]], long$mask[[2]], label = 3)
 change$summary
 ```
 
-```{r change-montage, fig.height = 5.5}
+```{r change-montage, fig.height = 5.5, fig.alt="Six slices locate stable, new and resolved contusion voxels on the registered follow-up CT."}
 plot_montage(long$image[[2]], change$map, n = 6, ncol = 3,
              labels = change$labels, alpha = 0.75) +
   labs(title = "Contusion change, day 0 to day 2",
        subtitle = "on the registered day-2 CT, brain window")
 ```
 
-```{r change-bars, fig.height = 2.6}
+```{r change-bars, fig.height = 2.6, fig.alt="Source-mask volumes of stable, new and resolved contusion in the common reference grid."}
 cs <- change$summary
 bars <- data.frame(
   class = factor(c("resolved", "stable", "new"),

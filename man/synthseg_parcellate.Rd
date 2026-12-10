@@ -36,7 +36,14 @@ scans and CT. Default \code{TRUE}.}
 \item{threads}{Integer or \code{NULL}. Number of CPU threads.}
 
 \item{overwrite}{Logical. Run again if the output exists? Default \code{FALSE},
-so finished images are skipped.}
+so only outputs with matching complete run receipts are reused. Existing
+outputs without a receipt, changed inputs/parameters, or missing sidecars
+require a new output path or explicit \code{overwrite = TRUE}. Each successful
+run writes \verb{<output>.tbimagr-run.rds} with command, tool identity,
+package version and input/output checksums.
+Replacement runs preserve the previous files until every requested
+artifact is produced; failed runs restore the prior files and receipt.
+Output locks prevent concurrent writers to the same artifacts.}
 
 \item{verbose}{Logical. Print progress. Default \code{TRUE}.}
 }
@@ -50,12 +57,9 @@ the brain on MRI of any contrast and resolution, and on CT. Use it for
 ventricle and tissue volumes, for example on follow-up MRI after TBI.
 }
 \examples{
-dir <- file.path(tempdir(), "synthseg-example")
-dir.create(dir, showWarnings = FALSE)
-t1 <- file.path(dir, "sub-01_T1w.nii.gz")
-file.create(t1, file.path(dir, "sub-01_T1w_synthseg.nii.gz"))
-synthseg_parcellate(t1)
-unlink(dir, recursive = TRUE)
+\dontrun{
+synthseg_parcellate("T1w.nii.gz", output_dir = "derivatives")
+}
 }
 \references{
 Billot B, Greve DN, Puonti O, et al. (2023). SynthSeg:

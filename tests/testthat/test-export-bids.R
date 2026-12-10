@@ -30,3 +30,87 @@ test_that("export_bids_derivatives() writes the BIDS files", {
                                        "---", "ses-01", out),
                class = "tbimagR_error_input")
 })
+
+test_that("BIDS export refuses collisions and stages replacements", {
+  skip_if_not_installed("jsonlite")
+  out <- withr::local_tempdir()
+  mask <- as_tbi_image(array(1L, c(2, 2, 2)))
+  files <- export_bids_derivatives(mask, "TBI-001", "ses-01", out)
+  before <- tools::md5sum(files)
+  expect_error(export_bids_derivatives(mask, "TBI001", "ses-01", out),
+               class = "tbimagR_error_input")
+  expect_error(export_bids_derivatives(mask, "TBI001", "ses-01", out,
+                                       overwrite = TRUE),
+               class = "tbimagR_error_input")
+  expect_identical(tools::md5sum(files), before)
+  expect_error(export_bids_derivatives(mask, "TBI-001", "ses-01", out),
+               class = "tbimagR_error_input")
+  mask$data[] <- 0L
+  export_bids_derivatives(mask, "TBI-001", "ses-01", out, overwrite = TRUE)
+  expect_equal(sum(read_image(files[1])$data), 0)
+})
+
+test_that("invalid derivative metadata cannot partially replace an export", {
+  skip_if_not_installed("jsonlite")
+  out <- withr::local_tempdir()
+  mask <- as_tbi_image(array(1L, c(2, 2, 2)))
+  files <- export_bids_derivatives(mask, "P1", "1", out)
+  before <- tools::md5sum(files)
+  expect_error(export_bids_derivatives(mask, "P1", "1", out,
+    definitions = list(Sources = "different.nii.gz"), overwrite = TRUE),
+    class = "tbimagR_error_input")
+  expect_error(export_bids_derivatives(mask, "P1", "1", out,
+    labels = data.frame(label = 1, name = "bad\tlabel"), overwrite = TRUE),
+    class = "tbimagR_error_input")
+  expect_identical(tools::md5sum(files), before)
+})
+
+test_that("a publication failure restores every previous derivative", {
+  skip_if_not_installed("jsonlite")
+  out <- withr::local_tempdir()
+  mask <- as_tbi_image(array(1L, c(2, 2, 2)))
+  files <- export_bids_derivatives(mask, "P1", "1", out)
+  before <- tools::md5sum(files)
+  rename <- base::file.rename
+  local_mocked_bindings(file.rename = function(from, to) {
+    if (grepl("\\.tsv$", to)) return(FALSE)
+    rename(from, to)
+  }, .package = "base")
+  mask$data[] <- 0L
+  expect_error(export_bids_derivatives(mask, "P1", "1", out, overwrite = TRUE),
+               "rolled back")
+  expect_identical(tools::md5sum(files), before)
+})
+
+test_that("label tables cover the exported mask without ambiguous indices", {
+  skip_if_not_installed("jsonlite")
+  out <- withr::local_tempdir()
+  mask <- as_tbi_image(array(99L, c(2, 2, 2)))
+  expect_error(export_bids_derivatives(mask, "P1", "1", out), "covered")
+  mask$data[] <- 1L
+  expect_error(export_bids_derivatives(mask, "P1", "1", out,
+    labels = data.frame(label = c(1, 1), name = c("a", "b"))), "unique")
+  expect_length(list.files(out, recursive = TRUE), 0L)
+})
+
+test_that("different descriptions cannot merge colliding subjects or sessions", {
+  skip_if_not_installed("jsonlite")
+  out <- withr::local_tempdir()
+  mask <- as_tbi_image(array(1L, c(2, 2, 2)))
+  export_bids_derivatives(mask, "TBI-001", "follow-up", out)
+  expect_error(export_bids_derivatives(mask, "TBI001", "follow-up", out,
+                                       desc = "reader2"), "collision")
+  expect_error(export_bids_derivatives(mask, "TBI-001", "followup", out,
+                                       desc = "reader2"), "collision")
+  expect_no_error(export_bids_derivatives(mask, "TBI-001", "follow-up", out,
+                                          desc = "reader2"))
+})
+
+test_that("malformed dataset descriptions are rejected before writing derivatives", {
+  skip_if_not_installed("jsonlite")
+  out <- withr::local_tempdir()
+  writeLines("not json", file.path(out, "dataset_description.json"))
+  mask <- as_tbi_image(array(1L, c(2, 2, 2)))
+  expect_error(export_bids_derivatives(mask, "P1", "1", out), "dataset_description")
+  expect_false(dir.exists(file.path(out, "sub-P1")))
+})

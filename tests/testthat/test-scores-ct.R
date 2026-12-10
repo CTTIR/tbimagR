@@ -9,7 +9,7 @@ test_that("score_marshall() applies the classes in order V to I", {
   )
   res <- score_marshall(data = tab)
   expect_equal(as.character(res), c("I", "II", "III", "IV", "V", "VI"))
-  expect_true(is.ordered(res))
+  expect_false(is.ordered(res))
   expect_equal(levels(res), c("I", "II", "III", "IV", "V", "VI"))
 })
 

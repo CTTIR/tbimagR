@@ -1,0 +1,85 @@
+---
+title: "A Reproducible Study: Registry, QC and Export"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A Reproducible Study: Registry, QC and Export}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=4.5, dpi=120)
+library(tbimagR)
+```
+
+A useful study result includes its denominator, decisions and provenance. This
+example uses the fictional bundled registry; no patient images are needed.
+
+## Start with coverage
+
+```{r coverage, fig.alt="Fictional registry coverage by patient and session; tile colours identify CT or MRI and numbers show artefact grade."}
+registry <- validate_registry(system.file("extdata", "example_registry.csv", package="tbimagR"))
+plot_coverage(registry)
+```
+
+Separate acquisition eligibility from segmentation acceptance. Here we retain
+CT with a known artefact grade of at most one. `filter_evaluable()` preserves
+missing grades for compatibility; the explicit `!is.na()` below makes this
+study's eligibility rule visible.
+
+```{r eligibility}
+ct <- filter_evaluable(registry, max_artifact=1, modalities="CT", verbose=FALSE)
+ct <- ct[!is.na(ct$artifact_grade), ]
+log_exclusion("Eligible CT", nrow(registry), nrow(ct), "CT, known artefact grade <= 1")
+```
+
+## Apply recorded QC decisions
+
+The synthetic decisions deliberately include an unacceptable mask and a pending
+case. A QC directory or an image file does not establish approval.
+
+```{r qc}
+qc <- data.frame(pat_id=ct$pat_id[1:3], session=ct$session[1:3],
+                  rater="reader-1", seg_type="lesion",
+                  quality=c("good", "poor", "acceptable"))
+result <- apply_qc(ct, qc, seg_type="lesion")
+result$summary
+result$decisions[, c("pat_id", "session", "qc_quality", "qc_reason")]
+```
+
+Ambiguous duplicate decisions are rejected. Select a rater or resolve an
+adjudicated decision first. Pending cases remain in the decision table and the
+reported denominator.
+
+```{r denominator, fig.alt="A denominator chart retains all fictional registry sessions, eligible CT sessions and QC-included sessions, with counts printed above each bar."}
+flow <- data.frame(stage=factor(c("Registry", "Eligible CT", "QC included"),
+                                levels=c("Registry", "Eligible CT", "QC included")),
+                    n=c(nrow(registry), nrow(ct), nrow(result$included)))
+ggplot2::ggplot(flow, ggplot2::aes(stage,n)) +
+  ggplot2::geom_col(fill="#0072B2", width=.6) +
+  ggplot2::geom_text(ggplot2::aes(label=n), vjust=-.5, size=4.5) +
+  ggplot2::scale_y_continuous(expand=ggplot2::expansion(mult=c(0,.15))) +
+  ggplot2::labs(x=NULL,y="Sessions",title="Every inclusion decision changes the denominator") + theme_tbi()
+```
+
+## Measure and export one teaching case
+
+```{r export}
+mask <- tbi_example("ct_marshall4", "mask")
+lesion_volumes(mask)
+derivatives <- tempfile("study-derivatives-")
+files <- export_bids_derivatives(mask, pat_id="teaching04", session="01",
+                                  out_dir=derivatives)
+basename(files)
+unlink(derivatives, recursive=TRUE)
+```
+
+Derivative export refuses existing files by default and detects collisions
+between sanitized identifiers. Explicit replacement requires the original
+entity identity to match. Keep the label table, source-space definition and
+run receipt with the exported image.
+
+`tbi_plan_pipeline()` is the descriptive name for the existing
+`tbi_run_pipeline()` planner. Neither executes the steps. The status helper
+reports file presence; use actual tool receipts and `apply_qc()` decisions when
+constructing a completed analysis cohort.

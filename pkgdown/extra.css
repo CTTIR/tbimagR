@@ -1,0 +1,36 @@
+/* pkgdown supplies its own page-header logo; retain the README logo on GitHub. */
+.template-home .page-header .cttir-readme-logo {
+  display: none;
+}
+
+/* Keep the shared theme's navigation legible when its light switch is dark. */
+[data-bs-theme="dark"] .navbar .nav-link {
+  color: #dce5f0;
+}
+
+[data-bs-theme="dark"] .navbar .nav-link:hover,
+[data-bs-theme="dark"] .navbar .nav-link:focus,
+[data-bs-theme="dark"] .navbar .nav-link.show {
+  color: #ffffff;
+}
+
+[data-bs-theme="dark"] .navbar .nav-link:focus-visible {
+  outline: 2px solid #91caff;
+  outline-offset: 3px;
+}
+
+[data-bs-theme="dark"] .navbar .navbar-toggler {
+  border-color: #8393a8;
+}
+
+[data-bs-theme="dark"] .navbar .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23dce5f0' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* Scientific intensities and class colours must remain identical in dark mode. */
+[data-bs-theme="dark"] img.r-plt,
+[data-bs-theme="dark"] pre .r-plt.img img,
+[data-bs-theme="dark"] .cell-output-display img,
+[data-bs-theme="dark"] .tbi-viewer.html-widget {
+  filter: none;
+}

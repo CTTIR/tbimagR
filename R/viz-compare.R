@@ -21,9 +21,10 @@ plot_montage <- function(img, mask = NULL, slices = NULL, n = 6L, ncol = 3L,
   plane <- rlang::arg_match(plane)
   window <- rlang::arg_match(window)
   img <- resolve_image(img, pixdim)
-  msk <- if (!is.null(mask)) reorient_ras(resolve_image(mask, pixdim %||% img$pixdim))
+  msk <- if (!is.null(mask)) reorient_ras(resolve_paired_image(mask, img))
   img <- reorient_ras(img)
   axis <- c(axial = 3L, coronal = 2L, sagittal = 1L)[[plane]]
+  display_pixdim <- slice_display_spacing(img, axis)
   if (is.null(slices)) {
     keep <- if (!is.null(msk) && any(msk$data != 0, na.rm = TRUE)) {
       which(apply(msk$data != 0, axis, any, na.rm = TRUE))
@@ -34,7 +35,7 @@ plot_montage <- function(img, mask = NULL, slices = NULL, n = 6L, ncol = 3L,
     slices <- unique(round(seq(min(keep), max(keep), length.out = n)))
   }
   df <- do.call(rbind, lapply(slices, function(s) {
-    d <- slice_frame(img$data, axis, s, img$pixdim)
+    d <- slice_frame(img$data, axis, s, display_pixdim)
     d$slice <- s
     d
   }))
@@ -47,14 +48,14 @@ plot_montage <- function(img, mask = NULL, slices = NULL, n = 6L, ncol = 3L,
                                  guide = "none", limits = c(0, 1))
   if (!is.null(msk)) {
     md <- do.call(rbind, lapply(slices, function(s) {
-      d <- slice_frame(msk$data, axis, s, img$pixdim)
+      d <- slice_frame(msk$data, axis, s, display_pixdim)
       d$slice <- s
       d
     }))
     md <- md[!is.na(md$value) & md$value != 0, ]
     if (nrow(md) > 0) {
       lab_names <- stats::setNames(as.character(labels$name), labels$label)
-      md$lesion <- factor(lab_names[as.character(md$value)],
+      md$lesion <- factor(lab_names[as.character(as.numeric(md$value))],
                           levels = as.character(labels$name))
       md$panel <- factor(paste("slice", md$slice),
                          levels = paste("slice", slices))
@@ -100,16 +101,17 @@ plot_checkerboard <- function(a, b, slice = NULL,
   plane <- rlang::arg_match(plane)
   window <- rlang::arg_match(window)
   a <- resolve_image(a, pixdim)
-  b <- reorient_ras(resolve_image(b, pixdim %||% a$pixdim))
+  b <- reorient_ras(resolve_paired_image(b, a, "b"))
   a <- reorient_ras(a)
   if (!identical(dim(a$data), dim(b$data))) {
     cli::cli_abort("{.arg a} and {.arg b} must have the same grid.",
                    class = "tbimagR_error_input")
   }
   axis <- c(axial = 3L, coronal = 2L, sagittal = 1L)[[plane]]
+  display_pixdim <- slice_display_spacing(a, axis)
   slice <- slice %||% ((dim(a$data)[axis] + 1L) %/% 2L)
-  da <- slice_frame(a$data, axis, slice, a$pixdim)
-  db <- slice_frame(b$data, axis, slice, a$pixdim)
+  da <- slice_frame(a$data, axis, slice, display_pixdim)
+  db <- slice_frame(b$data, axis, slice, display_pixdim)
   size <- max(da$u, da$v) / tiles
   first <- (floor(da$u / size) + floor(da$v / size)) %% 2 == 0
   da$value <- apply_window(ifelse(first, da$value, db$value), window)
@@ -148,24 +150,26 @@ plot_difference <- function(a, b, slice = NULL,
                             limit = 80, mask = NULL, pixdim = NULL) {
   plane <- rlang::arg_match(plane)
   a <- resolve_image(a, pixdim)
-  b <- reorient_ras(resolve_image(b, pixdim %||% a$pixdim))
+  if (!is.null(mask)) mask <- resolve_paired_image(mask, a)
+  b <- reorient_ras(resolve_paired_image(b, a, "b"))
   a <- reorient_ras(a)
   if (!identical(dim(a$data), dim(b$data))) {
     cli::cli_abort("{.arg a} and {.arg b} must have the same grid.",
                    class = "tbimagR_error_input")
   }
   axis <- c(axial = 3L, coronal = 2L, sagittal = 1L)[[plane]]
+  display_pixdim <- slice_display_spacing(a, axis)
   slice <- slice %||% ((dim(a$data)[axis] + 1L) %/% 2L)
-  da <- slice_frame(a$data, axis, slice, a$pixdim)
-  db <- slice_frame(b$data, axis, slice, a$pixdim)
+  da <- slice_frame(a$data, axis, slice, display_pixdim)
+  db <- slice_frame(b$data, axis, slice, display_pixdim)
   da$value <- pmin(pmax(db$value - da$value, -limit), limit)
   if (!is.null(mask)) {
-    m <- reorient_ras(resolve_image(mask, a$pixdim))
+    m <- reorient_ras(mask)
     if (!identical(dim(m$data), dim(a$data))) {
       cli::cli_abort("{.arg mask} must have the grid of {.arg a}.",
                      class = "tbimagR_error_input")
     }
-    dm <- slice_frame(m$data, axis, slice, a$pixdim)
+    dm <- slice_frame(m$data, axis, slice, display_pixdim)
     da$value[is.na(dm$value) | dm$value == 0] <- NA
   }
   ggplot2::ggplot(da, ggplot2::aes(.data$u, .data$v)) +

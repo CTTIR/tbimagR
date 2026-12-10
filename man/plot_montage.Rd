@@ -21,7 +21,8 @@ plot_montage(
 \item{img}{The image: a \code{tbi_image}, a NIfTI path, or an array (then
 \code{pixdim} is needed).}
 
-\item{mask}{Optional label map of the same size (same forms as \code{img}).}
+\item{mask}{Optional label map in the same physical grid. A bare array
+inherits the image coordinates; image objects and paths must match them.}
 
 \item{slices}{Integer vector of slices, or \code{NULL} (default) for \code{n}
 evenly spaced slices (through the mask if given).}

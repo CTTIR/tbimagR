@@ -2,9 +2,12 @@
 % Please edit documentation in R/pipeline.R
 \name{tbi_run_pipeline}
 \alias{tbi_run_pipeline}
+\alias{tbi_plan_pipeline}
 \title{Plan the TBI Analysis Pipeline}
 \usage{
 tbi_run_pipeline(project_dir, steps = 1:9, anonymize = FALSE, verbose = TRUE)
+
+tbi_plan_pipeline(project_dir, steps = 1:9, anonymize = FALSE, verbose = TRUE)
 }
 \arguments{
 \item{project_dir}{Character. Path to the project root.}

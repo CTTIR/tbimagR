@@ -5,11 +5,14 @@
 #' level 40 HU), `"subdural"` (width 200, level 80 HU) or `"bone"` (width
 #' 2800, level 600 HU). Images are shown in radiological convention: the
 #' patient's right on the left of the picture, anterior at the top
-#' (axial) and superior at the top (coronal, sagittal).
+#' (axial) and superior at the top (coronal, sagittal). Nonorthogonal
+#' in-plane grids must be resliced explicitly; use [view_lesions()] to
+#' inspect a sheared acquisition without reslicing.
 #'
 #' @param img The image: a `tbi_image`, a NIfTI path, or an array (then
 #'   `pixdim` is needed).
-#' @param mask Optional label map of the same size (same forms as `img`).
+#' @param mask Optional label map in the same physical grid. A bare array
+#'   inherits the image coordinates; image objects and paths must match them.
 #' @param slice Integer. Slice index along the plane's axis of the image
 #'   in RAS order (see [reorient_ras()]; for RAS files the same as the file's
 #'   index). Default: the slice with the largest lesion area if `mask` is
@@ -39,13 +42,14 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
   plane <- rlang::arg_match(plane)
   window <- rlang::arg_match(window)
   img <- resolve_image(img, pixdim)
-  msk <- if (!is.null(mask)) reorient_ras(resolve_image(mask, pixdim %||% img$pixdim))
+  msk <- if (!is.null(mask)) reorient_ras(resolve_paired_image(mask, img))
   img <- reorient_ras(img)
   if (!is.null(msk) && !identical(dim(msk$data), dim(img$data))) {
     cli::cli_abort("{.arg mask} must have the dimensions of {.arg img}.",
                    class = "tbimagR_error_input")
   }
   axis <- c(axial = 3L, coronal = 2L, sagittal = 1L)[[plane]]
+  display_pixdim <- slice_display_spacing(img, axis)
   n_slices <- dim(img$data)[axis]
   if (is.null(slice)) {
     slice <- if (!is.null(msk) && any(msk$data != 0, na.rm = TRUE)) {
@@ -59,7 +63,7 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
                    class = "tbimagR_error_input")
   }
 
-  df <- slice_frame(img$data, axis, slice, img$pixdim)
+  df <- slice_frame(img$data, axis, slice, display_pixdim)
   df$value <- apply_window(df$value, window)
   p <- ggplot2::ggplot(df, ggplot2::aes(.data$u, .data$v)) +
     ggplot2::geom_raster(ggplot2::aes(fill = .data$value)) +
@@ -67,11 +71,11 @@ plot_slice <- function(img, mask = NULL, slice = NULL,
                                  guide = "none", limits = c(0, 1))
 
   if (!is.null(msk)) {
-    md <- slice_frame(msk$data, axis, slice, img$pixdim)
+    md <- slice_frame(msk$data, axis, slice, display_pixdim)
     md <- md[!is.na(md$value) & md$value != 0, ]
     if (nrow(md) > 0) {
       lab_names <- stats::setNames(as.character(labels$name), labels$label)
-      md$lesion <- factor(lab_names[as.character(md$value)],
+      md$lesion <- factor(lab_names[as.character(as.numeric(md$value))],
                           levels = as.character(labels$name))
       p <- p +
         ggnewscale_free_fill(md, alpha)
@@ -104,7 +108,8 @@ ggnewscale_free_fill <- function(md, alpha) {
   md$colour[is.na(md$colour)] <- "#FFFFFF"
   list(
     ggplot2::geom_tile(data = md, fill = md$colour, alpha = alpha,
-                       ggplot2::aes(.data$u, .data$v), inherit.aes = FALSE),
+                       ggplot2::aes(.data$u, .data$v, width = .data$width, height = .data$height),
+                       inherit.aes = FALSE),
     ggplot2::geom_point(data = md,
                         ggplot2::aes(.data$u, .data$v, colour = .data$lesion),
                         alpha = 0, inherit.aes = FALSE),
@@ -138,15 +143,16 @@ orientation_letters <- function(plane, df) {
 
 # Long data frame of one slice with physical axes in mm.
 slice_frame <- function(data, axis, slice, pixdim) {
-  sl <- switch(axis, data[slice, , ], data[, slice, ], data[, , slice])
-  sl <- as.matrix(sl)
   in_plane <- setdiff(1:3, axis)
+  sl <- switch(axis, data[slice, , , drop = FALSE],
+               data[, slice, , drop = FALSE], data[, , slice, drop = FALSE])
+  dim(sl) <- dim(data)[in_plane]
   du <- pixdim[in_plane[1]]
   dv <- pixdim[in_plane[2]]
   data.frame(
     u = (rep(seq_len(nrow(sl)), times = ncol(sl)) - 1) * du,
     v = (rep(seq_len(ncol(sl)), each = nrow(sl)) - 1) * dv,
-    value = as.vector(sl)
+    value = as.vector(sl), width = du, height = dv
   )
 }
 
@@ -245,4 +251,17 @@ plot_lesion_volumes <- function(volumes, drop_empty = TRUE) {
     p <- p + ggplot2::facet_wrap(ggplot2::vars(.data$pat_id, .data$session))
   }
   p
+}
+
+# Rectangular static panels cannot represent in-plane shear faithfully.
+slice_display_spacing <- function(img, axis) {
+  m <- img$affine[1:3, 1:3, drop = FALSE]
+  spacing <- sqrt(colSums(m^2))
+  plane <- setdiff(1:3, axis)
+  cosine <- sum(m[, plane[1]] * m[, plane[2]]) / prod(spacing[plane])
+  if (abs(cosine) > 1e-5) {
+    cli::cli_abort("This plane has a nonorthogonal (sheared) grid; reslice explicitly or use view_lesions().",
+                   class = "tbimagR_error_input")
+  }
+  spacing
 }
