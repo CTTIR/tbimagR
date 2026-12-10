@@ -78,8 +78,12 @@ outside, in the grid of `img`.
 
 ## Details
 
-The method follows the threshold approach validated for head CT by
-Muschelli et al. (2015), done in R:
+The method uses the 0 to 100 HU brain window of Muschelli et al. (2015);
+their validated pipeline then smooths the image and runs FSL BET, while
+the morphological steps below are tbimagR's own. They were validated
+against the expert brain masks of Seg-CQ500 (51 scans: median Dice
+0.963, haemorrhage coverage 0.999; see the package's `validation/`
+folder on GitHub). The steps:
 
 1.  The image is reduced to a coarse grid (`grid_mm`, default 2 mm) by
     block averaging, which makes the steps below fast and robust to

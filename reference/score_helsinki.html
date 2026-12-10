@@ -17,7 +17,7 @@ et al. (2017):"><meta property="og:image" content="https://cttir.github.io/tbima
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,10 @@ taken from the columns of the same name.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
-<table class="table table"><tr><td>Item</td><td>Points</td></tr><tr><td>Mass lesion type, if present</td><td>SDH 2, ICH/contusion 2, EDH -3</td></tr><tr><td>Mass lesion size</td><td>haematoma volume &gt; 25 mL: 2</td></tr><tr><td>Intraventricular haemorrhage</td><td>present: 3</td></tr><tr><td>Basal cisterns</td><td>normal 0, compressed 1, absent 5</td></tr><tr><td>Total</td><td>sum (range -3 to 14)</td></tr></table><p>The points of the lesion types add up when several are present; this is
+<table class="table table"><tr><td>Item</td><td>Points</td></tr><tr><td>Mass lesion type, if present</td><td>SDH 2, ICH/contusion 2, EDH -3</td></tr><tr><td>Mass lesion size</td><td>haematoma volume &gt; 25 mL: 2</td></tr><tr><td>Intraventricular haemorrhage</td><td>present: 3</td></tr><tr><td>Suprasellar cistern</td><td>normal 0, compressed 1, absent 5</td></tr><tr><td>Total</td><td>sum (range -3 to 14)</td></tr></table><p>Raj et al. grade the suprasellar cistern. <code>cisterns</code> takes that reading;
+<code><a href="reader_template.html">score_all()</a></code> uses the column <code>suprasellar</code> of the reader table when it
+exists and otherwise the basal-cistern reading (<code>cisterns</code>) as a proxy.</p>
+<p>The points of the lesion types add up when several are present; this is
 what the published range of -3 to 14 implies (the maximum of 14 needs
 both a subdural and an intracerebral haematoma).</p>
     </div>

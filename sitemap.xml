@@ -21,6 +21,7 @@
 <url><loc>https://cttir.github.io/tbimagR/reference/check_tools.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/classify_artifact.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/classify_phase.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/clean_lesion_mask.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/compute_abc2.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/compute_evans_index.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/compute_midline_shift.html</loc></url>
@@ -63,6 +64,7 @@
 <url><loc>https://cttir.github.io/tbimagR/reference/register_images.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/register_longitudinal.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/registration_tools.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/reorient_ras.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/save_fig.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/save_rds.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/save_table.html</loc></url>
@@ -75,6 +77,7 @@
 <url><loc>https://cttir.github.io/tbimagR/reference/score_marshall.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/score_rotterdam.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/score_stockholm.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/segmentation_agreement.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/synthseg_parcellate.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/synthstrip_brain.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/tbi_cache_dir.html</loc></url>

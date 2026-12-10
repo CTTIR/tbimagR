@@ -8,6 +8,8 @@ Read and write NIfTI images; voxel and world coordinates.
   [`as_tbi_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md)
   [`write_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md)
   : Read, Create and Write Images
+- [`reorient_ras()`](https://cttir.github.io/tbimagR/reference/reorient_ras.md)
+  : Reorient an Image to RAS Storage
 - [`voxel_to_world()`](https://cttir.github.io/tbimagR/reference/voxel_to_world.md)
   [`world_to_voxel()`](https://cttir.github.io/tbimagR/reference/voxel_to_world.md)
   : Convert Between Voxel and World Coordinates
@@ -23,6 +25,10 @@ Read and write NIfTI images; voxel and world coordinates.
 - [`compute_abc2()`](https://cttir.github.io/tbimagR/reference/compute_abc2.md)
   [`abc2_from_mask()`](https://cttir.github.io/tbimagR/reference/compute_abc2.md)
   : Haematoma Volume by the ABC/2 Rule
+- [`segmentation_agreement()`](https://cttir.github.io/tbimagR/reference/segmentation_agreement.md)
+  : Agreement Between Two Segmentations
+- [`clean_lesion_mask()`](https://cttir.github.io/tbimagR/reference/clean_lesion_mask.md)
+  : Clean a Lesion Mask
 - [`lesion_thickness()`](https://cttir.github.io/tbimagR/reference/lesion_thickness.md)
   : Maximal Thickness of an Extra-axial Haematoma
 - [`contusion_progression()`](https://cttir.github.io/tbimagR/reference/contusion_progression.md)

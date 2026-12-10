@@ -58,12 +58,13 @@ abc2_from_mask(mask, label = 1, weights = FALSE)
 #> 1     1  6.71  2.18   6.4       16    46.8     39.0
 ```
 
-For an ellipsoid, ABC/2 without the slice weights gives the true volume.
-With the weights, a smooth ellipsoid gives about two thirds of it, since
-its end slices are small. This is a property of the rule, not an error
-in the code. In teaching, comparing `voxel_ml` and `abc2_ml` makes this
-point, and shows how irregular shapes (e.g. subdural haematomas) break
-the ellipsoid assumption.
+For an ellipsoid, ABC/2 without the slice weights comes close to the
+true volume (about 5 % below it, since 1/2 stands in for pi/6). With the
+weights, a smooth ellipsoid gives about two thirds of it, since its end
+slices are small. This is a property of the rule, not an error in the
+code. In teaching, comparing `voxel_ml` and `abc2_ml` makes this point,
+and shows how irregular shapes (e.g. subdural haematomas) break the
+ellipsoid assumption.
 
 ## Thickness of an extra-axial haematoma
 
@@ -94,10 +95,94 @@ contusion_progression(v1, v2, definition = "pct30")
 contusion_progression(v1, v2, definition = list(relative = 0.3,
                                                  absolute = 5,
                                                  rule = "either"))
-#> [1]  TRUE FALSE  TRUE FALSE
+#> [1]  TRUE FALSE FALSE FALSE
 #> attr(,"definition")
 #> [1] "relative increase >= 30% or absolute increase >= 5 mL"
 ```
 
 Report the definition with the results; it is stored as the attribute
-`definition`.
+`definition`. Presets cover the definitions used most often, among them
+the haematoma expansion definitions compared by Dowlatshahi et
+al. (2011); `strict = TRUE` in a list turns “at least” into “more than”:
+
+``` r
+
+contusion_progression(v1, v2, definition = "pct33_or_6ml")
+#> [1]  TRUE FALSE FALSE FALSE
+#> attr(,"definition")
+#> [1] "increase of at least 33% or at least 6 mL"
+contusion_progression(v1, v2, definition = list(relative = 0.3, strict = TRUE))
+#> [1]  TRUE FALSE  TRUE FALSE
+#> attr(,"definition")
+#> [1] "relative increase > 30%"
+```
+
+## Comparing two segmentations
+
+When a tool’s segmentation is compared with a reader’s, or two readers
+with each other, Dice alone is not enough: it hides boundary errors on
+large lesions and is unstable on small ones.
+[`segmentation_agreement()`](https://cttir.github.io/tbimagR/reference/segmentation_agreement.md)
+pairs it with boundary distances (HD95, average surface distance), the
+normalised surface Dice at a tolerance in mm, and the volume difference,
+as recommended by Metrics Reloaded (Maier-Hein et al. 2024).
+
+Here a second “reader” outlines the epidural haematoma of the phantom 2
+voxels further to the patient’s right (into the inner table) and misses
+its smallest slice:
+
+``` r
+
+reader_a <- mask
+reader_b <- mask
+edh <- reader_a$data == 1
+shifted <- array(FALSE, dim(edh))
+shifted[3:dim(edh)[1], , ] <- edh[1:(dim(edh)[1] - 2), , ]
+last <- max(which(apply(edh, 3, any)))
+shifted[, , last] <- FALSE
+reader_b$data[edh] <- 0L
+reader_b$data[shifted] <- 1L
+segmentation_agreement(reader_a, reader_b, label = 1)
+#> # A tibble: 1 × 11
+#>    dice jaccard volume_a_ml volume_b_ml volume_diff_ml volume_diff_pct hd95_mm
+#>   <dbl>   <dbl>       <dbl>       <dbl>          <dbl>           <dbl>   <dbl>
+#> 1 0.666   0.499        39.0        39.0         -0.064          -0.164       4
+#> # ℹ 4 more variables: hd_mm <dbl>, assd_mm <dbl>, nsd <dbl>, tolerance_mm <dbl>
+```
+
+The normalised surface Dice depends on the tolerance; plotting it over a
+range of tolerances shows at what scale the two outlines agree:
+
+``` r
+
+tol <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6)
+curve <- do.call(rbind, lapply(tol, function(t) {
+  segmentation_agreement(reader_a, reader_b, label = 1, tolerance_mm = t)
+}))
+ggplot2::ggplot(curve, ggplot2::aes(tolerance_mm, nsd)) +
+  ggplot2::geom_line(colour = "#7A1F3D", linewidth = 1) +
+  ggplot2::geom_point(colour = "#7A1F3D", size = 2.5) +
+  ggplot2::geom_hline(yintercept = curve$dice[1], linetype = "dashed",
+                      colour = "grey50") +
+  ggplot2::annotate("text", x = 5.8, y = curve$dice[1] + 0.04,
+                    label = "Dice", colour = "grey40", hjust = 1) +
+  ggplot2::scale_y_continuous(limits = c(0, 1)) +
+  ggplot2::labs(x = "Tolerance (mm)", y = "Normalised surface Dice",
+                title = "Surface agreement of two readers") +
+  ggplot2::theme_minimal(base_size = 12)
+```
+
+![](measuring-haematoma_files/figure-html/agreement-curve-1.png)
+
+[`lesion_change_map()`](https://cttir.github.io/tbimagR/reference/lesion_change_map.md)
+draws where the outlines differ; here “resolved” means reader A only and
+“new” reader B only:
+
+``` r
+
+diff_map <- lesion_change_map(reader_a, reader_b, label = 1)
+plot_slice(tbi_example("ct_marshall6"), diff_map$map,
+           labels = diff_map$labels, window = "subdural", alpha = 0.7)
+```
+
+![](measuring-haematoma_files/figure-html/agreement-map-1.png)

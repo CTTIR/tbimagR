@@ -25,7 +25,8 @@ reader_agreement(df, item, method = c("kappa_weighted", "icc"), levels = NULL)
 - levels:
 
   Character. For `"kappa_weighted"`: the ordered categories. Default:
-  the factor levels of the item, else its sorted unique values.
+  the factor levels of the item; for numeric scores the values in
+  numeric order (so that -1 \< 2 \< 10); else the sorted unique values.
 
 ## Value
 

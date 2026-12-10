@@ -21,7 +21,7 @@ contusion."><meta property="og:image" content="https://cttir.github.io/tbimagR/l
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,15 +92,17 @@ image of <code><a href="register_images.html">register_images()</a></code>.</p><
 
 
 <dt id="arg-slice">slice<a class="anchor" aria-label="anchor" href="#arg-slice"></a></dt>
-<dd><p>Integer. Slice index along the plane's axis. Default: the
-slice with the largest lesion area if <code>mask</code> is given, else the middle
-slice.</p></dd>
+<dd><p>Integer. Slice index along the plane's axis of the image
+in RAS order (see <code><a href="reorient_ras.html">reorient_ras()</a></code>; for RAS files the same as the file's
+index). Default: the slice with the largest lesion area if <code>mask</code> is
+given, else the middle slice.</p></dd>
 
 
 <dt id="arg-plane">plane<a class="anchor" aria-label="anchor" href="#arg-plane"></a></dt>
 <dd><p>Character. <code>"axial"</code> (default), <code>"coronal"</code> or
-<code>"sagittal"</code>; the image axes are assumed to be in RAS order, as in
-most NIfTI files from 'dcm2niix'.</p></dd>
+<code>"sagittal"</code>. Images in any storage orientation are first put in RAS
+order with <code><a href="reorient_ras.html">reorient_ras()</a></code>, so the patient's right is always on the
+left of the picture; letters at the edges show the orientation.</p></dd>
 
 
 <dt id="arg-limit">limit<a class="anchor" aria-label="anchor" href="#arg-limit"></a></dt>

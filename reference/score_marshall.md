@@ -29,8 +29,9 @@ score_marshall(
 
 - mass_ml:
 
-  Numeric. Volume in mL of the largest high- or mixed-density lesion
-  that was not evacuated; 0 if none.
+  Numeric. Volume in mL of the largest high- or mixed-density lesion,
+  evacuated or not (with `evacuated = TRUE` the class is V whatever the
+  volume); 0 if none. The Helsinki score uses the same value.
 
 - evacuated:
 

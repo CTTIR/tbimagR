@@ -17,7 +17,7 @@ progressed between two scans, from its volume on each."><meta property="og:image
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,7 +79,9 @@ scan.</p></dd>
 
 
 <dt id="arg-definition">definition<a class="anchor" aria-label="anchor" href="#arg-definition"></a></dt>
-<dd><p><code>"any"</code>, <code>"pct30"</code> or a list (see Details).</p></dd>
+<dd><p>One of <code>"any"</code>, <code>"pct30"</code>, <code>"pct33"</code>,
+<code>"pct33_or_6ml"</code>, <code>"pct33_or_12.5ml"</code>, <code>"abs5"</code>, or a list (see
+Details).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -97,14 +99,27 @@ incidence depends strongly on the choice. <code>definition</code> therefore has 
 default, and the definition used is stored with the result:</p><ul><li><p><code>"any"</code>: any increase in volume.</p></li>
 <li><p><code>"pct30"</code>: an increase of at least 30 % of the first volume, a common
 choice in the literature.</p></li>
-<li><p>a list with <code>relative</code> (fraction, e.g. 0.3), <code>absolute</code> (mL) and
-<code>rule</code> (<code>"either"</code> or <code>"both"</code>) for any other definition.</p></li>
+<li><p><code>"pct33"</code>: an increase of at least 33 %.</p></li>
+<li><p><code>"pct33_or_6ml"</code> and <code>"pct33_or_12.5ml"</code>: at least 33 % or at least
+6 mL (12.5 mL), the haematoma expansion definitions compared by
+Dowlatshahi et al. (2011) for spontaneous intracerebral haemorrhage.</p></li>
+<li><p><code>"abs5"</code>: an absolute increase of at least 5 mL.</p></li>
+<li><p>a list with <code>relative</code> (fraction, e.g. 0.3), <code>absolute</code> (mL), <code>rule</code>
+(<code>"either"</code> or <code>"both"</code>) and <code>strict</code> (<code>TRUE</code> for "more than" instead
+of "at least", as some studies define it) for any other definition.</p></li>
 </ul><p>A lesion absent on the first scan (<code>v1 == 0</code>) and present on the second
-counts as progression under every definition (a new lesion).</p>
+(a new lesion) counts as progression when the definition has no absolute
+threshold; with an absolute threshold, its volume must reach that
+threshold (with <code>rule = "both"</code> as well as <code>"either"</code>, since the relative
+increase is unbounded).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Adatia K, Newcombe VFJ, Menon DK (2021). Contusion
+    <p>Dowlatshahi D, Demchuk AM, Flaherty ML, Ali M, Lyden PL,
+Smith EE (2011). Defining hematoma expansion in intracerebral
+hemorrhage: relationship with patient outcomes. <em>Neurology</em>
+76:1238–1244. <a href="https://doi.org/10.1212/WNL.0b013e3182143317" class="external-link">doi:10.1212/WNL.0b013e3182143317</a></p>
+<p>Adatia K, Newcombe VFJ, Menon DK (2021). Contusion
 progression following traumatic brain injury: a review of clinical and
 radiological predictors, and influence on outcome. <em>Neurocritical Care</em>
 34:312–324. <a href="https://doi.org/10.1007/s12028-020-00994-4" class="external-link">doi:10.1007/s12028-020-00994-4</a></p>

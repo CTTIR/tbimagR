@@ -66,7 +66,7 @@ maps `"MR"` to the registry code `"MRT"`.
 dicom_root <- system.file("extdata", "dicom", package = "tbimagR")
 csv <- extract_dicom_metadata(dicom_root,
                               file.path(tempdir(), "dicom_metadata.csv"))
-#> ✔ DICOM metadata saved: /tmp/RtmplRDkTz/dicom_metadata.csv
+#> ✔ DICOM metadata saved: /tmp/RtmpcvSLpy/dicom_metadata.csv
 meta <- utils::read.csv(csv)
 meta[, c("pat_id", "session", "study_date", "modality")]
 #>   pat_id session study_date modality

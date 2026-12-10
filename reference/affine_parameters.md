@@ -17,7 +17,9 @@ affine_parameters(affine)
 
 - affine:
 
-  A 4 x 4 matrix.
+  A 4 x 4 matrix, or a `tbi_registration` from a rigid or affine
+  [`register_images()`](https://cttir.github.io/tbimagR/reference/register_images.md)
+  with `method = "niftyreg"`.
 
 ## Value
 

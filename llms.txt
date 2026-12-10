@@ -87,8 +87,9 @@ plot_montage(long$image[[2]], change$map, labels = change$labels)
 
 | Module | Key functions | Description |
 |----|----|----|
-| **Images** | [`read_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md), [`write_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md), [`voxel_to_world()`](https://cttir.github.io/tbimagR/reference/voxel_to_world.md) | NIfTI input and output with world coordinates |
-| **Lesion metrics** | [`lesion_volumes()`](https://cttir.github.io/tbimagR/reference/lesion_volumes.md), [`abc2_from_mask()`](https://cttir.github.io/tbimagR/reference/compute_abc2.md), [`lesion_thickness()`](https://cttir.github.io/tbimagR/reference/lesion_thickness.md), [`contusion_progression()`](https://cttir.github.io/tbimagR/reference/contusion_progression.md) | Voxel volume, ABC/2, thickness, progression |
+| **Images** | [`read_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md), [`write_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md), [`voxel_to_world()`](https://cttir.github.io/tbimagR/reference/voxel_to_world.md), [`reorient_ras()`](https://cttir.github.io/tbimagR/reference/reorient_ras.md) | NIfTI input and output with world coordinates; any storage orientation |
+| **Lesion metrics** | [`lesion_volumes()`](https://cttir.github.io/tbimagR/reference/lesion_volumes.md), [`abc2_from_mask()`](https://cttir.github.io/tbimagR/reference/compute_abc2.md), [`lesion_thickness()`](https://cttir.github.io/tbimagR/reference/lesion_thickness.md), [`contusion_progression()`](https://cttir.github.io/tbimagR/reference/contusion_progression.md), [`clean_lesion_mask()`](https://cttir.github.io/tbimagR/reference/clean_lesion_mask.md) | Voxel volume, ABC/2, thickness, progression with explicit definitions, cleaning of tool masks |
+| **Segmentation agreement** | [`segmentation_agreement()`](https://cttir.github.io/tbimagR/reference/segmentation_agreement.md) | Dice, HD95, surface Dice and volume difference between two masks |
 | **CT scores** | [`score_marshall()`](https://cttir.github.io/tbimagR/reference/score_marshall.md), [`score_rotterdam()`](https://cttir.github.io/tbimagR/reference/score_rotterdam.md), [`score_helsinki()`](https://cttir.github.io/tbimagR/reference/score_helsinki.md), [`score_stockholm()`](https://cttir.github.io/tbimagR/reference/score_stockholm.md), [`score_fisher()`](https://cttir.github.io/tbimagR/reference/score_fisher.md), [`score_graeb()`](https://cttir.github.io/tbimagR/reference/score_graeb.md) | Published CT classifications |
 | **Geometry** | [`compute_midline_shift()`](https://cttir.github.io/tbimagR/reference/compute_midline_shift.md), [`midline_shift_from_landmarks()`](https://cttir.github.io/tbimagR/reference/landmarks_template.md), [`compute_evans_index()`](https://cttir.github.io/tbimagR/reference/compute_evans_index.md) | Landmark measurements |
 | **Reader tables** | [`validate_reader_scores()`](https://cttir.github.io/tbimagR/reference/reader_template.md), [`score_all()`](https://cttir.github.io/tbimagR/reference/reader_template.md), [`reader_agreement()`](https://cttir.github.io/tbimagR/reference/reader_agreement.md) | Radiologist readings, all scores, agreement |
@@ -158,6 +159,8 @@ Read and write NIfTI images; voxel and world coordinates.
   [`as_tbi_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md)
   [`write_image()`](https://cttir.github.io/tbimagR/reference/tbi_image.md)
   : Read, Create and Write Images
+- [`reorient_ras()`](https://cttir.github.io/tbimagR/reference/reorient_ras.md)
+  : Reorient an Image to RAS Storage
 - [`voxel_to_world()`](https://cttir.github.io/tbimagR/reference/voxel_to_world.md)
   [`world_to_voxel()`](https://cttir.github.io/tbimagR/reference/voxel_to_world.md)
   : Convert Between Voxel and World Coordinates
@@ -173,6 +176,10 @@ Read and write NIfTI images; voxel and world coordinates.
 - [`compute_abc2()`](https://cttir.github.io/tbimagR/reference/compute_abc2.md)
   [`abc2_from_mask()`](https://cttir.github.io/tbimagR/reference/compute_abc2.md)
   : Haematoma Volume by the ABC/2 Rule
+- [`segmentation_agreement()`](https://cttir.github.io/tbimagR/reference/segmentation_agreement.md)
+  : Agreement Between Two Segmentations
+- [`clean_lesion_mask()`](https://cttir.github.io/tbimagR/reference/clean_lesion_mask.md)
+  : Clean a Lesion Mask
 - [`lesion_thickness()`](https://cttir.github.io/tbimagR/reference/lesion_thickness.md)
   : Maximal Thickness of an Extra-axial Haematoma
 - [`contusion_progression()`](https://cttir.github.io/tbimagR/reference/contusion_progression.md)

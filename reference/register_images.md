@@ -20,7 +20,9 @@ register_images(
   output_dir = NULL,
   threads = getOption("tbimagR.threads", 1L),
   verbose = FALSE,
-  pixdim = NULL
+  pixdim = NULL,
+  estimate_mm = NULL,
+  symmetric = TRUE
 )
 ```
 
@@ -62,6 +64,21 @@ register_images(
 
   Numeric vector of length 3 (mm), for plain arrays.
 
+- estimate_mm:
+
+  Numeric or `NULL`. With `"niftyreg"`: estimate the rigid or affine
+  transform (for `"nonlinear"`, its affine start) on copies of the
+  images block-averaged to voxels of about this size, then apply it to
+  the original images. Rigid and affine transforms act in world space,
+  so this changes the result very little and makes registration of
+  thin-slice CT (e.g. 0.5 mm, 512 x 512 x 300) many times faster; 2 mm
+  is a good choice there. `NULL` (default) uses the full resolution.
+
+- symmetric:
+
+  Logical. With `"niftyreg"`: symmetric registration (default `TRUE`),
+  which is more robust but resamples both images in every iteration.
+
 ## Value
 
 An object of class `tbi_registration`: a list with `image` (the moving
@@ -76,8 +93,9 @@ registrations with niftyreg, else `NULL`).
 Three engines are available:
 
 - `"niftyreg"` (default): NiftyReg inside R via the 'RNiftyReg' package
-  (Modat et al. 2014). No external tool needed. Rigid, affine and
-  nonlinear (free-form deformation).
+  (block matching for rigid and affine, Modat et al. 2014; free-form
+  deformation for nonlinear, Modat et al. 2010). No external tool
+  needed.
 
 - `"synthmorph"`: FreeSurfer's learned, contrast-agnostic registration
   (Hoffmann et al. 2022), see
@@ -106,6 +124,11 @@ what is wanted for the same patient. Masks (`fixed_mask`, e.g. from
 restrict the cost function to the brain.
 
 ## References
+
+Modat M, Ridgway GR, Taylor ZA, et al. (2010). Fast free-form
+deformation using graphics processing units. *Computer Methods and
+Programs in Biomedicine* 98(3):278–284.
+[doi:10.1016/j.cmpb.2009.09.002](https://doi.org/10.1016/j.cmpb.2009.09.002)
 
 Modat M, Cash DM, Daga P, et al. (2014). Global image registration using
 a symmetric block-matching approach. *Journal of Medical Imaging*

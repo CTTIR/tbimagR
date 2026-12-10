@@ -37,13 +37,14 @@ tibble, invisibly. `score_all()`: `df` with the columns `marshall`,
 | `pat_id`, `session` | identifiers |
 | `reader_id`, `read_type` | who read it; `"central"`, `"local"` or `"automated"` |
 | `cisterns` | basal cisterns `"present"`, `"compressed"` or `"absent"` |
+| `suprasellar` | optional: suprasellar cistern for the Helsinki score (same levels); if absent, `cisterns` is used |
 | `midline_shift_mm` | midline shift in mm (magnitude) |
 | `edh`, `sdh`, `ich`, `ivh`, `tsah` | lesion types present (`TRUE`/`FALSE`) |
 | `mass_ml` | volume of the largest high- or mixed-density lesion (mL) |
 | `evacuated` | a mass lesion was surgically evacuated |
 | `any_pathology` | any acute intracranial finding |
 | `convexity_sah_mm`, `basal_sah_mm` | thickness of tSAH over the convexity and in the basal cisterns (mm; 0 if none) |
-| `dai` | signs of diffuse axonal injury in basal ganglia, corpus callosum or brainstem |
+| `dai` | signs of diffuse axonal injury in basal ganglia, splenium or brainstem (Stockholm score) |
 | `bilateral_sdh` | subdural haematomas on both sides |
 | `notes` | free text |
 

@@ -46,8 +46,13 @@ Integer vector, -3 to 14; `NA` if any input is `NA`.
 | Mass lesion type, if present | SDH 2, ICH/contusion 2, EDH -3   |
 | Mass lesion size             | haematoma volume \> 25 mL: 2     |
 | Intraventricular haemorrhage | present: 3                       |
-| Basal cisterns               | normal 0, compressed 1, absent 5 |
+| Suprasellar cistern          | normal 0, compressed 1, absent 5 |
 | Total                        | sum (range -3 to 14)             |
+
+Raj et al. grade the suprasellar cistern. `cisterns` takes that reading;
+[`score_all()`](https://cttir.github.io/tbimagR/reference/reader_template.md)
+uses the column `suprasellar` of the reader table when it exists and
+otherwise the basal-cistern reading (`cisterns`) as a proxy.
 
 The points of the lesion types add up when several are present; this is
 what the published range of -3 to 14 implies (the maximum of 14 needs

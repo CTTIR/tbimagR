@@ -4,9 +4,11 @@ Computes the midline shift as the perpendicular distance of the septum
 pellucidum from the ideal midline, on the axial slice at the level of
 the foramen of Monro. The ideal midline is the line through the anterior
 and posterior attachments of the falx cerebri (or the midpoints of the
-inner table in front and behind). This follows the definition of the
-NINDS TBI Common Data Elements (Duhaime et al. 2010) and of the Marshall
-classification, where a shift of more than 5 mm counts.
+inner table in front and behind). It is the same quantity as the A/2 - B
+measurement of the Brain Trauma Foundation guidelines used in CENTER-TBI
+(Meeuws et al. 2020); the NINDS TBI Common Data Elements (Duhaime et al.
+2010) record it in mm with its direction. A shift of more than 5 mm
+counts in the Marshall and Rotterdam scores.
 
 ## Usage
 
@@ -56,6 +58,12 @@ Duhaime AC, Gean AD, Haacke EM, et al. (2010). Common data elements in
 radiologic imaging of traumatic brain injury. *Archives of Physical
 Medicine and Rehabilitation* 91(11):1661–1666.
 [doi:10.1016/j.apmr.2010.07.238](https://doi.org/10.1016/j.apmr.2010.07.238)
+
+Meeuws S, Yue JK, Huijben JA, et al. (2020). Common data elements:
+critical assessment of harmonization between current multi-center
+traumatic brain injury studies. *Journal of Neurotrauma*
+37(11):1283–1290.
+[doi:10.1089/neu.2019.6867](https://doi.org/10.1089/neu.2019.6867)
 
 ## See also
 

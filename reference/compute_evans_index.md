@@ -27,7 +27,8 @@ compute_bicaudate_index(intercaudate_mm, width_mm)
 
 - width_mm:
 
-  Numeric. Brain or inner skull width at that level (mm).
+  Numeric. Distance between the outer tables of the skull at that level
+  (mm).
 
 ## Value
 
@@ -40,10 +41,16 @@ Numeric vector of ratios (`NA` where the denominator is not positive).
   1942). Values above 0.3 are usually taken as ventriculomegaly.
 
 - **Bicaudate index**: minimal distance between the caudate nuclei
-  divided by the brain (or inner skull) width at the same level.
-  Interpret it with age-specific reference values.
+  divided by the distance between the outer tables of the skull at the
+  same level (Barr et al. 1978). Interpret it with age-specific
+  reference values.
 
 ## References
+
+Barr AN, Heinze WJ, Dobben GD, Valvassori GE, Sugar O (1978). Bicaudate
+index in computerized tomography of Huntington disease and cerebral
+atrophy. *Neurology* 28(11):1196.
+[doi:10.1212/WNL.28.11.1196](https://doi.org/10.1212/WNL.28.11.1196)
 
 Evans WA (1942). An encephalographic ratio for estimating ventricular
 enlargement and cerebral atrophy. *Archives of Neurology and Psychiatry*

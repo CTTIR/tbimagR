@@ -135,7 +135,7 @@ teaching, with how to get access and the licence:
 
 ds <- tbi_datasets()
 ds[, c("id", "modality", "n", "licence", "redistributable")]
-#> # A tibble: 24 × 5
+#> # A tibble: 28 × 5
 #>    id                modality            n               licence redistributable
 #>    <chr>             <chr>               <chr>           <chr>   <lgl>          
 #>  1 miplab-ncct-atlas CT atlas            1 template (bu… CC0     TRUE           
@@ -144,11 +144,11 @@ ds[, c("id", "modality", "n", "licence", "redistributable")]
 #>  4 rsna-ich-2019     NCCT                25000+ exams    non-co… FALSE          
 #>  5 physionet-ct-ich  NCCT                75 TBI patients Physio… FALSE          
 #>  6 instance-2022     NCCT                100 labelled t… CC BY-… FALSE          
-#>  7 bhsd              NCCT                192 labelled +… unclea… FALSE          
+#>  7 bhsd              NCCT                192 labelled +… MIT on… FALSE          
 #>  8 hemseg            NCCT (RSNA images)  525             labels… FALSE          
 #>  9 isles-2024        NCCT, CTA, CTP, DWI 149 public tra… CC BY-… FALSE          
 #> 10 center-tbi        CT, MRI             4500+ patients  DUA; n… FALSE          
-#> # ℹ 14 more rows
+#> # ℹ 18 more rows
 ```
 
 `use_academic` marks datasets that may be used for research and teaching

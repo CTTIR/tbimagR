@@ -28,14 +28,19 @@ plot_difference(
 
 - slice:
 
-  Integer. Slice index along the plane's axis. Default: the slice with
+  Integer. Slice index along the plane's axis of the image in RAS order
+  (see
+  [`reorient_ras()`](https://cttir.github.io/tbimagR/reference/reorient_ras.md);
+  for RAS files the same as the file's index). Default: the slice with
   the largest lesion area if `mask` is given, else the middle slice.
 
 - plane:
 
-  Character. `"axial"` (default), `"coronal"` or `"sagittal"`; the image
-  axes are assumed to be in RAS order, as in most NIfTI files from
-  'dcm2niix'.
+  Character. `"axial"` (default), `"coronal"` or `"sagittal"`. Images in
+  any storage orientation are first put in RAS order with
+  [`reorient_ras()`](https://cttir.github.io/tbimagR/reference/reorient_ras.md),
+  so the patient's right is always on the left of the picture; letters
+  at the edges show the orientation.
 
 - limit:
 

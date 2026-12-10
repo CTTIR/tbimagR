@@ -35,9 +35,12 @@ Numeric. Maximal thickness in mm (0 if the label is absent).
 
 ## Details
 
-The Brain Trauma Foundation surgical guidelines use thickness thresholds
-of 10 mm for acute subdural and 15 mm for epidural haematoma (Bullock et
-al. 2006); a reader's caliper measurement remains the reference.
+In the Brain Trauma Foundation surgical guidelines (Bullock et al. 2006)
+a thickness above 10 mm is an indication for evacuating an acute
+subdural haematoma. For epidural haematoma the main criterion is a
+volume above 30 mL; a thickness below 15 mm is one of the conditions for
+non-operative management. A reader's caliper measurement remains the
+reference.
 
 ## Examples
 

@@ -23,7 +23,7 @@ images in the moving space, such as lesion masks."><meta property="og:image" con
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,9 @@ images in the moving space, such as lesion masks.</p>
 <span>  output_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  threads <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"tbimagR.threads"</span>, <span class="fl">1L</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  pixdim <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  pixdim <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  estimate_mm <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  symmetric <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -129,6 +131,23 @@ given.</p></dd>
 <dt id="arg-pixdim">pixdim<a class="anchor" aria-label="anchor" href="#arg-pixdim"></a></dt>
 <dd><p>Numeric vector of length 3 (mm), for plain arrays.</p></dd>
 
+
+<dt id="arg-estimate-mm">estimate_mm<a class="anchor" aria-label="anchor" href="#arg-estimate-mm"></a></dt>
+<dd><p>Numeric or <code>NULL</code>. With <code>"niftyreg"</code>: estimate the
+rigid or affine transform (for <code>"nonlinear"</code>, its affine start) on
+copies of the images block-averaged to voxels of about this size, then
+apply it to the original images. Rigid and affine transforms act in
+world space, so this changes the result very little and makes
+registration of thin-slice CT (e.g. 0.5 mm, 512 x 512 x 300) many
+times faster; 2 mm is a good choice there. <code>NULL</code> (default) uses the
+full resolution.</p></dd>
+
+
+<dt id="arg-symmetric">symmetric<a class="anchor" aria-label="anchor" href="#arg-symmetric"></a></dt>
+<dd><p>Logical. With <code>"niftyreg"</code>: symmetric registration
+(default <code>TRUE</code>), which is more robust but resamples both images in
+every iteration.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -142,8 +161,9 @@ rigid and affine registrations with niftyreg, else <code>NULL</code>).</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Three engines are available:</p><ul><li><p><code>"niftyreg"</code> (default): NiftyReg inside R via the 'RNiftyReg' package
-(Modat et al. 2014). No external tool needed. Rigid, affine and
-nonlinear (free-form deformation).</p></li>
+(block matching for rigid and affine, Modat et al. 2014; free-form
+deformation for nonlinear, Modat et al. 2010). No external tool
+needed.</p></li>
 <li><p><code>"synthmorph"</code>: FreeSurfer's learned, contrast-agnostic registration
 (Hoffmann et al. 2022), see <code><a href="registration_tools.html">synthmorph_register()</a></code>.</p></li>
 <li><p><code>"ants"</code>: ANTs SyN (Avants et al. 2008), see <code><a href="registration_tools.html">ants_register()</a></code>.</p></li>
@@ -161,7 +181,11 @@ what is wanted for the same patient. Masks (<code>fixed_mask</code>, e.g. from
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Modat M, Cash DM, Daga P, et al. (2014). Global image
+    <p>Modat M, Ridgway GR, Taylor ZA, et al. (2010). Fast
+free-form deformation using graphics processing units. <em>Computer
+Methods and Programs in Biomedicine</em> 98(3):278–284.
+<a href="https://doi.org/10.1016/j.cmpb.2009.09.002" class="external-link">doi:10.1016/j.cmpb.2009.09.002</a></p>
+<p>Modat M, Cash DM, Daga P, et al. (2014). Global image
 registration using a symmetric block-matching approach. <em>Journal of
 Medical Imaging</em> 1(2):024003. <a href="https://doi.org/10.1117/1.JMI.1.2.024003" class="external-link">doi:10.1117/1.JMI.1.2.024003</a></p>
 <p>Hoffmann M, Billot B, Greve DN, et al. (2022). SynthMorph: learning

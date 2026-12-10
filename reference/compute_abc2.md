@@ -64,8 +64,14 @@ count). All volumes are 0 if the label is absent.
 The slice weights were introduced for irregular haemorrhages. On a
 smooth ellipsoid they shorten C to about 0.68 of its height, so the
 weighted ABC/2 is about 32 % below the true volume; with
-`weights = FALSE` ABC/2 equals the ellipsoid volume. The example below
-shows both.
+`weights = FALSE` ABC/2 is close to the ellipsoid volume (about 5 %
+below it, as 1/2 stands in for pi/6). The example below shows both.
+
+`abc2_from_mask()` takes B as the width of the haematoma perpendicular
+to A (its extent in that direction). For ellipses and other convex,
+symmetric shapes this is the largest diameter perpendicular to A, as
+Kothari et al. define it; for crescent or irregular shapes it can be
+larger.
 
 The ellipsoid assumption fits epidural haematomas and round contusions
 better than crescent-shaped subdural haematomas, for which ABC/2 tends

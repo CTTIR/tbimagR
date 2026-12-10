@@ -19,7 +19,7 @@ left of the picture)."><meta property="og:image" content="https://cttir.github.i
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,8 +109,9 @@ evenly spaced slices (through the mask if given).</p></dd>
 
 <dt id="arg-plane">plane<a class="anchor" aria-label="anchor" href="#arg-plane"></a></dt>
 <dd><p>Character. <code>"axial"</code> (default), <code>"coronal"</code> or
-<code>"sagittal"</code>; the image axes are assumed to be in RAS order, as in
-most NIfTI files from 'dcm2niix'.</p></dd>
+<code>"sagittal"</code>. Images in any storage orientation are first put in RAS
+order with <code><a href="reorient_ras.html">reorient_ras()</a></code>, so the patient's right is always on the
+left of the picture; letters at the edges show the orientation.</p></dd>
 
 
 <dt id="arg-window">window<a class="anchor" aria-label="anchor" href="#arg-window"></a></dt>

@@ -21,7 +21,7 @@ learned alternative on CT, use synthstrip_brain() (FreeSurfer)."><meta property=
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,8 +139,12 @@ from <code>ct_brain_mask()</code> or <code><a href="synthstrip_brain.html">synth
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The method follows the threshold approach validated for head CT by
-Muschelli et al. (2015), done in R:</p><ol><li><p>The image is reduced to a coarse grid (<code>grid_mm</code>, default 2 mm) by
+    <p>The method uses the 0 to 100 HU brain window of Muschelli et al. (2015);
+their validated pipeline then smooths the image and runs FSL BET, while
+the morphological steps below are tbimagR's own. They were validated
+against the expert brain masks of Seg-CQ500 (51 scans: median Dice
+0.963, haemorrhage coverage 0.999; see the package's <code>validation/</code>
+folder on GitHub). The steps:</p><ol><li><p>The image is reduced to a coarse grid (<code>grid_mm</code>, default 2 mm) by
 block averaging, which makes the steps below fast and robust to noise.</p></li>
 <li><p>Bone is everything at or above <code>bone_hu</code> (default 300 HU). The head
 is the largest connected part above -500 HU.</p></li>

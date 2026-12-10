@@ -6,12 +6,7 @@ criteria for analysis.
 ## Usage
 
 ``` r
-filter_evaluable(
-  df,
-  max_artifact = 2,
-  modalities = c("MRT", "CT+MRT"),
-  verbose = TRUE
-)
+filter_evaluable(df, max_artifact = 2, modalities = NULL, verbose = TRUE)
 ```
 
 ## Arguments
@@ -26,7 +21,9 @@ filter_evaluable(
 
 - modalities:
 
-  Character vector. Modalities to include. Default `c("MRT", "CT+MRT")`.
+  Character vector of modalities to keep, e.g. `c("MRT", "CT+MRT")` for
+  an MRI analysis. `NULL` (default) keeps all. Default
+  `c("MRT", "CT+MRT")`.
 
 - verbose:
 
@@ -44,14 +41,18 @@ reg <- validate_registry(
 )
 #> ✔ Registry validation passed.
 evaluable <- filter_evaluable(reg, max_artifact = 1)
-#> Filtered: 8 -> 3 (5 excluded)
+#> Filtered: 8 -> 7 (1 excluded)
 evaluable
-#> # A tibble: 3 × 18
-#>   pat_id session study_date study_time modality series_description
-#>   <chr>  <chr>   <date>     <time>     <chr>    <chr>             
-#> 1 TBI001 ses-03  2024-04-20 10:00      MRT      T1w MPRAGE        
-#> 2 TBI002 ses-03  2024-03-20 11:00      MRT      SWI               
-#> 3 TBI003 ses-02  2024-06-03 09:00      MRT      T1w MPRAGE        
+#> # A tibble: 7 × 18
+#>   pat_id session study_date study_time modality series_description  
+#>   <chr>  <chr>   <date>     <time>     <chr>    <chr>               
+#> 1 TBI001 ses-01  2024-01-15 16:05      CT       CT head non-contrast
+#> 2 TBI001 ses-02  2024-01-16 09:30      CT       CT head non-contrast
+#> 3 TBI001 ses-03  2024-04-20 10:00      MRT      T1w MPRAGE          
+#> 4 TBI002 ses-01  2024-02-24 22:40      CT       CT head non-contrast
+#> 5 TBI002 ses-03  2024-03-20 11:00      MRT      SWI                 
+#> 6 TBI003 ses-01  2024-03-01 03:10      CT       CT head non-contrast
+#> 7 TBI003 ses-02  2024-06-03 09:00      MRT      T1w MPRAGE          
 #> # ℹ 12 more variables: slice_thickness <dbl>, kernel <chr>, gantry_tilt <dbl>,
 #> #   field_strength <dbl>, trauma_date <date>, days_post_trauma <dbl>,
 #> #   hours_post_trauma <dbl>, phase <chr>, scan_number <dbl>,

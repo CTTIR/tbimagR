@@ -47,9 +47,11 @@ plot_montage(
 
 - plane:
 
-  Character. `"axial"` (default), `"coronal"` or `"sagittal"`; the image
-  axes are assumed to be in RAS order, as in most NIfTI files from
-  'dcm2niix'.
+  Character. `"axial"` (default), `"coronal"` or `"sagittal"`. Images in
+  any storage orientation are first put in RAS order with
+  [`reorient_ras()`](https://cttir.github.io/tbimagR/reference/reorient_ras.md),
+  so the patient's right is always on the left of the picture; letters
+  at the edges show the orientation.
 
 - window:
 

@@ -25,7 +25,7 @@ name to new ID is saved to mapping_csv."><meta property="og:image" content="http
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,18 +119,29 @@ Default uses <code>PYTHON_BIN</code> environment variable or <code>"python3"</co
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>WARNING:</strong> This modifies DICOM files in-place. Create a backup first.
 The mapping CSV must NOT be stored in the project directory.</p>
-<p>What is changed: <code>PatientID</code> is set to the new ID; <code>PatientName</code>,
-<code>PatientBirthDate</code>, <code>PatientAddress</code>, <code>PatientTelephoneNumbers</code>,
-<code>ReferringPhysicianName</code>, <code>InstitutionName</code>, <code>InstitutionAddress</code>,
-<code>InstitutionalDepartmentName</code>, <code>PhysiciansOfRecord</code>,
-<code>PerformingPhysicianName</code> and <code>OperatorsName</code> are emptied, and all
-private tags are removed (the R engine removes those at the top level of
-the header; 'pydicom' also inside sequences). Everything else is kept, including dates,
-<code>PatientSex</code>, <code>PatientAge</code>, <code>AccessionNumber</code>, UIDs and burned-in
-annotations in the pixel data. The folder names are not changed either,
-so rename folders that carry names or hospital numbers yourself. This is
-a minimal de-identification, not the DICOM PS3.15 Basic Application
-Level Confidentiality Profile; check it against your data protection
+<p>What is changed (both engines), following the Basic Application Level
+Confidentiality Profile of DICOM PS3.15 for people and places:
+<code>PatientID</code> is set to the new ID; <code>PatientName</code>, <code>PatientBirthDate</code>,
+<code>ReferringPhysicianName</code>, <code>AccessionNumber</code> and <code>StudyID</code> are emptied;
+other patient identifiers (<code>OtherPatientIDs</code>, <code>OtherPatientNames</code>,
+<code>OtherPatientIDsSequence</code>, <code>PatientBirthName</code>, <code>PatientMotherBirthName</code>,
+<code>PatientBirthTime</code>, <code>PatientAddress</code>, <code>PatientTelephoneNumbers</code>,
+<code>MedicalRecordLocator</code>, <code>MilitaryRank</code>, <code>BranchOfService</code>,
+<code>EthnicGroup</code>, <code>PatientComments</code>, <code>AdmissionID</code>), the names of
+physicians and operators, institution, department, station and device
+serial number, request and order attributes (<code>RequestAttributesSequence</code>,
+<code>ReferencedPatientSequence</code>, ...) are removed, as are all private tags
+and group lengths, as are patient, study and image comments. Sequences
+are processed at every depth. <code>PatientIdentityRemoved</code> is set to <code>YES</code>
+and <code>DeidentificationMethod</code> names this function. Kept are the
+dates and times of the study (needed for the time since injury), UIDs
+(needed to link series and follow-up scans; they can encode the date
+and site, so replace them before sharing data outside the institution),
+<code>PatientSex</code>, <code>PatientAge</code>, free-text descriptions such as
+<code>SeriesDescription</code>, and burned-in annotations in the pixel data. Folder
+names are not changed, so rename folders that carry names or hospital
+numbers yourself. DICOMDIR files are not changed but reported (delete
+and regenerate them). Check the result against your data protection
 requirements before sharing data.</p>
     </div>
 
@@ -147,7 +158,7 @@ requirements before sharing data.</p>
 <span class="r-in"><span><span class="fu">anonymize_dicom</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">work</span>, <span class="st">"dicom"</span><span class="op">)</span>, <span class="va">mapping</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> This will modify DICOM files in-place. Ensure you have a backup!</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Anonymising TBI001 -&gt; TBI001</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> DICOM anonymisation complete. Mapping: <span style="color: #0000BB;">/tmp/RtmplRDkTz/secure/id_mapping.csv</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> DICOM anonymisation complete. Mapping: <span style="color: #0000BB;">/tmp/RtmpcvSLpy/secure/id_mapping.csv</span></span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">mapping</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   original_id anon_id</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1      TBI001  TBI001</span>

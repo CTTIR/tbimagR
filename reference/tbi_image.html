@@ -21,7 +21,7 @@ so images read with any NIfTI reader can be used."><meta property="og:image" con
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ so images read with any NIfTI reader can be used.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_image</span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_image</span><span class="op">(</span><span class="va">path</span>, volume <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">as_tbi_image</span><span class="op">(</span><span class="va">x</span>, pixdim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, affine <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
@@ -83,6 +83,10 @@ so images read with any NIfTI reader can be used.</p>
 
 <dl><dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Character. Path to a NIfTI file.</p></dd>
+
+
+<dt id="arg-volume">volume<a class="anchor" aria-label="anchor" href="#arg-volume"></a></dt>
+<dd><p>Integer or <code>NULL</code>. For a 4D file, the volume to read.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -117,7 +121,13 @@ invisibly.</p>
 <li><p><code>write_image()</code> writes a <code>tbi_image</code> to a NIfTI file.</p></li>
 </ul><p>World coordinates follow the NIfTI convention: millimetres in RAS
 orientation, so x increases towards the patient's right, y towards
-anterior and z towards superior.</p>
+anterior and z towards superior. The array itself may be stored in any
+orientation (e.g. LAS); the affine says how. The plots use the affine to
+show every image in radiological orientation.</p>
+<p><code>read_image()</code> takes the sform when it is set and the qform otherwise
+(as nibabel and FSL do), derives the voxel size from that matrix, drops
+trailing dimensions of length 1 and pads 2D images to 3D. A true 4D
+image (several volumes) is refused unless <code>volume</code> picks one.</p>
     </div>
 
     <div class="section level2">

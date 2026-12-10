@@ -19,7 +19,7 @@ into the grid of the fixed image."><meta property="og:image" content="https://ct
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,8 +103,10 @@ into the grid of the fixed image.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Use <code>interpolation = "nearest"</code> for label maps and masks so that labels
-stay labels; masks are detected automatically (integer images with few
-distinct values).</p>
+stay labels. With <code>"auto"</code>, an image counts as a label map when it
+holds only whole numbers and most neighbouring voxels share their value
+(true for masks and parcellations with any number of labels, e.g.
+'SynthSeg' output; not for CT in HU or MRI).</p>
     </div>
 
     <div class="section level2">

@@ -17,7 +17,7 @@ ventriculomegaly and hydrocephalus."><meta property="og:image" content="https://
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,8 @@ ventriculomegaly and hydrocephalus.</p>
 
 
 <dt id="arg-width-mm">width_mm<a class="anchor" aria-label="anchor" href="#arg-width-mm"></a></dt>
-<dd><p>Numeric. Brain or inner skull width at that level (mm).</p></dd>
+<dd><p>Numeric. Distance between the outer tables of the skull
+at that level (mm).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -101,12 +102,17 @@ positive).</p>
 maximal internal diameter of the skull on the same axial slice (Evans
 1942). Values above 0.3 are usually taken as ventriculomegaly.</p></li>
 <li><p><strong>Bicaudate index</strong>: minimal distance between the caudate nuclei
-divided by the brain (or inner skull) width at the same level.
-Interpret it with age-specific reference values.</p></li>
+divided by the distance between the outer tables of the skull at the
+same level (Barr et al. 1978). Interpret it with age-specific
+reference values.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Evans WA (1942). An encephalographic ratio for estimating
+    <p>Barr AN, Heinze WJ, Dobben GD, Valvassori GE, Sugar O
+(1978). Bicaudate index in computerized tomography of Huntington
+disease and cerebral atrophy. <em>Neurology</em> 28(11):1196.
+<a href="https://doi.org/10.1212/WNL.28.11.1196" class="external-link">doi:10.1212/WNL.28.11.1196</a></p>
+<p>Evans WA (1942). An encephalographic ratio for estimating
 ventricular enlargement and cerebral atrophy. <em>Archives of Neurology
 and Psychiatry</em> 47(6):931–937.
 <a href="https://doi.org/10.1001/archneurpsyc.1942.02290060069004" class="external-link">doi:10.1001/archneurpsyc.1942.02290060069004</a></p>

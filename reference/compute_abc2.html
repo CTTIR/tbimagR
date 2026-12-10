@@ -33,7 +33,7 @@ relative to the largest slice: 1 if at least 75 %, 0.5 if 25 to 75 %,
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,13 @@ teaching and when comparing studies that used either method.</p></li>
 </ul><p>The slice weights were introduced for irregular haemorrhages. On a smooth
 ellipsoid they shorten C to about 0.68 of its height, so the weighted
 ABC/2 is about 32 % below the true volume; with <code>weights = FALSE</code> ABC/2
-equals the ellipsoid volume. The example below shows both.</p>
+is close to the ellipsoid volume (about 5 % below it, as 1/2 stands in
+for pi/6). The example below shows both.</p>
+<p><code>abc2_from_mask()</code> takes B as the width of the haematoma perpendicular
+to A (its extent in that direction). For ellipses and other convex,
+symmetric shapes this is the largest diameter perpendicular to A, as
+Kothari et al. define it; for crescent or irregular shapes it can be
+larger.</p>
 <p>The ellipsoid assumption fits epidural haematomas and round contusions
 better than crescent-shaped subdural haematomas, for which ABC/2 tends to
 overestimate the volume (Gebel et al. 1998).</p>

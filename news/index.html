@@ -15,7 +15,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +54,44 @@
       <small>Source: <a href="https://github.com/CTTIR/tbimagR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="tbimagr-030">tbimagR 0.3.0<a class="anchor" aria-label="anchor" href="#tbimagr-030"></a></h2>
+<p>Refinement after a code and science audit and a test on real head CTs (Seg-CQ500, StrokeColombia, BHSD, <code>dcm_qa_ct</code>).</p>
+<div class="section level3">
+<h3 id="bug-fixes-0-3-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-3-0"></a></h3>
+<ul><li>Slice plots now honour the image orientation: every image is put in RAS order with the new <code><a href="../reference/reorient_ras.html">reorient_ras()</a></code> before plotting, so the patient’s right is on the left of the picture also for LAS-stored files (FSL style, most CQ500 scans). Letters at the panel edges show the orientation. Before, such images were shown left-right mirrored.</li>
+<li>
+<code><a href="../reference/reader_agreement.html">reader_agreement()</a></code> ordered numeric scores as text, which gave a wrong weighted kappa for Helsinki, Graeb and other scores with negative or two-digit values. Numeric scores are now ordered numerically.</li>
+<li>
+<code><a href="../reference/anonymize_dicom.html">anonymize_dicom()</a></code> follows the people and places part of the DICOM PS3.15 Basic Profile in both engines: identifiers are removed at every sequence depth (other patient IDs, request attributes, admission ID, requesting physician, military rank, comments, and more), private tags and group lengths are dropped at every depth, <code>PatientIdentityRemoved</code> is set, and DICOMDIR files are reported instead of left silently. Dates and UIDs are kept and documented as such.</li>
+<li>
+<code><a href="../reference/tbi_image.html">read_image()</a></code> takes the sform when set (as nibabel and FSL do), derives the voxel size from it (with the slice spacing perpendicular to the slice plane, so a gantry tilt keeps the right voxel volume), drops trailing singleton dimensions, pads 2D images and refuses 4D images unless <code>volume</code> picks one. <code><a href="../reference/tbi_image.html">write_image()</a></code> keeps sheared affines exactly.</li>
+<li>
+<code>as_tbi_image(x, affine = )</code> takes the voxel size from the affine; ABC/2, thickness and plots no longer use a default of 1 mm.</li>
+<li>
+<code>apply_transform(interpolation = "auto")</code> recognises label maps with any number of labels (e.g. SynthSeg), so they are resampled by nearest neighbour.</li>
+<li>
+<code><a href="../reference/filter_evaluable.html">filter_evaluable()</a></code> keeps all modalities by default; before, CT-only sessions were dropped.</li>
+<li>
+<code><a href="../reference/ct_brain_mask.html">ct_brain_mask()</a></code> limits the growth step to <code>extra_mm</code> on every axis (before, up to three slices on 5 mm CT).</li>
+<li>
+<code><a href="../reference/lesion_volumes.html">lesion_volumes()</a></code> refuses non-integer mask values; <code><a href="../reference/register_longitudinal.html">register_longitudinal()</a></code> refuses unnamed masks; <code><a href="../reference/lesion_change_map.html">lesion_change_map()</a></code> checks that both masks share the grid.</li>
+<li>Every error and warning now has a <code>tbimagR_*</code> condition class.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-3-0">Changes<a class="anchor" aria-label="anchor" href="#changes-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/contusion_progression.html">contusion_progression()</a></code> gains the presets <code>"pct33"</code>, <code>"pct33_or_6ml"</code>, <code>"pct33_or_12.5ml"</code> (Dowlatshahi et al. 2011) and <code>"abs5"</code>, and <code>strict = TRUE</code> for “more than” definitions. A new lesion counts as progression only if it reaches an absolute threshold, when one is set.</li>
+<li>New <code><a href="../reference/segmentation_agreement.html">segmentation_agreement()</a></code>: Dice, Jaccard, HD95, average surface distance, normalised surface Dice and volume difference between two masks (Metrics Reloaded).</li>
+<li>New <code><a href="../reference/clean_lesion_mask.html">clean_lesion_mask()</a></code>: removes components below a volume per label and clips to a brain mask, with a record of what was removed.</li>
+<li>
+<code><a href="../reference/register_images.html">register_images()</a></code> gains <code>estimate_mm</code>, which estimates rigid and affine transforms (and the affine start of a nonlinear one) on block-averaged copies and applies them to the original images: much faster on thin-slice CT. <code>symmetric</code> can be switched off. <code><a href="../reference/affine_parameters.html">affine_parameters()</a></code> takes a registration directly.</li>
+<li>Dataset catalogue: StrokeColombia, STBI (serial TBI CT with outcome, embargoed until mid-2027), <code>dcm_qa_ct</code> and the Rorden CT template added; CQ500 now via its Hugging Face mirror, BHSD with its new location and licence note, PhysioNet CT-ICH access updated.</li>
+<li>
+<code><a href="../reference/reader_template.html">score_all()</a></code> uses an optional <code>suprasellar</code> column for the Helsinki score (Raj et al. grade the suprasellar cistern), with <code>cisterns</code> as proxy.</li>
+<li>Documentation: bicaudate index after Barr et al. (1978) with the outer-table width; nonlinear registration cites Modat et al. (2010); midline shift relates to the A/2 - B measurement; ABC/2 notes on B and on the unweighted rule; the CT brain mask cites its own validation instead of claiming Muschelli’s validated pipeline; epidural thresholds of the BTF guideline.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="tbimagr-020">tbimagR 0.2.0<a class="anchor" aria-label="anchor" href="#tbimagr-020"></a></h2>
 <ul><li>Skull stripping of head CT in R: <code><a href="../reference/ct_brain_mask.html">ct_brain_mask()</a></code> (thresholds and morphology after Muschelli et al. 2015; keeps haematomas next to the skull) and <code><a href="../reference/ct_brain_mask.html">skull_strip()</a></code>.</li>

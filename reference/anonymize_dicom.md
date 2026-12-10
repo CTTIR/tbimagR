@@ -52,18 +52,29 @@ Exit code (invisible; 0 on success).
 **WARNING:** This modifies DICOM files in-place. Create a backup first.
 The mapping CSV must NOT be stored in the project directory.
 
-What is changed: `PatientID` is set to the new ID; `PatientName`,
-`PatientBirthDate`, `PatientAddress`, `PatientTelephoneNumbers`,
-`ReferringPhysicianName`, `InstitutionName`, `InstitutionAddress`,
-`InstitutionalDepartmentName`, `PhysiciansOfRecord`,
-`PerformingPhysicianName` and `OperatorsName` are emptied, and all
-private tags are removed (the R engine removes those at the top level of
-the header; 'pydicom' also inside sequences). Everything else is kept,
-including dates, `PatientSex`, `PatientAge`, `AccessionNumber`, UIDs and
-burned-in annotations in the pixel data. The folder names are not
-changed either, so rename folders that carry names or hospital numbers
-yourself. This is a minimal de-identification, not the DICOM PS3.15
-Basic Application Level Confidentiality Profile; check it against your
+What is changed (both engines), following the Basic Application Level
+Confidentiality Profile of DICOM PS3.15 for people and places:
+`PatientID` is set to the new ID; `PatientName`, `PatientBirthDate`,
+`ReferringPhysicianName`, `AccessionNumber` and `StudyID` are emptied;
+other patient identifiers (`OtherPatientIDs`, `OtherPatientNames`,
+`OtherPatientIDsSequence`, `PatientBirthName`, `PatientMotherBirthName`,
+`PatientBirthTime`, `PatientAddress`, `PatientTelephoneNumbers`,
+`MedicalRecordLocator`, `MilitaryRank`, `BranchOfService`,
+`EthnicGroup`, `PatientComments`, `AdmissionID`), the names of
+physicians and operators, institution, department, station and device
+serial number, request and order attributes
+(`RequestAttributesSequence`, `ReferencedPatientSequence`, ...) are
+removed, as are all private tags and group lengths, as are patient,
+study and image comments. Sequences are processed at every depth.
+`PatientIdentityRemoved` is set to `YES` and `DeidentificationMethod`
+names this function. Kept are the dates and times of the study (needed
+for the time since injury), UIDs (needed to link series and follow-up
+scans; they can encode the date and site, so replace them before sharing
+data outside the institution), `PatientSex`, `PatientAge`, free-text
+descriptions such as `SeriesDescription`, and burned-in annotations in
+the pixel data. Folder names are not changed, so rename folders that
+carry names or hospital numbers yourself. DICOMDIR files are not changed
+but reported (delete and regenerate them). Check the result against your
 data protection requirements before sharing data.
 
 ## Examples
@@ -80,7 +91,7 @@ mapping <- file.path(tempdir(), "secure", "id_mapping.csv")
 anonymize_dicom(file.path(work, "dicom"), mapping)
 #> ! This will modify DICOM files in-place. Ensure you have a backup!
 #> Anonymising TBI001 -> TBI001
-#> ✔ DICOM anonymisation complete. Mapping: /tmp/RtmplRDkTz/secure/id_mapping.csv
+#> ✔ DICOM anonymisation complete. Mapping: /tmp/RtmpcvSLpy/secure/id_mapping.csv
 utils::read.csv(mapping)
 #>   original_id anon_id
 #> 1      TBI001  TBI001

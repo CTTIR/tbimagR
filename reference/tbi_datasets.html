@@ -23,7 +23,7 @@ labels, clinical variables, how to get access and the licence."><meta property="
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,7 +113,7 @@ dataset's page: the catalogue summarises it as of December 2026.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">tbi_datasets</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 24 × 15</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 28 × 15</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    id           name  modality n     labels clinical access licence use_academic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> miplab-ncct… MIPL… CT atlas 1 te… none   none     open   CC0     TRUE        </span>
@@ -122,31 +122,35 @@ dataset's page: the catalogue summarises it as of December 2026.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> rsna-ich-20… RSNA… NCCT     2500… slice… none     accou… non-co… TRUE        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> physionet-c… Phys… NCCT     75 T… per-s… age, sex crede… Physio… TRUE        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> instance-20… INST… NCCT     100 … binar… none     chall… CC BY-… TRUE        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> bhsd         BHSD… NCCT     192 … voxel… none     reque… unclea… TRUE        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> bhsd         BHSD… NCCT     192 … voxel… none     open … MIT on… TRUE        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> hemseg       HemS… NCCT (R… 525   voxel… none     label… labels… TRUE        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> isles-2024   ISLE… NCCT, C… 149 … infar… limited  open … CC BY-… TRUE        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> center-tbi   CENT… CT, MRI  4500… centr… GCS, GO… study… DUA; n… TRUE        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 14 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 18 more rows</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: redistributable &lt;lgl&gt;, url &lt;chr&gt;, doi &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   download_url &lt;chr&gt;, download_size_mb &lt;dbl&gt;, notes &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="fu">tbi_datasets</span><span class="op">(</span>modality <span class="op">=</span> <span class="st">"NCCT"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"n"</span>, <span class="st">"licence"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 8 × 3</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   id               n                                    licence                 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> seg-cq500        51 scans                             CC BY 4.0               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> cq500            491 scans                            CC BY-NC-SA 4.0         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> rsna-ich-2019    25000+ exams                         non-commercial research…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> physionet-ct-ich 75 TBI patients                      PhysioNet Restricted He…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> instance-2022    100 labelled training scans          CC BY-NC-ND             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> bhsd             192 labelled + about 2000 unlabelled unclear (copyright noti…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> hemseg           525                                  labels: no licence stat…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span> isles-2024       149 public training                  CC BY-NC-SA 4.0         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 11 × 3</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    id               n                                    licence                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> seg-cq500        51 scans                             CC BY 4.0              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> cq500            491 scans                            CC BY-NC-SA 4.0        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> rsna-ich-2019    25000+ exams                         non-commercial researc…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> physionet-ct-ich 75 TBI patients                      PhysioNet Restricted H…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> instance-2022    100 labelled training scans          CC BY-NC-ND            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> bhsd             192 labelled + about 2000 unlabelled MIT on Hugging Face; t…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> hemseg           525                                  labels: no licence sta…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> isles-2024       149 public training                  CC BY-NC-SA 4.0        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> strokecolombia   273 scans (4 hospitals)              CC BY 4.0              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> stbi             3602 patients, 12155 scans           ODC-BY 1.0             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> dcm-qa-ct        2 sessions + synthetic series        BSD-2-Clause           </span>
 <span class="r-in"><span><span class="fu">tbi_datasets</span><span class="op">(</span>open_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">id</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "miplab-ncct-atlas"  "seg-cq500"          "cq500"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "isles-2024"         "openneuro-ds006445" "openneuro-ds003367"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "openneuro-ds002675" "openneuro-ds000220" "ixi"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "valdo-2021"         "wmh-2017"           "isles-2022"        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "mslesseg"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "bhsd"               "isles-2024"         "openneuro-ds006445"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "openneuro-ds003367" "openneuro-ds002675" "openneuro-ds000220"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "ixi"                "valdo-2021"         "wmh-2017"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "isles-2022"         "mslesseg"           "strokecolombia"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "dcm-qa-ct"          "rorden-ct-template"</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
