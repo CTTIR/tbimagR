@@ -1,0 +1,4 @@
+pat_id,session,reader_id,read_type,cisterns,midline_shift_mm,edh,sdh,ich,ivh,tsah,evacuated,any_pathology,convexity_sah_mm,basal_sah_mm,dai,bilateral_sdh,mass_ml,notes
+marshall2,ses-01,R1,central,present,0,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE,TRUE,0,0,FALSE,FALSE,4.2,Right frontal contusion with oedema
+marshall4,ses-01,R1,central,compressed,7,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,TRUE,0,0,FALSE,FALSE,16.8,"Left acute SDH, shift to the right"
+marshall6,ses-01,R1,central,compressed,6,TRUE,FALSE,FALSE,TRUE,FALSE,FALSE,TRUE,0,0,FALSE,FALSE,39,"Right EDH, blood in the right occipital horn, shift to the left"
