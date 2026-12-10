@@ -15,7 +15,7 @@ test_that("anonymize_dicom errors when pydicom is unavailable", {
       list(available = FALSE, version = NA, path = NA)
     }
   )
-  expect_error(anonymize_dicom(dir, file.path(dir, "map.csv")),
+  expect_error(anonymize_dicom(dir, file.path(dir, "map.csv"), engine = "pydicom"),
                "pydicom is required")
 })
 
@@ -29,7 +29,7 @@ test_that("anonymize_dicom warns about in-place changes and returns 0", {
   )
   testthat::local_mocked_bindings(system2 = function(...) 0L, .package = "base")
   res <- expect_message(
-    anonymize_dicom(din, mapping),
+    anonymize_dicom(din, mapping, engine = "pydicom"),
     "modify DICOM files in-place"
   )
   expect_true(dir.exists(dirname(mapping)))
@@ -45,7 +45,7 @@ test_that("anonymize_dicom aborts on a non-zero exit code", {
   )
   testthat::local_mocked_bindings(system2 = function(...) 4L, .package = "base")
   suppressMessages(
-    expect_error(anonymize_dicom(din, mapping), "exit code")
+    expect_error(anonymize_dicom(din, mapping, engine = "pydicom"), "exit code")
   )
 })
 
@@ -58,6 +58,6 @@ test_that("anonymize_dicom returns the exit code invisibly on success", {
     }
   )
   testthat::local_mocked_bindings(system2 = function(...) 0L, .package = "base")
-  res <- suppressMessages(expect_invisible(anonymize_dicom(din, mapping)))
+  res <- suppressMessages(expect_invisible(anonymize_dicom(din, mapping, engine = "pydicom")))
   expect_equal(res, 0L)
 })

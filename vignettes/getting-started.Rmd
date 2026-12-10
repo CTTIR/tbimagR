@@ -50,9 +50,26 @@ library(tbimagR)
 
 ## A head CT phantom
 
-Three phantoms are included. They are a real elderly head CT atlas (CC0)
+Four phantoms are included. They are a real elderly head CT atlas (CC0)
 with synthetic skull, scalp and lesions of known size on a 2 x 2 x 4 mm
-grid. Each has a lesion mask and ground-truth tables.
+grid: a frontal contusion (Marshall II), an acute subdural haematoma
+(Marshall IV), an epidural haematoma with intraventricular blood
+(Marshall VI), and a follow-up of the contusion two days later. Each has a
+lesion mask and ground-truth tables.
+
+```{r gallery, fig.height = 3.4, fig.width = 8.5, eval = requireNamespace("patchwork", quietly = TRUE)}
+library(patchwork)
+phantoms <- c("ct_marshall2", "ct_marshall4", "ct_marshall6")
+titles <- c("Marshall II: contusion", "Marshall IV: subdural",
+            "Marshall VI: epidural + IVH")
+wrap_plots(lapply(seq_along(phantoms), function(i) {
+  plot_slice(tbi_example(phantoms[i]), tbi_example(phantoms[i], "mask"),
+             window = "subdural") +
+    ggplot2::labs(title = titles[i], subtitle = NULL)
+}), nrow = 1) +
+  plot_layout(guides = "collect") &
+  ggplot2::theme(legend.position = "bottom")
+```
 
 ```{r}
 ct <- read_image(tbi_example("ct_marshall4"))
@@ -66,6 +83,14 @@ slice with the largest lesion:
 ```{r}
 mask <- read_image(tbi_example("ct_marshall4", "mask"))
 plot_slice(ct, mask, window = "subdural")
+```
+
+`plot_montage()` shows several slices at once, here through the whole
+epidural haematoma:
+
+```{r montage, fig.height = 5.5}
+plot_montage(tbi_example("ct_marshall6"), tbi_example("ct_marshall6", "mask"),
+             n = 6, window = "subdural")
 ```
 
 ## Measure the lesions
@@ -116,5 +141,7 @@ unlink(proj, recursive = TRUE)
 - `vignette("ct-scores")`: the Marshall, Rotterdam, Helsinki and Stockholm
   scores and reader agreement.
 - `vignette("midline-shift")`: landmarks and ventricular indices.
+- `vignette("longitudinal-registration")`: skull stripping, registration
+  of follow-up scans and maps of new and resolved lesion.
 - `vignette("external-tools")`: segmentation with BLAST-CT, TotalSegmentator
   and SynthSeg, and the open datasets.

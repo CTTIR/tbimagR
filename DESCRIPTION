@@ -1,6 +1,6 @@
 Package: tbimagR
 Title: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
                    email = "raban.heller@uni-ulm.de",
       comment = c(affiliation = "Ulm University"))
@@ -12,11 +12,15 @@ Description: Building blocks for computed tomography (CT) and magnetic
     <doi:10.1227/01.neu.0000186013.63046.6b>), haematoma volume by voxel
     count and by the ABC/2 rule (Kothari et al. (1996)
     <doi:10.1161/01.str.27.8.1304>), midline shift and ventricular indices
-    from landmarks, contusion progression, reader agreement, an imaging
+    from landmarks, contusion progression, skull stripping of head CT,
+    rigid, affine and nonlinear registration of scans to follow lesions
+    over time (via 'RNiftyReg'), reader agreement, an imaging
     registry with TBI phases, quality-control logs and plots of image
-    slices with lesion masks. Wraps the command-line tools 'BLAST-CT',
-    'SynthStrip', 'SynthSeg' and 'TotalSegmentator', and helps download
-    open TBI datasets. A synthetic head CT phantom with known lesions lets
+    slices with lesion masks. Optionally wraps the tools 'BLAST-CT',
+    'SynthStrip', 'SynthSeg', 'SynthMorph', 'ANTs' and 'TotalSegmentator'
+    and the Python package 'ANTsPy'; all core functions work in R alone.
+    Helps download
+    open TBI datasets. Synthetic head CT phantoms with known lesions let
     every example run without external tools or patient data.
 License: MIT + file LICENSE
 URL: https://github.com/CTTIR/tbimagR, https://cttir.github.io/tbimagR/
@@ -44,6 +48,7 @@ Suggests:
     jsonlite,
     knitr,
     patchwork,
+    RNiftyReg (>= 2.8.0),
     rmarkdown,
     rstudioapi,
     testthat (>= 3.1.7),
@@ -53,8 +58,12 @@ SystemRequirements: Optional: BLAST-CT
     <https://github.com/biomedia-mira/blast-ct>, FreeSurfer (>= 7.3) for
     mri_synthstrip and mri_synthseg <https://surfer.nmr.mgh.harvard.edu>,
     TotalSegmentator (>= 2.4) <https://github.com/wasserth/TotalSegmentator>,
-    dcm2niix <https://github.com/rordenlab/dcm2niix>, Python 3 with pydicom
-    <https://pydicom.github.io>.
+    FreeSurfer (>= 7.4) for mri_synthmorph, ANTs
+    <https://github.com/ANTsX/ANTs>, dcm2niix
+    <https://github.com/rordenlab/dcm2niix>, Python 3 with pydicom
+    <https://pydicom.github.io> or antspyx
+    <https://github.com/ANTsX/ANTsPy>. None is needed for the R
+    functions.
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/Needs/website: CTTIR/themakR

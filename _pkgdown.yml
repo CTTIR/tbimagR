@@ -18,6 +18,7 @@ articles:
       - measuring-haematoma
       - ct-scores
       - midline-shift
+      - longitudinal-registration
       - external-tools
 
 reference:
@@ -55,18 +56,32 @@ reference:
     contents:
       - reader_template
       - reader_agreement
-  - title: Segmentation tools
-    desc: Wrappers for optional external tools.
+  - title: Skull stripping, registration and follow-up
+    desc: Brain masks for head CT, registration of scans to each other, and change maps over time. All in R.
+    contents:
+      - ct_brain_mask
+      - skull_strip
+      - register_images
+      - apply_transform
+      - affine_parameters
+      - register_longitudinal
+      - lesion_change_map
+  - title: Segmentation and registration tools
+    desc: Wrappers for optional external tools and Python packages. None is needed for the R functions.
     contents:
       - tbi_tools
+      - tbi_python
       - check_blastct
       - blastct_segment
       - totalseg_bleed
       - synthstrip_brain
       - synthseg_parcellate
+      - check_registration_tools
+      - registration_tools
   - title: DICOM tools
-    desc: Metadata extraction, anonymisation and NIfTI conversion (needs 'pydicom' or 'dcm2niix').
+    desc: Header reading, metadata extraction and anonymisation in R ('pydicom' optional); NIfTI conversion with 'dcm2niix'.
     contents:
+      - read_dicom_header
       - check_pydicom
       - check_dcm2niix
       - extract_dicom_metadata
@@ -93,6 +108,9 @@ reference:
   - title: Plots, theme and palettes
     contents:
       - plot_slice
+      - plot_montage
+      - plot_checkerboard
+      - plot_difference
       - plot_lesion_volumes
       - pal_lesion
       - theme_tbi

@@ -145,7 +145,17 @@ variants <- list(
       ellipsoid(c(80, -15, sept_z), c(34, 44, 40)) & inner & wx > 38),
     list(label = 4L, hu = 58, region = function(b, v)
       v & wx > 0 & wy < sept_y - 15)
-  ))
+  )),
+  # Follow-up of marshall2 two days later: the contusion and its oedema
+  # have grown (radii x 1.2), and the head lies differently in the scanner
+  # (a known rigid movement, applied after downsampling below).
+  c(make_variant("marshall2_followup", 0, list(
+    list(label = 6L, hu = 18, region = function(b, v)
+      ellipsoid(c(28, 48, 20), 1.2 * c(17, 13, 13)) & b),
+    list(label = 3L, hu = 68, region = function(b, v)
+      ellipsoid(c(28, 48, 20), 1.2 * c(12, 9, 9)) & b)
+  )), list(movement = list(angles_deg = c(4, -3, 8),
+                           translation_mm = c(6, -9, 5))))
 )
 
 # Downsample to 2 x 2 x 4 mm by block averaging (masks: majority vote).
@@ -170,6 +180,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 truth <- list()
 landmarks <- list()
+movements <- list()
 for (v in variants) {
   message("Writing ", v$name)
   ct_small <- round(reduce(v$ct, mean))
@@ -190,10 +201,39 @@ for (v in variants) {
   RNifti::sform(m) <- structure(new_aff, code = 2L)
   RNifti::qform(m) <- structure(new_aff, code = 2L)
   RNifti::writeNifti(m, f_mask, datatype = "uint8")
+  if (!is.null(v$movement)) {
+    # Move the head: resample image and mask with a known rigid transform
+    # about the image centre. Shift HU by +1024 so that the area outside the
+    # field of view becomes air (-1024) rather than 0.
+    mv <- v$movement
+    aff_r <- RNiftyReg::buildAffine(
+      translation = mv$translation_mm, angles = mv$angles_deg * pi / 180,
+      source = nii, target = nii, anchor = "centre"
+    )
+    shifted <- RNifti::asNifti(as.array(nii) + 1024, reference = nii)
+    moved <- RNiftyReg::applyTransform(aff_r, shifted, interpolation = 1L)
+    ct_small <- round(as.array(moved)) - 1024
+    ct_small[ct_small < -1024] <- -1024
+    storage.mode(ct_small) <- "integer"
+    mask_small <- array(as.integer(round(as.array(
+      RNiftyReg::applyTransform(aff_r, m, interpolation = 0L)))), dim(mask_small))
+    nii <- RNifti::asNifti(ct_small, reference = nii)
+    m <- RNifti::asNifti(mask_small, reference = m)
+    RNifti::writeNifti(nii, f_ct, datatype = "int16")
+    RNifti::writeNifti(m, f_mask, datatype = "uint8")
+    msk <- as_tbi_image(mask_small, pixdim = c(2, 2, 4), affine = new_aff)
+    movements[[v$name]] <- tibble::tibble(
+      variant = v$name, reference = "marshall2",
+      rot_x_deg = mv$angles_deg[1], rot_y_deg = mv$angles_deg[2],
+      rot_z_deg = mv$angles_deg[3], trans_x_mm = mv$translation_mm[1],
+      trans_y_mm = mv$translation_mm[2], trans_z_mm = mv$translation_mm[3]
+    )
+  }
 
   vols <- lesion_volumes(msk)
   vols$variant <- v$name
   truth[[v$name]] <- vols
+  if (!is.null(v$movement)) next
   landmarks[[v$name]] <- tibble::tibble(
     pat_id = v$name, session = "ses-01",
     landmark = c("midline_anterior", "midline_posterior", "septum_pellucidum"),
@@ -206,6 +246,8 @@ truth <- dplyr::bind_rows(truth)
 landmarks <- dplyr::bind_rows(landmarks)
 readr::write_csv(truth, file.path(out_dir, "truth_volumes.csv"))
 readr::write_csv(landmarks, file.path(out_dir, "truth_landmarks.csv"))
+readr::write_csv(dplyr::bind_rows(movements),
+                 file.path(out_dir, "truth_movement.csv"))
 
 # What a radiologist would record for each phantom (template columns of
 # inst/templates/reader_scores.csv). mass_ml is the volume of the largest

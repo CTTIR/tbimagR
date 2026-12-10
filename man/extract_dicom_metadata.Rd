@@ -7,6 +7,7 @@
 extract_dicom_metadata(
   dicom_dir,
   output_csv,
+  engine = c("r", "pydicom"),
   python = Sys.getenv("PYTHON_BIN", "python3")
 )
 }
@@ -16,20 +17,26 @@ extract_dicom_metadata(
 
 \item{output_csv}{Character. Path for output CSV.}
 
-\item{python}{Character. Python executable. Default uses \code{PYTHON_BIN}
-environment variable or \code{"python3"}.}
+\item{engine}{Character. \code{"r"} (default, no external software) or
+\code{"pydicom"} (Python 3 with 'pydicom').}
+
+\item{python}{Character. Python executable for \code{engine = "pydicom"}.
+Default uses \code{PYTHON_BIN} environment variable or \code{"python3"}.}
 }
 \value{
 Character. Path to output CSV (invisible). The CSV has one row
 per session with the columns \code{pat_id}, \code{session}, \code{dcm_path},
 \code{study_date}, \code{modality}, \code{series_description}, \code{field_strength},
 \code{manufacturer}, \code{scanner_model}, \code{slice_thickness}, \code{pixel_spacing},
-\code{rows}, \code{columns} and \code{institution}.
+\code{rows}, \code{columns}, \code{institution}, \code{kernel}, \code{gantry_tilt}, \code{kvp} and
+\code{contrast_agent}.
 }
 \description{
 Walks a DICOM directory tree and extracts key header fields (StudyDate,
 Modality, SeriesDescription, MagneticFieldStrength, etc.) from the first
-DICOM file per session, using the bundled Python script and 'pydicom'.
+DICOM file per session. By default this is done in R with
+\code{\link[=read_dicom_header]{read_dicom_header()}}; \code{engine = "pydicom"} uses the bundled Python
+script and 'pydicom' instead, with the same result.
 }
 \details{
 The \code{pat_id} and \code{session} columns are taken from the folder names
@@ -40,15 +47,12 @@ which may hold an identifying hospital number, is not exported.
 maps \code{"MR"} to the registry code \code{"MRT"}.
 }
 \examples{
-\donttest{
-# Needs Python 3 with 'pydicom'. The bundled DICOM files are synthetic
-# 8 x 8 pixel slices of one made-up patient with two sessions.
-if (check_pydicom(verbose = FALSE)$available) {
-  dicom_root <- system.file("extdata", "dicom", package = "tbimagR")
-  csv <- extract_dicom_metadata(dicom_root,
-                                file.path(tempdir(), "dicom_metadata.csv"))
-  meta <- utils::read.csv(csv)
-  meta[, c("pat_id", "session", "study_date", "modality")]
-}
-}
+# The bundled DICOM files are synthetic 8 x 8 pixel slices of one
+# made-up patient with two sessions.
+dicom_root <- system.file("extdata", "dicom", package = "tbimagR")
+csv <- extract_dicom_metadata(dicom_root,
+                              file.path(tempdir(), "dicom_metadata.csv"))
+meta <- utils::read.csv(csv)
+meta[, c("pat_id", "session", "study_date", "modality")]
+unlink(csv)
 }

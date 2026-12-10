@@ -106,6 +106,6 @@ test_that("check functions return the documented fields", {
   expect_false(res$available)
   expect_true("licence_set" %in% names(check_totalseg(verbose = FALSE)))
   tools <- tbi_tools(verbose = FALSE)
-  expect_equal(nrow(tools), 5L)
+  expect_equal(nrow(tools), 8L)
   expect_false(any(tools$available[1:4]))
 })

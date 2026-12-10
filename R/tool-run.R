@@ -151,9 +151,9 @@ tool_result <- function(result, path, cmd) {
 
 # TRUE when the output exists and should be reused.
 reuse_output <- function(path, overwrite, verbose) {
-  if (!overwrite && file.exists(path)) {
+  if (!overwrite && all(file.exists(path))) {
     if (verbose) {
-      cli::cli_alert_info("Output exists, skipping: {.path {path}}")
+      cli::cli_alert_info("Output exists, skipping: {.path {path[1]}}")
     }
     return(TRUE)
   }

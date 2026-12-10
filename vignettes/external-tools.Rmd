@@ -54,6 +54,15 @@ returns the path of the result, or `NA` with a warning if the tool fails.
 | TotalSegmentator | `totalseg_brain()` | head CT | brain structures | free licence for academic use |
 | SynthStrip | `synthstrip_brain()` | CT or MRI | skull-stripped brain | FreeSurfer licence |
 | SynthSeg | `synthseg_parcellate()` | CT or MRI | brain parcellation and volumes | FreeSurfer licence |
+| TotalSegmentator | `totalseg_brain_mask()` | head CT | brain mask | Apache-2.0 |
+| SynthMorph | `synthmorph_register()` | CT or MRI | registered image, transform | FreeSurfer licence |
+| ANTs | `ants_register()` | CT or MRI | registered image, transforms | Apache-2.0 |
+| ANTsPy | `antspy_register()` | CT or MRI | registered image, transforms | Apache-2.0 |
+
+For each of these jobs tbimagR also has a function that runs in R alone:
+`ct_brain_mask()` instead of SynthStrip or TotalSegmentator for CT brain
+masks, `register_images()` (NiftyReg via the 'RNiftyReg' package) instead
+of SynthMorph or ANTs, and manual or imported masks for lesion volumes.
 
 ```{r}
 tbi_tools()
@@ -69,6 +78,42 @@ vols <- lesion_volumes(mask, labels = tbi_labels("blastct"))
 
 Automated masks need a visual check before they are used: look at every mask
 with `plot_slice()` and record the decision in the quality-control log.
+
+## Python
+
+tbimagR never needs Python. Where a Python package does a job well,
+tbimagR can call it as a separate process (no Python is embedded in R, and
+nothing is installed for you). `tbi_python()` lists these packages, and
+other Python packages that are useful for TBI imaging, with the R function
+that does the same job:
+
+```{r}
+py <- tbi_python()
+py[, c("package", "purpose", "tbimagR")]
+```
+
+To use them, install them in a virtual environment and point tbimagR at
+its Python with the `PYTHON_BIN` environment variable (in `.Renviron` to
+make it permanent). Command-line tools installed with pip (`TotalSegmentator`,
+`blast-ct`) must be on the `PATH`.
+
+```{bash, eval = FALSE}
+python3 -m venv ~/venvs/tbi
+~/venvs/tbi/bin/pip install pydicom antspyx TotalSegmentator
+```
+
+```{r, eval = FALSE}
+Sys.setenv(PYTHON_BIN = "~/venvs/tbi/bin/python")
+tbi_python(check = TRUE)[, c("package", "installed")]
+
+# DICOM: the R engine is the default; pydicom also reads big-endian files.
+extract_dicom_metadata("data/dicom", "data/dicom_metadata.csv",
+                       engine = "pydicom")
+
+# Registration with ANTs from Python instead of NiftyReg in R
+reg <- register_images("ses-02_ct.nii.gz", "ses-01_ct.nii.gz",
+                       type = "nonlinear", method = "antspy")
+```
 
 ## Open datasets
 

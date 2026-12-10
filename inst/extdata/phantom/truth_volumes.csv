@@ -17,3 +17,9 @@ label,name,n_voxels,volume_ml,n_components,largest_ml,variant
 4,IVH,158,2.5279999999999996,2,2.1439999999999997,marshall6
 5,SAH,0,0,0,0,marshall6
 6,oedema,0,0,0,0,marshall6
+1,EDH,0,0,0,0,marshall2_followup
+2,SDH,0,0,0,0,marshall2_followup
+3,IPH,418,6.687999999999999,1,6.687999999999999,marshall2_followup
+4,IVH,0,0,0,0,marshall2_followup
+5,SAH,0,0,0,0,marshall2_followup
+6,oedema,581,9.295999999999998,1,9.295999999999998,marshall2_followup

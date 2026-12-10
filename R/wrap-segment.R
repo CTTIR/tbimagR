@@ -262,3 +262,25 @@ totalseg_brain <- function(input, output_dir = NULL, device = "cpu",
 list_nifti <- function(dir) {
   sort(list.files(dir, pattern = "\\.nii(\\.gz)?$", full.names = TRUE))
 }
+
+#' @rdname totalseg_bleed
+#' @return `totalseg_brain_mask()`: path of `brain.nii.gz` (a whole-brain
+#'   mask from the openly licensed `total` task, restricted to the brain
+#'   with `--roi_subset brain`), or `NA` with a warning on failure. It is
+#'   a learned alternative to [ct_brain_mask()]; unlike the latter it
+#'   leaves out extra-axial collections and CSF spaces outside the brain.
+#' @export
+totalseg_brain_mask <- function(input, output_dir = NULL, device = "cpu",
+                                overwrite = FALSE, verbose = TRUE) {
+  check_nifti_input(input)
+  output_dir <- output_dir %||% paste0(nii_stem(input), "_totalseg_brain")
+  output <- file.path(output_dir, "brain.nii.gz")
+  if (reuse_output(output, overwrite, verbose)) {
+    return(output)
+  }
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  args <- c("-i", input, "-o", output_dir, "--roi_subset", "brain",
+            "--device", device)
+  res <- run_tool("TotalSegmentator", args, verbose = verbose)
+  tool_result(res, output, "TotalSegmentator")
+}

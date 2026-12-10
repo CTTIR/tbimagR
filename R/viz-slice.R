@@ -145,7 +145,8 @@ apply_window <- function(x, window) {
 #' A colour for each lesion class of [tbi_labels()], chosen to be told
 #' apart on a grey CT and by readers with colour-vision deficiency
 #' (based on the Okabe-Ito palette). Classes of both label schemes are
-#' included.
+#' included, plus `brain` for brain masks and `resolved`, `stable` and
+#' `new` for [lesion_change_map()].
 #'
 #' @param ... Passed to [ggplot2::scale_colour_manual()] or
 #'   [ggplot2::scale_fill_manual()].
@@ -167,7 +168,11 @@ pal_lesion <- function() {
     "IVH"         = "#CC79A7",
     "SAH"         = "#F0E442",
     "oedema"      = "#009E73",
-    "extra-axial" = "#0072B2"
+    "extra-axial" = "#0072B2",
+    "brain"       = "#009E73",
+    "resolved"    = "#0072B2",
+    "stable"      = "#F0E442",
+    "new"         = "#D55E00"
   )
 }
 

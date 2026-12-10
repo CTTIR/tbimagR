@@ -131,7 +131,18 @@ tbi_tools <- function(verbose = TRUE) {
     "SynthSeg" = check_synthseg(verbose = FALSE),
     "TotalSegmentator" = check_totalseg(verbose = FALSE),
     "dcm2niix" = check_dcm2niix(verbose = FALSE),
-    "pydicom" = check_pydicom(verbose = FALSE)
+    "pydicom" = check_pydicom(verbose = FALSE),
+    "SynthMorph" = tool_status("SynthMorph",
+      find_tool("mri_synthmorph", "FREESURFER_HOME"), "-h",
+      "https://martinos.org/malte/synthmorph/", verbose = FALSE),
+    "ANTs" = tool_status("ANTs",
+      find_tool("antsRegistrationSyNQuick.sh", "ANTSPATH"), character(),
+      "https://github.com/ANTsX/ANTs", verbose = FALSE),
+    "RNiftyReg" = list(
+      available = requireNamespace("RNiftyReg", quietly = TRUE),
+      version = if (requireNamespace("RNiftyReg", quietly = TRUE))
+        as.character(utils::packageVersion("RNiftyReg")) else NA_character_,
+      path = NA_character_)
   )
   out <- tibble::tibble(
     tool = names(checks),
@@ -144,7 +155,10 @@ tbi_tools <- function(verbose = TRUE) {
       "Skull stripping and brain parcellation (synthstrip_brain, synthseg_parcellate)",
       "Haemorrhage and brain structures (totalseg_bleed, totalseg_brain)",
       "DICOM to NIfTI (convert_dcm2niix)",
-      "DICOM metadata and anonymisation"
+      "DICOM metadata and anonymisation (optional engine; R is the default)",
+      "Registration of CT and MRI (synthmorph_register)",
+      "Registration with SyN (ants_register)",
+      "Registration in R, default engine (register_images, register_longitudinal)"
     )
   )
   if (verbose) {

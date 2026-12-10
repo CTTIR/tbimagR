@@ -24,7 +24,8 @@ return ggplot2 scales.
 A colour for each lesion class of \code{\link[=tbi_labels]{tbi_labels()}}, chosen to be told
 apart on a grey CT and by readers with colour-vision deficiency
 (based on the Okabe-Ito palette). Classes of both label schemes are
-included.
+included, plus \code{brain} for brain masks and \code{resolved}, \code{stable} and
+\code{new} for \code{\link[=lesion_change_map]{lesion_change_map()}}.
 }
 \examples{
 pal_lesion()

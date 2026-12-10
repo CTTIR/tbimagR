@@ -3,6 +3,7 @@
 \name{totalseg_bleed}
 \alias{totalseg_bleed}
 \alias{totalseg_brain}
+\alias{totalseg_brain_mask}
 \title{Segment Intracerebral Haemorrhage and Brain Structures with
 TotalSegmentator}
 \usage{
@@ -19,6 +20,14 @@ totalseg_brain(
   output_dir = NULL,
   device = "cpu",
   fast = FALSE,
+  overwrite = FALSE,
+  verbose = TRUE
+)
+
+totalseg_brain_mask(
+  input,
+  output_dir = NULL,
+  device = "cpu",
   overwrite = FALSE,
   verbose = TRUE
 )
@@ -43,6 +52,12 @@ has one. Default \code{FALSE}.}
 \code{totalseg_bleed()}: path of \code{intracerebral_hemorrhage.nii.gz}.
 \code{totalseg_brain()}: path of the output folder, with attribute \code{files}
 (one mask per structure). \code{NA} with a warning on failure.
+
+\code{totalseg_brain_mask()}: path of \code{brain.nii.gz} (a whole-brain
+mask from the openly licensed \code{total} task, restricted to the brain
+with \verb{--roi_subset brain}), or \code{NA} with a warning on failure. It is
+a learned alternative to \code{\link[=ct_brain_mask]{ct_brain_mask()}}; unlike the latter it
+leaves out extra-axial collections and CSF spaces outside the brain.
 }
 \description{
 \code{totalseg_bleed()} runs the TotalSegmentator task \code{cerebral_bleed}, an

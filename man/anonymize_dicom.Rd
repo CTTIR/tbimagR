@@ -8,6 +8,7 @@ anonymize_dicom(
   dicom_dir,
   mapping_csv,
   prefix = "TBI",
+  engine = c("r", "pydicom"),
   python = Sys.getenv("PYTHON_BIN", "python3")
 )
 }
@@ -18,15 +19,19 @@ anonymize_dicom(
 
 \item{prefix}{Character. Anonymised ID prefix. Default \code{"TBI"}.}
 
-\item{python}{Character. Python executable. Default uses \code{PYTHON_BIN}
-environment variable or \code{"python3"}.}
+\item{engine}{Character. \code{"r"} (default, no external software) or
+\code{"pydicom"} (Python 3 with 'pydicom').}
+
+\item{python}{Character. Python executable for \code{engine = "pydicom"}.
+Default uses \code{PYTHON_BIN} environment variable or \code{"python3"}.}
 }
 \value{
-Exit code (invisible).
+Exit code (invisible; 0 on success).
 }
 \description{
 Replaces identifying header fields and removes private tags in every file
-below \code{dicom_dir}, using the bundled Python script and 'pydicom'. Each
+below \code{dicom_dir}. By default this is done in R; \code{engine = "pydicom"}
+uses the bundled Python script and 'pydicom' instead. Each
 patient folder (\verb{<dicom_dir>/<folder>/}) gets a new ID \verb{<prefix>001},
 \verb{<prefix>002}, ... in alphabetical folder order; the mapping from folder
 name to new ID is saved to \code{mapping_csv}.
@@ -40,7 +45,8 @@ What is changed: \code{PatientID} is set to the new ID; \code{PatientName},
 \code{ReferringPhysicianName}, \code{InstitutionName}, \code{InstitutionAddress},
 \code{InstitutionalDepartmentName}, \code{PhysiciansOfRecord},
 \code{PerformingPhysicianName} and \code{OperatorsName} are emptied, and all
-private tags are removed. Everything else is kept, including dates,
+private tags are removed (the R engine removes those at the top level of
+the header; 'pydicom' also inside sequences). Everything else is kept, including dates,
 \code{PatientSex}, \code{PatientAge}, \code{AccessionNumber}, UIDs and burned-in
 annotations in the pixel data. The folder names are not changed either,
 so rename folders that carry names or hospital numbers yourself. This is
@@ -49,18 +55,16 @@ Level Confidentiality Profile; check it against your data protection
 requirements before sharing data.
 }
 \examples{
-\donttest{
-# Needs Python 3 with 'pydicom'. Works on a copy of the bundled
-# synthetic DICOM files, because the files are changed in place.
-if (check_pydicom(verbose = FALSE)$available) {
-  work <- file.path(tempdir(), "anon-example")
-  dir.create(work, showWarnings = FALSE)
-  file.copy(system.file("extdata", "dicom", package = "tbimagR"), work,
-            recursive = TRUE)
-  mapping <- file.path(tempdir(), "secure", "id_mapping.csv")
-  anonymize_dicom(file.path(work, "dicom"), mapping)
-  utils::read.csv(mapping)
-  unlink(c(work, dirname(mapping)), recursive = TRUE)
-}
-}
+# Works on a copy of the bundled synthetic DICOM files, because the
+# files are changed in place.
+work <- file.path(tempdir(), "anon-example")
+dir.create(work, showWarnings = FALSE)
+file.copy(system.file("extdata", "dicom", package = "tbimagR"), work,
+          recursive = TRUE)
+mapping <- file.path(tempdir(), "secure", "id_mapping.csv")
+anonymize_dicom(file.path(work, "dicom"), mapping)
+utils::read.csv(mapping)
+f <- file.path(work, "dicom", "TBI001", "ses-01", "IM0001.dcm")
+dicom_value(read_dicom_header(f), "PatientID")
+unlink(c(work, dirname(mapping)), recursive = TRUE)
 }
