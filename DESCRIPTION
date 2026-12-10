@@ -1,0 +1,9 @@
+Package: tbimagR
+Title: tbimagR
+Version: 0.0.0.9000
+Authors@R:
+    person("R.", "Heller", email = "58561665+r-heller@users.noreply.github.com", role = c("aut", "cre"))
+Description: Traumatic brain injury imaging in R: CT and MRI scores, lesion metrics and tool wrappers.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
