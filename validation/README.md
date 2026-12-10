@@ -18,7 +18,16 @@ segmentations of intracranial haemorrhage (CC BY 4.0) and brain masks for
 licensed CC BY-NC-SA 4.0; they are used here for non-commercial academic
 validation only.
 
+BHSD (Wu et al. 2023, MLMI 2023, LNCS 14348,
+doi:10.1007/978-3-031-45673-2_15; `label_192.zip` from
+huggingface.co/datasets/Wendy-Fly/BHSD): 192 head CTs from the RSNA 2019
+challenge with voxel masks for five haemorrhage classes. The release
+forbids commercial use and modification; it is used here unmodified for
+academic validation only.
+
 ```sh
+export TBIMAGR_BHSD_ZIP=/path/to/label_192.zip
+Rscript validation/v3-bhsd-classes.R
 export TBIMAGR_SEGCQ500_ZIP=/path/to/Seg-CQ500.zip
 Rscript validation/v1-seg-cq500-volume.R
 Rscript validation/v2-seg-cq500-brain-mask.R
@@ -33,10 +42,14 @@ volume 15.3 mL, median 2 components).
 
 | Target | ABC/2 | Bias (mL) | 95 % limits of agreement (mL) | Median ratio | Spearman |
 |---|---|---|---|---|---|
-| Largest component | with slice weights | 5.4 | −58.5 to 69.3 | 0.85 | 0.99 |
-| Largest component | without weights | 37.5 | −102.7 to 177.6 | 1.46 | 0.98 |
-| Whole mask | with slice weights | 19.5 | −101.2 to 140.3 | 0.90 | 0.96 |
-| Whole mask | without weights | 79.1 | −202.5 to 360.7 | 1.70 | 0.94 |
+| Largest component | with slice weights | 4.7 | −63.2 to 72.6 | 0.85 | 0.99 |
+| Largest component | without weights | 36.3 | −102.0 to 174.6 | 1.47 | 0.98 |
+| Whole mask | with slice weights | 18.8 | −104.4 to 141.9 | 0.89 | 0.96 |
+| Whole mask | without weights | 77.9 | −203.4 to 359.2 | 1.69 | 0.94 |
+
+Since 0.3.0 the voxel size of gantry-tilted scans is the perpendicular
+slice spacing from the affine (the header value overstated it by up to
+2 %), which lowered the voxel volumes slightly against 0.2.0.
 
 ABC/2 is defined for one haematoma. On the largest component, ABC/2 with
 the Kothari slice weights ranks the haematomas almost exactly as the voxel
@@ -54,17 +67,51 @@ expert haemorrhage masks. Median [IQR] over 51 scans:
 
 | Measure | Result |
 |---|---|
-| Dice with the Seg-CQ500 brain mask | 0.963 [0.960, 0.965] (range 0.951–0.969) |
-| Brain volume, `ct_brain_mask()` | 1330 mL [1175, 1400] |
-| Brain volume, Seg-CQ500 mask | 1399 mL [1241, 1479] |
-| Share of the Seg-CQ500 mask inside `ct_brain_mask()` | 0.939 [0.937, 0.942] |
-| Volume in `ct_brain_mask()` outside the Seg-CQ500 mask | 13.9 mL [10.3, 18.3] |
-| Share of haemorrhage voxels inside `ct_brain_mask()` | 0.999 [0.991, 1.000] |
-| Seconds per scan (one CPU core) | 12.4 [9.8, 15.8] |
+| Dice with the Seg-CQ500 brain mask | 0.983 [0.980, 0.984] (range 0.968–0.987) |
+| Brain volume, `ct_brain_mask()` | 1353 mL [1225, 1451] |
+| Brain volume, Seg-CQ500 mask | 1366 mL [1229, 1462] |
+| Share of the Seg-CQ500 mask inside `ct_brain_mask()` | 0.981 [0.978, 0.981] |
+| Volume in `ct_brain_mask()` outside the Seg-CQ500 mask | 20.6 mL [16.9, 23.4] |
+| Share of haemorrhage voxels inside `ct_brain_mask()` | 1.000 [1.000, 1.000] |
+| Seconds per scan (one CPU core) | 11.1 [9.7, 12.5] |
 
-The threshold mask agrees closely with the learned mask and is about 5 %
-smaller: it leaves out a thin layer at the brain surface where partial
-volume with bone pushes voxels above 100 HU. Almost all haemorrhage lies
-inside it; in the worst scan 86 % of a 2.8 mL haemorrhage did (four scans
-below 93 %). Where haematoma volume next to the skull matters, check the
-mask visually or raise `brain_hu[2]` or `extra_mm`.
+The threshold mask agrees closely with the learned mask; brain volumes
+differ by about 1 %. Every haemorrhage lies inside it to at least 99 %
+(lowest 0.992, a 2.8 mL haemorrhage).
+
+Version 0.2.0 reached a Dice of 0.963 and was about 5 % smaller: its mask
+was built on a 2 mm grid and stopped up to one grid block short of the
+inner table, which cut thin extra-axial collections. Since 0.3.0 the mask
+is grown at full resolution through tissue up to the inner table.
+
+## V3: haemorrhage classes on BHSD
+
+`v3-bhsd-classes.R` runs `ct_brain_mask()` on the 192 BHSD scans and
+checks, per haemorrhage class, how much of each class lies inside the
+mask; it also compares ABC/2 with the voxel volume of the largest
+component per class, and records the volume `clean_lesion_mask()` would
+remove (components below 0.01 mL). Median [IQR]:
+
+| Class | n | Volume (mL) | Share inside brain mask | Fully inside (%) | Lowest share | ABC/2 ÷ voxel volume (with weights) | Spearman |
+|---|---|---|---|---|---|---|---|
+| EDH | 23 | 5.1 [2.2, 15.8] | 1.000 [1.000, 1.000] | 91.3 | 0.96 | 0.85 [0.75, 0.92] | 0.99 |
+| IPH | 127 | 9.3 [2.3, 31.6] | 1.000 [1.000, 1.000] | 99.2 | 0.40 | 0.86 [0.77, 0.95] | 0.99 |
+| IVH | 104 | 2.3 [0.6, 8.4] | 1.000 [1.000, 1.000] | 99.0 | 0.80 | 0.85 [0.77, 1.02] | 0.99 |
+| SAH | 109 | 2.0 [0.9, 9.7] | 1.000 [1.000, 1.000] | 97.2 | 0.92 | 1.21 [0.92, 1.55] | 0.98 |
+| SDH | 70 | 6.0 [2.3, 23.4] | 1.000 [1.000, 1.000] | 94.3 | 0.35 | 1.21 [0.98, 1.64] | 0.98 |
+
+With 0.2.0 only 43 % of the epidural and 27 % of the subdural haematomas
+were fully inside the mask (median share 0.98); the full-resolution step
+of 0.3.0 closed that gap. The two lowest shares come from one scan that
+covers only 24 mm of the head (the brain mask there is 193 mL) and from a
+42 mL subdural haematoma of which 62 % is inside: part of it lies in a
+region the mask treats as outside the skull. Check such cases visually.
+
+ABC/2 with Kothari weights underestimates the compact classes (EDH, IPH,
+IVH) by about 15 % and ranks them almost as the voxel volume does. It
+overestimates crescent-shaped subdural and spread-out subarachnoid
+haemorrhage by about 20 %; without the weights by 25–95 %. Components below
+0.01 mL hold at most 0.04 % of the volume in any class, so
+`clean_lesion_mask()` with its default does not change volumes in a
+relevant way. Median time per scan 2.1 s (BHSD scans are mostly
+5 mm slices).

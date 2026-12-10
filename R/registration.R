@@ -51,8 +51,10 @@
 #'   apply it to the original images. Rigid and affine transforms act in
 #'   world space, so this changes the result very little and makes
 #'   registration of thin-slice CT (e.g. 0.5 mm, 512 x 512 x 300) many
-#'   times faster; 2 mm is a good choice there. `NULL` (default) uses the
-#'   full resolution.
+#'   times faster; 2 mm is a good choice there. On two CQ500 scans
+#'   (0.5 x 0.5 x 0.6 mm) the affine registration took 178 s at full
+#'   resolution and 38 s with `estimate_mm = 2`, with brain-mask Dice 0.929
+#'   and 0.918 after registration. `NULL` (default) uses the full resolution.
 #' @param symmetric Logical. With `"niftyreg"`: symmetric registration
 #'   (default `TRUE`), which is more robust but resamples both images in
 #'   every iteration.

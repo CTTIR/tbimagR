@@ -19,6 +19,7 @@ Refinement after a code and science audit and a test on real head CTs
 ## Changes
 
 * `contusion_progression()` gains the presets `"pct33"`, `"pct33_or_6ml"`, `"pct33_or_12.5ml"` (Dowlatshahi et al. 2011) and `"abs5"`, and `strict = TRUE` for "more than" definitions. A new lesion counts as progression only if it reaches an absolute threshold, when one is set.
+* `ct_brain_mask()` refines the mask at full resolution up to the inner table, and keeps large brain parts that erosion splits off inside the skull (thin slabs). Dice with the Seg-CQ500 brain masks rose from 0.963 to 0.983; on BHSD the share of subdural haematomas fully inside the mask rose from 27 % to 94 %, of epidural ones from 43 % to 91 %, at no extra run time.
 * New `segmentation_agreement()`: Dice, Jaccard, HD95, average surface distance, normalised surface Dice and volume difference between two masks (Metrics Reloaded).
 * New `clean_lesion_mask()`: removes components below a volume per label and clips to a brain mask, with a record of what was removed.
 * `register_images()` gains `estimate_mm`, which estimates rigid and affine transforms (and the affine start of a nonlinear one) on block-averaged copies and applies them to the original images: much faster on thin-slice CT. `symmetric` can be switched off. `affine_parameters()` takes a registration directly.

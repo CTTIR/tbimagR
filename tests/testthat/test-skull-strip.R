@@ -47,3 +47,46 @@ test_that("morphology helpers behave", {
   r <- tbimagR:::block_reduce(array(1:8, c(2, 2, 2)), c(2L, 2L, 2L))
   expect_equal(as.vector(r), 4.5)
 })
+
+test_that("refine_to_tissue grows by up to one block through tissue only", {
+  block <- c(2L, 2L, 1L)
+  coarse <- array(FALSE, c(6, 6, 6))
+  coarse[2:5, 2:5, 2:5] <- TRUE
+  full <- block_expand(coarse, block, c(12, 12, 6))
+  expect_true(all(full[3:10, 3:10, 2:5]))
+  tissue <- array(TRUE, c(12, 12, 6))
+  tissue[11:12, , ] <- FALSE
+  res <- refine_to_tissue(full, tissue, coarse, block)
+  expect_true(res[1, 6, 3])        # two voxels along x
+  expect_true(res[6, 1, 3])        # two voxels along y
+  expect_false(res[6, 6, 1])       # no growth along z (block 1)
+  expect_false(res[11, 6, 3])      # not into non-tissue
+  expect_false(res[1, 1, 3])       # 6-neighbour steps: corner too far
+  expect_true(all(res[full]))      # never shrinks
+  expect_identical(refine_to_tissue(full, tissue, coarse, c(1L, 1L, 1L)),
+                   full)
+})
+
+test_that("intracranial_components keeps large parts inside the skull", {
+  core <- bone <- array(FALSE, c(30, 20, 4))
+  bone[2:19, c(2, 19), ] <- TRUE
+  bone[c(2, 19), 2:19, ] <- TRUE
+  core[4:10, 3:18, ] <- TRUE       # largest part, inside the ring
+  core[13:17, 4:10, ] <- TRUE      # second part, inside the ring
+  core[22:28, 4:16, ] <- TRUE      # outside the ring (face, neck)
+  res <- intracranial_components(core, bone)
+  expect_true(all(res[4:10, 3:18, ]))
+  expect_true(all(res[13:17, 4:10, ]))
+  expect_false(any(res[22:28, , ]))
+  expect_identical(intracranial_components(core, array(FALSE, dim(core))),
+                   largest_component(core) | FALSE)
+})
+
+test_that("fill_holes_2d fills enclosed background only", {
+  m <- matrix(FALSE, 7, 7)
+  m[2:6, c(2, 6)] <- TRUE
+  m[c(2, 6), 2:6] <- TRUE
+  f <- fill_holes_2d(m)
+  expect_true(all(f[3:5, 3:5]))
+  expect_false(f[1, 1])
+})
