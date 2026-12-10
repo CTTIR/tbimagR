@@ -80,7 +80,7 @@ mapping <- file.path(tempdir(), "secure", "id_mapping.csv")
 anonymize_dicom(file.path(work, "dicom"), mapping)
 #> ! This will modify DICOM files in-place. Ensure you have a backup!
 #> Anonymising TBI001 -> TBI001
-#> ✔ DICOM anonymisation complete. Mapping: /tmp/RtmpC6KAof/secure/id_mapping.csv
+#> ✔ DICOM anonymisation complete. Mapping: /tmp/RtmplRDkTz/secure/id_mapping.csv
 utils::read.csv(mapping)
 #>   original_id anon_id
 #> 1      TBI001  TBI001
