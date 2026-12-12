@@ -1,9 +1,15 @@
 Package: tbimagR
 Title: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis
 Version: 0.3.0.9000
-Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
-                   email = "raban.heller@uni-ulm.de",
-      comment = c(affiliation = "Ulm University"))
+Authors@R: c(
+    person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"), comment = c(affiliation = "Ulm University")),
+    person("Andreas", "Bauer", role = "aut"),
+    person("Hans-Joachim", "Riesner", role = "aut"),
+    person("Michael", "Grunert", role = "aut"),
+    person("Gerhard", "Achatz", role = "aut"),
+    person("Bahram", "Biglari", role = "aut"),
+    person("Alexander", "Younsi", role = "aut")
+  )
 Description: Building blocks for computed tomography (CT) and magnetic
     resonance imaging (MRI) analysis in traumatic brain injury (TBI)
     research and teaching. Provides the established CT classifications
