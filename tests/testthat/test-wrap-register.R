@@ -62,3 +62,48 @@ test_that("tool overviews list the optional engines", {
   tools <- tbi_tools(verbose = FALSE)
   expect_true(all(c("SynthMorph", "ANTs", "RNiftyReg") %in% tools$tool))
 })
+
+test_that("transform application preserves label interpolation and output receipts", {
+  dir <- withr::local_tempdir()
+  mov <- touch(file.path(dir, "moving labels.nii.gz"))
+  fixed <- touch(file.path(dir, "reference.nii.gz"))
+  transform <- touch(file.path(dir, "transform.lta"))
+  rec <- local_fake_tools()
+  out <- file.path(dir, "mapped labels.nii.gz")
+  result <- synthmorph_apply(transform, mov, out, interpolation = "nearest",
+                              verbose = FALSE)
+  expect_identical(result, out)
+  expect_true(file.exists(out))
+  expect_true(file.exists(paste0(out, ".tbimagr-run.rds")))
+  expect_identical(rec$calls[[1]]$args,
+                   c("apply", "-m", "nearest", transform, mov, out))
+  pyout <- file.path(dir, "python labels.nii.gz")
+  transforms <- touch(file.path(dir, c("warp.nii.gz", "affine.mat")))
+  result <- antspy_apply(mov, fixed, transforms, pyout,
+                          interpolation = "label", python = "python3",
+                          verbose = FALSE)
+  expect_identical(result, pyout)
+  expect_true(file.exists(pyout))
+  expect_true(file.exists(paste0(pyout, ".tbimagr-run.rds")))
+  args <- rec$calls[[2]]$args
+  expect_identical(args[1], "-I")
+  expect_match(args[2], "apply_antspy\\.py$")
+  expect_identical(arg_value(args, "--interpolation"), "genericLabel")
+  expect_identical(arg_value(args, "--reference"), fixed)
+  expect_identical(tail(args, 2), transforms)
+})
+
+test_that("failed transform application restores the previous output", {
+  dir <- withr::local_tempdir()
+  mov <- touch(file.path(dir, "moving.nii.gz"))
+  transform <- touch(file.path(dir, "transform.lta"))
+  out <- file.path(dir, "existing.nii.gz")
+  writeLines("previous image", out)
+  before <- unname(tools::md5sum(out))
+  rec <- local_fake_tools(exit_code = 7L)
+  result <- synthmorph_apply(transform, mov, out, verbose = FALSE)
+  expect_identical(result, NA_character_)
+  expect_identical(unname(tools::md5sum(out)), before)
+  expect_false(file.exists(paste0(out, ".tbimagr-run.rds")))
+  expect_length(rec$calls, 1)
+})

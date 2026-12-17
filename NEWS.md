@@ -1,4 +1,10 @@
-# tbimagR (development version)
+# tbimagR 0.4.0
+
+* Expand regression coverage for rater-specific QC decisions, invalid QC
+  identifiers, label-transform arguments and failed-output restoration.
+
+* BIDS derivative exports compare canonical session directory paths so mixed
+  Windows separators cannot bypass the identifier collision safeguard.
 
 * NIfTI units are normalized to mm; paired operations enforce physical grids,
   sparse overlays preserve voxel size and external tools receive current data.
