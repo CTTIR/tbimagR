@@ -66,6 +66,31 @@ code. In teaching, comparing `voxel_ml` and `abc2_ml` makes this point,
 and shows how irregular shapes (e.g. subdural haematomas) break the
 ellipsoid assumption.
 
+``` r
+
+plot_abc2(tbi_example("ct_marshall6"), mask, label = 1)
+```
+
+![Epidural mask with the maximum A diameter in yellow and perpendicular
+B extent in blue; the caption compares weighted ABC/2 with source voxel
+volume.](measuring-haematoma_files/figure-html/abc-calipers-1.png)
+
+``` r
+
+area <- apply(mask$data == 1, 3, sum)
+slices <- data.frame(slice = seq_along(area), relative_area = area / max(area),
+                     weight = ifelse(area / max(area) >= .75, 1,
+                                     ifelse(area / max(area) >= .25, .5, 0)))
+ggplot2::ggplot(slices, ggplot2::aes(slice, relative_area, fill = factor(weight))) +
+  ggplot2::geom_col() + ggplot2::geom_hline(yintercept = c(.25, .75), linetype = "dashed") +
+  ggplot2::scale_fill_manual(values = c("0"="#CBD5E1", "0.5"="#56B4E9", "1"="#0072B2"), name="Slice weight") +
+  ggplot2::labs(x="Axial slice", y="Area / maximum area", title="How each slice contributes to C") + theme_tbi()
+```
+
+![Each axial slice contributes zero, half or one slice to C according to
+its area relative to the largest lesion
+slice.](measuring-haematoma_files/figure-html/slice-weights-1.png)
+
 ## Thickness of an extra-axial haematoma
 
 For epidural and subdural haematomas, the maximal thickness
@@ -125,7 +150,10 @@ large lesions and is unstable on small ones.
 [`segmentation_agreement()`](https://cttir.github.io/tbimagR/reference/segmentation_agreement.md)
 pairs it with boundary distances (HD95, average surface distance), the
 normalised surface Dice at a tolerance in mm, and the volume difference,
-as recommended by Metrics Reloaded (Maier-Hein et al. 2024).
+as motivated by Metrics Reloaded (Maier-Hein et al. 2024). The boundary
+implementation uses unweighted surface-voxel centres, not area-weighted
+surfels. Use `max_points = Inf` for all boundary points and inspect
+`surface_approximate` when subsampling is enabled.
 
 Here a second “reader” outlines the epidural haematoma of the phantom 2
 voxels further to the patient’s right (into the inner table) and misses
@@ -143,11 +171,14 @@ shifted[, , last] <- FALSE
 reader_b$data[edh] <- 0L
 reader_b$data[shifted] <- 1L
 segmentation_agreement(reader_a, reader_b, label = 1)
-#> # A tibble: 1 × 11
+#> # A tibble: 1 × 17
 #>    dice jaccard volume_a_ml volume_b_ml volume_diff_ml volume_diff_pct hd95_mm
 #>   <dbl>   <dbl>       <dbl>       <dbl>          <dbl>           <dbl>   <dbl>
 #> 1 0.666   0.499        39.0        39.0         -0.064          -0.164       4
-#> # ℹ 4 more variables: hd_mm <dbl>, assd_mm <dbl>, nsd <dbl>, tolerance_mm <dbl>
+#> # ℹ 10 more variables: hd_mm <dbl>, assd_mm <dbl>, nsd <dbl>,
+#> #   tolerance_mm <dbl>, surface_method <chr>, surface_approximate <lgl>,
+#> #   surface_points_a <int>, surface_points_b <int>, surface_total_a <int>,
+#> #   surface_total_b <int>
 ```
 
 The normalised surface Dice depends on the tolerance; plotting it over a
@@ -172,7 +203,9 @@ ggplot2::ggplot(curve, ggplot2::aes(tolerance_mm, nsd)) +
   ggplot2::theme_minimal(base_size = 12)
 ```
 
-![](measuring-haematoma_files/figure-html/agreement-curve-1.png)
+![Surface-voxel agreement increases with distance tolerance; the dashed
+line shows Dice overlap for the same two synthetic
+outlines.](measuring-haematoma_files/figure-html/agreement-curve-1.png)
 
 [`lesion_change_map()`](https://cttir.github.io/tbimagR/reference/lesion_change_map.md)
 draws where the outlines differ; here “resolved” means reader A only and
@@ -185,4 +218,6 @@ plot_slice(tbi_example("ct_marshall6"), diff_map$map,
            labels = diff_map$labels, window = "subdural", alpha = 0.7)
 ```
 
-![](measuring-haematoma_files/figure-html/agreement-map-1.png)
+![Stable, reader-A-only and reader-B-only regions show where two
+outlines differ on the same CT
+grid.](measuring-haematoma_files/figure-html/agreement-map-1.png)

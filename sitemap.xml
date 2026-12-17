@@ -9,11 +9,15 @@
 <url><loc>https://cttir.github.io/tbimagR/articles/longitudinal-registration.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/articles/measuring-haematoma.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/articles/midline-shift.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/articles/study-workflow.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/articles/three-dimensional.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/articles/validation-agreement.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/authors.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/index.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/news/index.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/affine_parameters.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/anonymize_dicom.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/apply_qc.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/apply_transform.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/blastct_segment.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/cde_dictionary.html</loc></url>
@@ -41,6 +45,7 @@
 <url><loc>https://cttir.github.io/tbimagR/reference/label_components.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/landmarks_template.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/lesion_change_map.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/lesion_mesh.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/lesion_thickness.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/lesion_volumes.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/log_exclusion.html</loc></url>
@@ -49,12 +54,16 @@
 <url><loc>https://cttir.github.io/tbimagR/reference/pal_modality.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/pal_phase.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/phase_from_days.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/plot_abc2.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_checkerboard.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_coverage.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_difference.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_forest.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/plot_lesion_3d.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_lesion_volumes.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/plot_midline.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_montage.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/plot_orthogonal.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_slice.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_spaghetti.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/plot_violin_box.html</loc></url>
@@ -95,6 +104,7 @@
 <url><loc>https://cttir.github.io/tbimagR/reference/update_qc_log.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/validate_qc_log.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/validate_registry.html</loc></url>
+<url><loc>https://cttir.github.io/tbimagR/reference/view_lesions.html</loc></url>
 <url><loc>https://cttir.github.io/tbimagR/reference/voxel_to_world.html</loc></url>
 </urlset>
 

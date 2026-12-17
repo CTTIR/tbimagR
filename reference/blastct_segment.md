@@ -49,8 +49,15 @@ blastct_segment(
 
 - overwrite:
 
-  Logical. Run again if the output exists? Default `FALSE`, so finished
-  images are skipped.
+  Logical. Run again if the output exists? Default `FALSE`, so only
+  outputs with matching complete run receipts are reused. Existing
+  outputs without a receipt, changed inputs/parameters, or missing
+  sidecars require a new output path or explicit `overwrite = TRUE`.
+  Each successful run writes `<output>.tbimagr-run.rds` with command,
+  tool identity, package version and input/output checksums. Replacement
+  runs preserve the previous files until every requested artifact is
+  produced; failed runs restore the prior files and receipt. Output
+  locks prevent concurrent writers to the same artifacts.
 
 - verbose:
 
@@ -84,14 +91,7 @@ validation study. *The Lancet Digital Health* 2(6):e314–e322.
 ## Examples
 
 ``` r
-# Without BLAST-CT: an existing output is returned as is.
-dir <- file.path(tempdir(), "blastct-example")
-dir.create(dir, showWarnings = FALSE)
-ct <- file.path(dir, "sub-01_ct.nii.gz")
-file.create(ct, file.path(dir, "sub-01_ct_blastct.nii.gz"))
-#> [1] TRUE TRUE
-blastct_segment(ct)
-#> ℹ Output exists, skipping: /tmp/Rtmpv405r5/blastct-example/sub-01_ct_blastct.nii.gz
-#> [1] "/tmp/Rtmpv405r5/blastct-example/sub-01_ct_blastct.nii.gz"
-unlink(dir, recursive = TRUE)
+if (FALSE) { # \dontrun{
+blastct_segment("head_ct.nii.gz", output_dir = "derivatives")
+} # }
 ```

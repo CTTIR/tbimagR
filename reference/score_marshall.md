@@ -48,7 +48,9 @@ score_marshall(
 
 ## Value
 
-Ordered factor with levels `"I"` \< `"II"` \< ... \< `"VI"`.
+Unordered factor with display levels `"I"`, `"II"`, ..., `"VI"`. These
+categories are not a monotonic severity scale; use nominal agreement and
+do not infer ordinal contrasts from their display order.
 
 ## Details
 
@@ -76,6 +78,11 @@ classification of head injury based on computerized tomography. *Journal
 of Neurosurgery* 75(Suppl):S14–S20.
 [doi:10.3171/sup.1991.75.1s.0s14](https://doi.org/10.3171/sup.1991.75.1s.0s14)
 
+Thelin EP, Nelson DW, Vehviläinen J, et al. (2017). Evaluation of novel
+computerized tomography scoring systems in human traumatic brain injury.
+*PLOS Medicine* 14(8):e1002368.
+[doi:10.1371/journal.pmed.1002368](https://doi.org/10.1371/journal.pmed.1002368)
+
 ## See also
 
 Other CT scores:
@@ -91,7 +98,7 @@ Other CT scores:
 score_marshall(midline_shift_mm = 2, cisterns = "present", mass_ml = 0,
                evacuated = FALSE, any_pathology = TRUE)
 #> [1] II
-#> Levels: I < II < III < IV < V < VI
+#> Levels: I II III IV V VI
 
 # Vectorised, e.g. over a reader table
 reads <- data.frame(
@@ -103,5 +110,5 @@ reads <- data.frame(
 )
 score_marshall(data = reads)
 #> [1] I  IV VI
-#> Levels: I < II < III < IV < V < VI
+#> Levels: I II III IV V VI
 ```

@@ -77,7 +77,7 @@ score_all(reader)[, c("pat_id", "marshall", "rotterdam", "helsinki",
                       "stockholm")]
 #> # A tibble: 3 × 5
 #>   pat_id    marshall rotterdam helsinki stockholm
-#>   <chr>     <ord>        <int>    <int>     <dbl>
+#>   <chr>     <fct>        <int>    <int>     <dbl>
 #> 1 marshall2 II               2        2       1  
 #> 2 marshall4 IV               4        3       1.7
 #> 3 marshall6 VI               4        3       1.6

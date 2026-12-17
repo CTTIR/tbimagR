@@ -14,3 +14,9 @@
   Registration](https://cttir.github.io/tbimagR/articles/longitudinal-registration.md):
 - [External Tools and Open
   Datasets](https://cttir.github.io/tbimagR/articles/external-tools.md):
+- [Lesion surfaces and linked image
+  exploration](https://cttir.github.io/tbimagR/articles/three-dimensional.md):
+- [A Reproducible Study: Registry, QC and
+  Export](https://cttir.github.io/tbimagR/articles/study-workflow.md):
+- [Validation and Agreement: What the Numbers
+  Establish](https://cttir.github.io/tbimagR/articles/validation-agreement.md):

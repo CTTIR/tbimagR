@@ -28,18 +28,20 @@ a lesion mask and ground-truth tables.
 
 library(patchwork)
 phantoms <- c("ct_marshall2", "ct_marshall4", "ct_marshall6")
-titles <- c("Marshall II: contusion", "Marshall IV: subdural",
-            "Marshall VI: epidural + IVH")
+titles <- c("Contusion · II", "Subdural · IV", "Epidural + IVH · VI")
 wrap_plots(lapply(seq_along(phantoms), function(i) {
   plot_slice(tbi_example(phantoms[i]), tbi_example(phantoms[i], "mask"),
              window = "subdural") +
-    ggplot2::labs(title = titles[i], subtitle = NULL)
+    ggplot2::labs(title = titles[i], subtitle = NULL) +
+    ggplot2::theme(plot.title = ggplot2::element_text(size = 12))
 }), nrow = 1) +
   plot_layout(guides = "collect") &
   ggplot2::theme(legend.position = "bottom")
 ```
 
-![](getting-started_files/figure-html/gallery-1.png)
+![Three synthetic CT cases with known contusion, subdural, epidural and
+ventricular lesion masks; short headings identify the teaching
+classifications.](getting-started_files/figure-html/gallery-1.png)
 
 ``` r
 
@@ -61,7 +63,9 @@ mask <- read_image(tbi_example("ct_marshall4", "mask"))
 plot_slice(ct, mask, window = "subdural")
 ```
 
-![](getting-started_files/figure-html/unnamed-chunk-4-1.png)
+![Synthetic CT slice with the supplied lesion mask; orientation letters
+show patient side and the displayed CT window is
+stated.](getting-started_files/figure-html/unnamed-chunk-4-1.png)
 
 [`plot_montage()`](https://cttir.github.io/tbimagR/reference/plot_montage.md)
 shows several slices at once, here through the whole epidural haematoma:
@@ -72,7 +76,26 @@ plot_montage(tbi_example("ct_marshall6"), tbi_example("ct_marshall6", "mask"),
              n = 6, window = "subdural")
 ```
 
-![](getting-started_files/figure-html/montage-1.png)
+![Six axial slices show the extent of the synthetic epidural lesion in a
+consistent subdural
+window.](getting-started_files/figure-html/montage-1.png)
+
+## Inspect one location in three planes
+
+``` r
+
+plot_orthogonal(ct, mask, window = "subdural")
+```
+
+![Linked axial, coronal and sagittal views through the synthetic
+subdural mask; blue crosshairs mark one location and scale bars show
+millimetres.](getting-started_files/figure-html/three-planes-1.png)
+
+The crosshairs identify the same voxel. Oblique acquisitions retain
+their native planes; this view does not silently reslice the anatomy.
+See the [3D and interactive
+tutorial](https://cttir.github.io/tbimagR/articles/three-dimensional.md)
+to navigate the volume.
 
 ## Measure the lesions
 
@@ -92,7 +115,8 @@ vols
 plot_lesion_volumes(vols)
 ```
 
-![](getting-started_files/figure-html/unnamed-chunk-5-1.png)
+![Voxel-count lesion volumes by class for the synthetic subdural
+teaching case.](getting-started_files/figure-html/unnamed-chunk-5-1.png)
 
 The volumes match the ground truth used to build the phantom:
 
@@ -129,7 +153,7 @@ scored[, c("pat_id", "midline_shift_mm", "mass_ml", "marshall",
            "rotterdam", "helsinki", "stockholm")]
 #> # A tibble: 3 × 7
 #>   pat_id    midline_shift_mm mass_ml marshall rotterdam helsinki stockholm
-#>   <chr>                <dbl>   <dbl> <ord>        <int>    <int>     <dbl>
+#>   <chr>                <dbl>   <dbl> <fct>        <int>    <int>     <dbl>
 #> 1 marshall2                0     4.2 II               2        2       1  
 #> 2 marshall4                7    16.8 IV               4        3       1.7
 #> 3 marshall6                6    39   VI               4        3       1.6
@@ -151,7 +175,7 @@ tbi_create_project(proj, open = FALSE)
 #> ── Creating TBI project: TBI Imaging Analysis ──────────────────────────────────
 #> ✔ Directory structure created.
 #> ✔ Templates created.
-#> ✔ Project created at /tmp/RtmpfSRniV/tbi-study
+#> ✔ Project created at /tmp/RtmpWMRgMI/tbi-study
 #> ℹ Next steps:
 #>   1. Place DICOM files in data/raw/dicom/
 #>   2. Fill in data/metadata/imaging_registry.csv
@@ -187,6 +211,12 @@ unlink(proj, recursive = TRUE)
 - [`vignette("longitudinal-registration")`](https://cttir.github.io/tbimagR/articles/longitudinal-registration.md):
   skull stripping, registration of follow-up scans and maps of new and
   resolved lesion.
+- [`vignette("three-dimensional")`](https://cttir.github.io/tbimagR/articles/three-dimensional.md):
+  exact lesion surfaces and linked interactive inspection.
+- [`vignette("study-workflow")`](https://cttir.github.io/tbimagR/articles/study-workflow.md):
+  a registry, explicit QC decisions and traceable exports.
+- [`vignette("validation-agreement")`](https://cttir.github.io/tbimagR/articles/validation-agreement.md):
+  overlap, boundaries and method agreement.
 - [`vignette("external-tools")`](https://cttir.github.io/tbimagR/articles/external-tools.md):
   segmentation with BLAST-CT, TotalSegmentator and SynthSeg, and the
   open datasets.

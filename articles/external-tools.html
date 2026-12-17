@@ -17,7 +17,8 @@
 <link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="External Tools and Open Datasets">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="External Tools and Open Datasets">
 <meta name="theme-color" content="#1565c0">
 <script defer data-domain="cttir.github.io/tbimagr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
 <!-- Package browser icons -->
@@ -37,7 +38,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,6 +61,9 @@
     <li><a class="dropdown-item" href="../articles/midline-shift.html">Midline Shift and Ventricular Indices</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-registration.html">Following Lesions Over Time: Skull Stripping and Registration</a></li>
     <li><a class="dropdown-item" href="../articles/external-tools.html">External Tools and Open Datasets</a></li>
+    <li><a class="dropdown-item" href="../articles/three-dimensional.html">Lesion surfaces and linked image exploration</a></li>
+    <li><a class="dropdown-item" href="../articles/study-workflow.html">A Reproducible Study: Registry, QC and Export</a></li>
+    <li><a class="dropdown-item" href="../articles/validation-agreement.html">Validation and Agreement: What the Numbers Establish</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -119,9 +123,9 @@
 </h2>
 <p>tbimagR wraps command-line tools that segment CT and MRI. They are
 optional and installed separately. Each wrapper writes its output next
-to the input (or in <code>output_dir</code>), skips the work if the
-output already exists, and returns the path of the result, or
-<code>NA</code> with a warning if the tool fails.</p>
+to the input (or in <code>output_dir</code>), reuses complete outputs
+only when their input/parameter receipt matches, and returns the path of
+the result, or <code>NA</code> with a warning if the tool fails.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -203,11 +207,13 @@ output already exists, and returns the path of the result, or
 </tr>
 </tbody>
 </table>
-<p>For each of these jobs tbimagR also has a function that runs in R
-alone: <code><a href="../reference/ct_brain_mask.html">ct_brain_mask()</a></code> instead of SynthStrip or
-TotalSegmentator for CT brain masks, <code><a href="../reference/register_images.html">register_images()</a></code>
-(NiftyReg via the ‘RNiftyReg’ package) instead of SynthMorph or ANTs,
-and manual or imported masks for lesion volumes.</p>
+<p>Several core operations have R implementations:
+<code><a href="../reference/ct_brain_mask.html">ct_brain_mask()</a></code> instead of SynthStrip or TotalSegmentator
+for CT brain masks, <code><a href="../reference/register_images.html">register_images()</a></code> (NiftyReg via the
+‘RNiftyReg’ package) instead of SynthMorph or ANTs, and manual or
+imported masks for lesion volumes. Manual masks are reference inputs;
+they are not an automatic lesion-segmentation engine. DICOM conversion
+requires dcm2niix.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_tools.html">tbi_tools</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> BLAST-CT: not found</span></span>
@@ -239,6 +245,24 @@ every mask with <code><a href="../reference/plot_slice.html">plot_slice()</a></c
 quality-control log.</p>
 </div>
 <div class="section level2">
+<h2 id="keep-the-evidence-chain-visible">Keep the evidence chain visible<a class="anchor" aria-label="anchor" href="#keep-the-evidence-chain-visible"></a>
+</h2>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, y<span class="op">=</span><span class="fl">1</span>, label<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Input image"</span>, <span class="st">"External tool"</span>, <span class="st">"Label map"</span>, <span class="st">"Visual QC"</span>, <span class="st">"Measurement"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">steps</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span>data<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,y<span class="op">=</span><span class="fl">1</span><span class="op">)</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>xend<span class="op">=</span><span class="va">x</span><span class="op">+</span><span class="fl">.7</span>,yend<span class="op">=</span><span class="fl">1</span><span class="op">)</span>,</span>
+<span>                        arrow<span class="op">=</span><span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>length<span class="op">=</span><span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">.12</span>,<span class="st">"inches"</span><span class="op">)</span><span class="op">)</span>, colour<span class="op">=</span><span class="st">"#56758A"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label<span class="op">=</span><span class="va">label</span><span class="op">)</span>, fill<span class="op">=</span><span class="st">"#EAF3F8"</span>, colour<span class="op">=</span><span class="st">"#17374D"</span>, size<span class="op">=</span><span class="fl">3.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>xlim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>,<span class="fl">5.5</span><span class="op">)</span>,ylim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.7</span>,<span class="fl">1.3</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title<span class="op">=</span><span class="st">"A file is one part of a completed run"</span>, subtitle<span class="op">=</span><span class="st">"Keep input hashes, parameters, tool identity, required outputs and the QC decision"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="external-tools_files/figure-html/tool-flow-1.png" class="r-plt" alt="Processing flow from input image through an optional external tool, label-map verification, human QC and measured outputs with a matching run receipt." width="768"></p>
+<p>No external-model prediction is substituted for a manual mask in this
+tutorial. The commands above are examples until the named tools have
+actually run. An existing image with a missing requested mask or volume
+table is incomplete.</p>
+</div>
+<div class="section level2">
 <h2 id="python">Python<a class="anchor" aria-label="anchor" href="#python"></a>
 </h2>
 <p>tbimagR never needs Python. Where a Python package does a job well,
@@ -246,7 +270,7 @@ tbimagR can call it as a separate process (no Python is embedded in R,
 and nothing is installed for you). <code><a href="../reference/tbi_python.html">tbi_python()</a></code> lists these
 packages, and other Python packages that are useful for TBI imaging,
 with the R function that does the same job:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">py</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_python.html">tbi_python</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">py</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"package"</span>, <span class="st">"purpose"</span>, <span class="st">"tbimagR"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 11 × 3</span></span></span>
@@ -268,9 +292,9 @@ at its Python with the <code>PYTHON_BIN</code> environment variable (in
 <code>.Renviron</code> to make it permanent). Command-line tools
 installed with pip (<code>TotalSegmentator</code>,
 <code>blast-ct</code>) must be on the <code>PATH</code>.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv ~/venvs/tbi</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="ex">~/venvs/tbi/bin/pip</span> install pydicom antspyx TotalSegmentator</span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv ~/venvs/tbi</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="ex">~/venvs/tbi/bin/pip</span> install pydicom antspyx TotalSegmentator</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>PYTHON_BIN <span class="op">=</span> <span class="st">"~/venvs/tbi/bin/python"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/tbi_python.html">tbi_python</a></span><span class="op">(</span>check <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"package"</span>, <span class="st">"installed"</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
@@ -288,7 +312,7 @@ installed with pip (<code>TotalSegmentator</code>,
 <p><code><a href="../reference/tbi_datasets.html">tbi_datasets()</a></code> lists CT and MRI datasets useful for TBI
 method development and teaching, with how to get access and the
 licence:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_datasets.html">tbi_datasets</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">ds</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"modality"</span>, <span class="st">"n"</span>, <span class="st">"licence"</span>, <span class="st">"redistributable"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 28 × 5</span></span></span>
@@ -312,7 +336,7 @@ marks those whose licence also allows sharing copies. Datasets that can
 be downloaded without registration are fetched with
 <code><a href="../reference/download_dataset.html">download_dataset()</a></code>; for the others it prints how to
 apply.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/download_dataset.html">download_dataset</a></span><span class="op">(</span><span class="st">"center-tbi"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> CENTER-TBI cannot be downloaded directly.</span></span>
 <span><span class="co">#&gt;   Access: study plan proposal and data use agreement.</span></span>

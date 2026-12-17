@@ -65,7 +65,9 @@ library(patchwork)
   theme(legend.position = "bottom")
 ```
 
-![](longitudinal-registration_files/figure-html/series-1.png)
+![Baseline and follow-up synthetic contusion scans before alignment,
+with consistent lesion
+colours.](longitudinal-registration_files/figure-html/series-1.png)
 
 The slices do not match: the follow-up is tilted, so the same slice
 number shows a different part of the brain.
@@ -93,7 +95,8 @@ plot_montage(base, brain, n = 6, ncol = 3,
   labs(title = "Brain mask on the baseline CT")
 ```
 
-![](longitudinal-registration_files/figure-html/strip-montage-1.png)
+![CT brain mask shown across six axial slices for visual
+inspection.](longitudinal-registration_files/figure-html/strip-montage-1.png)
 
 ``` r
 
@@ -105,7 +108,9 @@ wrap_plots(lapply(planes, function(p) plot_slice(base, plane = p) +
                       labs(title = NULL, subtitle = NULL)), nrow = 1)
 ```
 
-![](longitudinal-registration_files/figure-html/strip-planes-1.png)
+![Axial, coronal and sagittal views compare the source CT and the
+skull-stripped
+image.](longitudinal-registration_files/figure-html/strip-planes-1.png)
 
 Top: the CT. Bottom: after
 [`skull_strip()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md).
@@ -155,7 +160,8 @@ ggplot(cov, aes(covered, interaction(name, phantom, sep = "  "),
   theme_minimal()
 ```
 
-![](longitudinal-registration_files/figure-html/coverage-plot-1.png)
+![Fraction of each known synthetic lesion retained by the CT brain
+mask.](longitudinal-registration_files/figure-html/coverage-plot-1.png)
 
 Voxels the mask leaves out are the partial-volume rim of the haematomas
 above 100 HU, where blood meets bone. Raise `brain_hu[2]` or `extra_mm`
@@ -206,7 +212,9 @@ ggplot(mv, aes(y = parameter)) +
   theme_minimal()
 ```
 
-![](longitudinal-registration_files/figure-html/movement-1.png)
+![Estimated rigid movement compared with the known movement used to
+create the follow-up
+phantom.](longitudinal-registration_files/figure-html/movement-1.png)
 
 ### Checking a registration by eye
 
@@ -220,7 +228,9 @@ plot_checkerboard(base, fu, tiles = 6) + labs(title = "Before") +
   plot_checkerboard(base, reg$image, tiles = 6) + labs(title = "After")
 ```
 
-![](longitudinal-registration_files/figure-html/checkerboard-1.png)
+![Paired checkerboards compare alignment before and after registration
+at the same anatomical
+location.](longitudinal-registration_files/figure-html/checkerboard-1.png)
 
 The difference image (day 2 minus day 0) shows the same. Before
 registration the whole head outline appears twice. After registration,
@@ -238,7 +248,9 @@ plot_difference(base, fu, slice = s) + labs(title = "Before") +
   plot_layout(guides = "collect") & theme(legend.position = "bottom")
 ```
 
-![](longitudinal-registration_files/figure-html/difference-1.png)
+![Paired CT difference maps show reduced skull-edge mismatch after
+registration, using common intensity
+limits.](longitudinal-registration_files/figure-html/difference-1.png)
 
 ## A longitudinal series
 
@@ -313,7 +325,9 @@ plot_montage(long$image[[2]], change$map, n = 6, ncol = 3,
        subtitle = "on the registered day-2 CT, brain window")
 ```
 
-![](longitudinal-registration_files/figure-html/change-montage-1.png)
+![Six slices locate stable, new and resolved contusion voxels on the
+registered follow-up
+CT.](longitudinal-registration_files/figure-html/change-montage-1.png)
 
 ``` r
 
@@ -332,7 +346,9 @@ ggplot(bars, aes(ml, "IPH", fill = class)) +
   theme(legend.position = "bottom")
 ```
 
-![](longitudinal-registration_files/figure-html/change-bars-1.png)
+![Source-mask volumes of stable, new and resolved contusion in the
+common reference
+grid.](longitudinal-registration_files/figure-html/change-bars-1.png)
 
 The contusion grew mainly at its rim, and almost none of the baseline
 lesion has resolved: the typical picture of haemorrhagic progression.

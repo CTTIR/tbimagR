@@ -18,7 +18,8 @@ export_bids_derivatives(
   source = NULL,
   generated_by = list(Name = "tbimagR"),
   definitions = list(),
-  pixdim = NULL
+  pixdim = NULL,
+  overwrite = FALSE
 )
 ```
 
@@ -67,6 +68,13 @@ export_bids_derivatives(
 
   Numeric vector of length 3 (mm). Only for a plain array.
 
+- overwrite:
+
+  Logical. Replace an existing derivative only when its sidecar's entity
+  fingerprint matches these inputs. Default `FALSE`. Older exports
+  without fingerprints cannot be extended or replaced in the same
+  subject directory automatically; use a separate output dataset.
+
 ## Value
 
 Character vector of the files written, invisibly.
@@ -84,7 +92,16 @@ Character vector of the files written, invisibly.
 
 Patient and session IDs are reduced to letters and digits, as BIDS
 labels require (`"TBI-001"` becomes `"TBI001"`, `"ses-01"` becomes
-`"01"`).
+`"01"`). Sanitisation collisions are rejected. An entity fingerprint in
+each sidecar records the exact input identifiers without copying them
+into the public JSON. It is an integrity check, not an anonymisation
+method.
+
+All artifacts are validated and staged before publication. Files are
+replaced individually by rename; a caught publication error rolls back
+the earlier files. A process or machine crash is not a dataset-wide
+transaction. A lock directory prevents concurrent exports to the same
+dataset; after an interrupted run, inspect outputs before removing it.
 
 ## References
 

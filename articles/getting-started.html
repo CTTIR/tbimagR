@@ -17,7 +17,8 @@
 <link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting Started with tbimagR">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Getting Started with tbimagR">
 <meta name="theme-color" content="#1565c0">
 <script defer data-domain="cttir.github.io/tbimagr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
 <!-- Package browser icons -->
@@ -37,7 +38,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,6 +61,9 @@
     <li><a class="dropdown-item" href="../articles/midline-shift.html">Midline Shift and Ventricular Indices</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-registration.html">Following Lesions Over Time: Skull Stripping and Registration</a></li>
     <li><a class="dropdown-item" href="../articles/external-tools.html">External Tools and Open Datasets</a></li>
+    <li><a class="dropdown-item" href="../articles/three-dimensional.html">Lesion surfaces and linked image exploration</a></li>
+    <li><a class="dropdown-item" href="../articles/study-workflow.html">A Reproducible Study: Registry, QC and Export</a></li>
+    <li><a class="dropdown-item" href="../articles/validation-agreement.html">Validation and Agreement: What the Numbers Establish</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -133,16 +137,16 @@ Each has a lesion mask and ground-truth tables.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
 <span><span class="va">phantoms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ct_marshall2"</span>, <span class="st">"ct_marshall4"</span>, <span class="st">"ct_marshall6"</span><span class="op">)</span></span>
-<span><span class="va">titles</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Marshall II: contusion"</span>, <span class="st">"Marshall IV: subdural"</span>,</span>
-<span>            <span class="st">"Marshall VI: epidural + IVH"</span><span class="op">)</span></span>
+<span><span class="va">titles</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Contusion · II"</span>, <span class="st">"Subdural · IV"</span>, <span class="st">"Epidural + IVH · VI"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">phantoms</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/plot_slice.html">plot_slice</a></span><span class="op">(</span><span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="va">phantoms</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="va">phantoms</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="st">"mask"</span><span class="op">)</span>,</span>
 <span>             window <span class="op">=</span> <span class="st">"subdural"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">titles</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, subtitle <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">titles</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, subtitle <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>guides <span class="op">=</span> <span class="st">"collect"</span><span class="op">)</span> <span class="op">&amp;</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/gallery-1.png" class="r-plt" alt="" width="816"></p>
+<p><img src="getting-started_files/figure-html/gallery-1.png" class="r-plt" alt="Three synthetic CT cases with known contusion, subdural, epidural and ventricular lesion masks; short headings identify the teaching classifications." width="1008"></p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_image.html">read_image</a></span><span class="op">(</span><span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall4"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ct</span></span>
@@ -155,18 +159,29 @@ picture). With a mask it picks the slice with the largest lesion:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mask</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_image.html">read_image</a></span><span class="op">(</span><span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall4"</span>, <span class="st">"mask"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_slice.html">plot_slice</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">mask</span>, window <span class="op">=</span> <span class="st">"subdural"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="Synthetic CT slice with the supplied lesion mask; orientation letters show patient side and the displayed CT window is stated." width="672"></p>
 <p><code><a href="../reference/plot_montage.html">plot_montage()</a></code> shows several slices at once, here
 through the whole epidural haematoma:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_montage.html">plot_montage</a></span><span class="op">(</span><span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall6"</span><span class="op">)</span>, <span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall6"</span>, <span class="st">"mask"</span><span class="op">)</span>,</span>
 <span>             n <span class="op">=</span> <span class="fl">6</span>, window <span class="op">=</span> <span class="st">"subdural"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/montage-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="getting-started_files/figure-html/montage-1.png" class="r-plt" alt="Six axial slices show the extent of the synthetic epidural lesion in a consistent subdural window." width="672"></p>
+</div>
+<div class="section level2">
+<h2 id="inspect-one-location-in-three-planes">Inspect one location in three planes<a class="anchor" aria-label="anchor" href="#inspect-one-location-in-three-planes"></a>
+</h2>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_orthogonal.html">plot_orthogonal</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">mask</span>, window <span class="op">=</span> <span class="st">"subdural"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/three-planes-1.png" class="r-plt" alt="Linked axial, coronal and sagittal views through the synthetic subdural mask; blue crosshairs mark one location and scale bars show millimetres." width="1008"></p>
+<p>The crosshairs identify the same voxel. Oblique acquisitions retain
+their native planes; this view does not silently reslice the anatomy.
+See the <a href="three-dimensional.html">3D and interactive tutorial</a>
+to navigate the volume.</p>
 </div>
 <div class="section level2">
 <h2 id="measure-the-lesions">Measure the lesions<a class="anchor" aria-label="anchor" href="#measure-the-lesions"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vols</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lesion_volumes.html">lesion_volumes</a></span><span class="op">(</span><span class="va">mask</span><span class="op">)</span></span>
 <span><span class="va">vols</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 6</span></span></span>
@@ -179,9 +194,9 @@ through the whole epidural haematoma:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 SAH           0       0              0        0  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     6 oedema        0       0              0        0</span></span>
 <span><span class="fu"><a href="../reference/plot_lesion_volumes.html">plot_lesion_volumes</a></span><span class="op">(</span><span class="va">vols</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="Voxel-count lesion volumes by class for the synthetic subdural teaching case." width="672"></p>
 <p>The volumes match the ground truth used to build the phantom:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tbi_example.html">tbi_example_truth</a></span><span class="op">(</span><span class="st">"volumes"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 24 × 7</span></span></span>
 <span><span class="co">#&gt;    label name   n_voxels volume_ml n_components largest_ml variant  </span></span>
@@ -204,14 +219,14 @@ through the whole epidural haematoma:</p>
 <p>Most CT scores are read by a radiologist. tbimagR keeps the readings
 in a reader table (one row per patient, session and reader) and computes
 all scores from it:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reader</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_example.html">tbi_example_truth</a></span><span class="op">(</span><span class="st">"reader"</span><span class="op">)</span></span>
 <span><span class="va">scored</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reader_template.html">score_all</a></span><span class="op">(</span><span class="va">reader</span><span class="op">)</span></span>
 <span><span class="va">scored</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pat_id"</span>, <span class="st">"midline_shift_mm"</span>, <span class="st">"mass_ml"</span>, <span class="st">"marshall"</span>,</span>
 <span>           <span class="st">"rotterdam"</span>, <span class="st">"helsinki"</span>, <span class="st">"stockholm"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">#&gt;   pat_id    midline_shift_mm mass_ml marshall rotterdam helsinki stockholm</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;ord&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> marshall2                0     4.2 II               2        2       1  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> marshall4                7    16.8 IV               4        3       1.7</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> marshall6                6    39   VI               4        3       1.6</span></span></code></pre></div>
@@ -223,14 +238,14 @@ all scores from it:</p>
 registry templates, analysis scripts and a quality-control log.
 <code><a href="../reference/tbi_run_pipeline.html">tbi_run_pipeline()</a></code> lists the processing steps and the
 function that performs each one.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"tbi-study"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/tbi_create_project.html">tbi_create_project</a></span><span class="op">(</span><span class="va">proj</span>, open <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Creating TBI project: TBI Imaging Analysis</span> <span style="color: #00BBBB;">──────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Directory structure created.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Templates created.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Project created at <span style="color: #0000BB;">/tmp/RtmpfSRniV/tbi-study</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Project created at <span style="color: #0000BB;">/tmp/RtmpWMRgMI/tbi-study</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Next steps:</span></span>
 <span><span class="co">#&gt;   1. Place DICOM files in <span style="color: #0000BB;">data/raw/dicom/</span></span></span>
 <span><span class="co">#&gt;   2. Fill in <span style="color: #0000BB;">data/metadata/imaging_registry.csv</span></span></span>
@@ -270,6 +285,15 @@ indices.</li>
 <code><a href="../articles/longitudinal-registration.html">vignette("longitudinal-registration")</a></code>: skull stripping,
 registration of follow-up scans and maps of new and resolved
 lesion.</li>
+<li>
+<code><a href="../articles/three-dimensional.html">vignette("three-dimensional")</a></code>: exact lesion surfaces
+and linked interactive inspection.</li>
+<li>
+<code><a href="../articles/study-workflow.html">vignette("study-workflow")</a></code>: a registry, explicit QC
+decisions and traceable exports.</li>
+<li>
+<code><a href="../articles/validation-agreement.html">vignette("validation-agreement")</a></code>: overlap, boundaries
+and method agreement.</li>
 <li>
 <code><a href="../articles/external-tools.html">vignette("external-tools")</a></code>: segmentation with BLAST-CT,
 TotalSegmentator and SynthSeg, and the open datasets.</li>

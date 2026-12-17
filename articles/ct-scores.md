@@ -29,7 +29,7 @@ score_all(reader)[, c("pat_id", "marshall", "rotterdam", "helsinki",
                       "stockholm_tsah", "stockholm")]
 #> # A tibble: 3 × 6
 #>   pat_id    marshall rotterdam helsinki stockholm_tsah stockholm
-#>   <chr>     <ord>        <int>    <int>          <int>     <dbl>
+#>   <chr>     <fct>        <int>    <int>          <int>     <dbl>
 #> 1 marshall2 II               2        2              0       1  
 #> 2 marshall4 IV               4        3              0       1.7
 #> 3 marshall6 VI               4        3              2       1.6
@@ -48,6 +48,34 @@ tbi_example_truth("scores")
 #> 3 marshall6 ses-01  VI               4        3              2       1.6
 ```
 
+## Read the findings beside the resulting scores
+
+Marshall classes are nominal categories, not an ordered severity scale.
+The following table-shaped figure keeps each score’s own definition and
+range; colours identify columns rather than implying comparability
+across scores.
+
+``` r
+
+scored <- score_all(reader)
+shown <- scored[, c("pat_id", "midline_shift_mm", "mass_ml", "marshall", "rotterdam", "helsinki")]
+shown$pat_id <- sub("marshall", "Case ", shown$pat_id)
+long <- do.call(rbind, lapply(names(shown)[-1], function(item) {
+  data.frame(case = shown$pat_id, item = item, value = as.character(shown[[item]]))
+}))
+long$item <- factor(long$item, levels=names(shown)[-1],
+                    labels=c("Shift (mm)","Mass (mL)","Marshall","Rotterdam","Helsinki"))
+ggplot2::ggplot(long, ggplot2::aes(item, case)) +
+  ggplot2::geom_tile(fill="#EDF4F8", colour="white", linewidth=2) +
+  ggplot2::geom_text(ggplot2::aes(label=value), colour="#17374D", size=4.5) +
+  ggplot2::labs(x=NULL,y=NULL,title="Recorded inputs and computed classifications") +
+  theme_tbi() + ggplot2::theme(panel.grid=ggplot2::element_blank())
+```
+
+![Recorded phantom findings and computed scores shown side by side for
+three cases; Marshall classes remain nominal and are not mapped to a
+severity gradient.](ct-scores_files/figure-html/score-matrix-1.png)
+
 ## Single scores
 
 ``` r
@@ -56,7 +84,7 @@ score_marshall(midline_shift_mm = c(0, 3, 8), cisterns = "present",
                mass_ml = c(0, 10, 40), evacuated = c(FALSE, FALSE, TRUE),
                any_pathology = c(FALSE, TRUE, TRUE))
 #> [1] I  II V 
-#> Levels: I < II < III < IV < V < VI
+#> Levels: I II III IV V VI
 score_rotterdam(cisterns = c("present", "compressed", "absent"),
                 midline_shift_mm = c(0, 6, 12),
                 edh = c(FALSE, TRUE, FALSE),
@@ -68,8 +96,10 @@ score_rotterdam(cisterns = c("present", "compressed", "absent"),
 
 When two or more readers score the same scans,
 [`reader_agreement()`](https://cttir.github.io/tbimagR/reference/reader_agreement.md)
-gives the weighted kappa (quadratic weights) for ordinal items and
-ICC(2,1) for numbers:
+gives weighted kappa (quadratic weights) for explicitly ordered items,
+unweighted kappa for nominal classifications, and ICC(2,1) for numeric
+measurements. Missing items are excluded per estimate and reported in
+`n_excluded`; duplicate patient/session/reader rows are rejected:
 
 ``` r
 
@@ -82,15 +112,17 @@ reads <- data.frame(
 )
 reader_agreement(reads, "cisterns", "kappa_weighted",
                  levels = c("present", "compressed", "absent"))
-#> # A tibble: 1 × 5
-#>   item     method         estimate n_subjects n_readers
-#>   <chr>    <chr>             <dbl>      <int>     <int>
-#> 1 cisterns kappa_weighted    0.643          5         2
+#> # A tibble: 1 × 9
+#>   item     method    estimate n_subjects n_readers n_total n_excluded n_unpaired
+#>   <chr>    <chr>        <dbl>      <int>     <int>   <int>      <int>      <int>
+#> 1 cisterns kappa_we…    0.643          5         2       5          0          0
+#> # ℹ 1 more variable: n_missing <int>
 reader_agreement(reads, "midline_shift_mm", "icc")
-#> # A tibble: 1 × 5
-#>   item             method estimate n_subjects n_readers
-#>   <chr>            <chr>     <dbl>      <int>     <int>
-#> 1 midline_shift_mm icc       0.963          5         2
+#> # A tibble: 1 × 9
+#>   item        method estimate n_subjects n_readers n_total n_excluded n_unpaired
+#>   <chr>       <chr>     <dbl>      <int>     <int>   <int>      <int>      <int>
+#> 1 midline_sh… icc       0.963          5         2       5          0          0
+#> # ℹ 1 more variable: n_missing <int>
 ```
 
 Record who read the scans (`reader_id`, `read_type`): central and local

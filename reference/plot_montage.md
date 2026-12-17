@@ -30,7 +30,8 @@ plot_montage(
 
 - mask:
 
-  Optional label map of the same size (same forms as `img`).
+  Optional label map in the same physical grid. A bare array inherits
+  the image coordinates; image objects and paths must match them.
 
 - slices:
 

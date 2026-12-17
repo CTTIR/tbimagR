@@ -5,7 +5,12 @@ Agreement of two or more readers on one item of the reader table:
 ## Usage
 
 ``` r
-reader_agreement(df, item, method = c("kappa_weighted", "icc"), levels = NULL)
+reader_agreement(
+  df,
+  item,
+  method = c("auto", "kappa", "kappa_weighted", "icc"),
+  levels = NULL
+)
 ```
 
 ## Arguments
@@ -20,7 +25,8 @@ reader_agreement(df, item, method = c("kappa_weighted", "icc"), levels = NULL)
 
 - method:
 
-  Character. `"kappa_weighted"` or `"icc"`.
+  Character. `"auto"` (default), `"kappa"`, `"kappa_weighted"` or
+  `"icc"`.
 
 - levels:
 
@@ -30,18 +36,27 @@ reader_agreement(df, item, method = c("kappa_weighted", "icc"), levels = NULL)
 
 ## Value
 
-Tibble with `item`, `method`, `estimate`, `n_subjects` and `n_readers`.
+Tibble with `item`, `method`, `estimate`, `n_subjects` and `n_readers`,
+`n_total`, `n_excluded`, `n_unpaired` and `n_missing`. `n_missing`
+counts paired subjects excluded because an item is missing.
 
 ## Details
 
 - `"kappa_weighted"`: Cohen's kappa with quadratic weights for two
-  readers and an ordinal item (e.g. `cisterns`, `marshall`).
+  readers and an ordinal item (e.g. `cisterns`).
+
+- `"kappa"`: unweighted Cohen's kappa for two readers and a nominal
+  item, including the Marshall classification.
 
 - `"icc"`: ICC(2,1), two-way random effects, absolute agreement, single
   rater (Shrout and Fleiss 1979), for a numeric item (e.g.
   `midline_shift_mm`, `mass_ml`) and two or more readers.
 
-Only patients and sessions read by all readers are used.
+Only patient/session pairs with a nonmissing item from every reader are
+used. Duplicate readings and missing identifiers are errors. The result
+reports the full denominator, incomplete reading sets and missing items.
+`method = "auto"` selects weighted kappa for numeric/ordered items or
+when an explicit category order is supplied, otherwise nominal kappa.
 
 ## References
 
@@ -61,13 +76,15 @@ reads <- data.frame(
 )
 reader_agreement(reads, "cisterns", "kappa_weighted",
                  levels = c("present", "compressed", "absent"))
-#> # A tibble: 1 × 5
-#>   item     method         estimate n_subjects n_readers
-#>   <chr>    <chr>             <dbl>      <int>     <int>
-#> 1 cisterns kappa_weighted     0.75          4         2
+#> # A tibble: 1 × 9
+#>   item     method    estimate n_subjects n_readers n_total n_excluded n_unpaired
+#>   <chr>    <chr>        <dbl>      <int>     <int>   <int>      <int>      <int>
+#> 1 cisterns kappa_we…     0.75          4         2       4          0          0
+#> # ℹ 1 more variable: n_missing <int>
 reader_agreement(reads, "midline_shift_mm", "icc")
-#> # A tibble: 1 × 5
-#>   item             method estimate n_subjects n_readers
-#>   <chr>            <chr>     <dbl>      <int>     <int>
-#> 1 midline_shift_mm icc       0.985          4         2
+#> # A tibble: 1 × 9
+#>   item        method estimate n_subjects n_readers n_total n_excluded n_unpaired
+#>   <chr>       <chr>     <dbl>      <int>     <int>   <int>      <int>      <int>
+#> 1 midline_sh… icc       0.985          4         2       4          0          0
+#> # ℹ 1 more variable: n_missing <int>
 ```

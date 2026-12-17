@@ -5,7 +5,10 @@ label map on top. CT is shown in a standard window: `"brain"` (width 80,
 level 40 HU), `"subdural"` (width 200, level 80 HU) or `"bone"` (width
 2800, level 600 HU). Images are shown in radiological convention: the
 patient's right on the left of the picture, anterior at the top (axial)
-and superior at the top (coronal, sagittal).
+and superior at the top (coronal, sagittal). Nonorthogonal in-plane
+grids must be resliced explicitly; use
+[`view_lesions()`](https://cttir.github.io/tbimagR/reference/view_lesions.md)
+to inspect a sheared acquisition without reslicing.
 
 ## Usage
 
@@ -31,7 +34,8 @@ plot_slice(
 
 - mask:
 
-  Optional label map of the same size (same forms as `img`).
+  Optional label map in the same physical grid. A bare array inherits
+  the image coordinates; image objects and paths must match them.
 
 - slice:
 

@@ -15,7 +15,8 @@ lesion_change(v1, v2)
 
 - v1, v2:
 
-  Numeric. Lesion volume (mL) on the first and the second scan.
+  Numeric. Lesion volume (mL) on the first and the second scan. Values
+  must be finite and nonnegative; missing values propagate.
 
 - definition:
 

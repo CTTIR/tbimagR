@@ -11,9 +11,9 @@ library(tbimagR)
 
 tbimagR wraps command-line tools that segment CT and MRI. They are
 optional and installed separately. Each wrapper writes its output next
-to the input (or in `output_dir`), skips the work if the output already
-exists, and returns the path of the result, or `NA` with a warning if
-the tool fails.
+to the input (or in `output_dir`), reuses complete outputs only when
+their input/parameter receipt matches, and returns the path of the
+result, or `NA` with a warning if the tool fails.
 
 | Tool | Wrapper | Input | Output | Licence |
 |----|----|----|----|----|
@@ -27,12 +27,14 @@ the tool fails.
 | ANTs | [`ants_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md) | CT or MRI | registered image, transforms | Apache-2.0 |
 | ANTsPy | [`antspy_register()`](https://cttir.github.io/tbimagR/reference/registration_tools.md) | CT or MRI | registered image, transforms | Apache-2.0 |
 
-For each of these jobs tbimagR also has a function that runs in R alone:
+Several core operations have R implementations:
 [`ct_brain_mask()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md)
 instead of SynthStrip or TotalSegmentator for CT brain masks,
 [`register_images()`](https://cttir.github.io/tbimagR/reference/register_images.md)
 (NiftyReg via the ‘RNiftyReg’ package) instead of SynthMorph or ANTs,
-and manual or imported masks for lesion volumes.
+and manual or imported masks for lesion volumes. Manual masks are
+reference inputs; they are not an automatic lesion-segmentation engine.
+DICOM conversion requires dcm2niix.
 
 ``` r
 
@@ -71,6 +73,29 @@ Automated masks need a visual check before they are used: look at every
 mask with
 [`plot_slice()`](https://cttir.github.io/tbimagR/reference/plot_slice.md)
 and record the decision in the quality-control log.
+
+## Keep the evidence chain visible
+
+``` r
+
+steps <- data.frame(x=1:5, y=1, label=c("Input image", "External tool", "Label map", "Visual QC", "Measurement"))
+ggplot2::ggplot(steps, ggplot2::aes(x,y)) +
+  ggplot2::geom_segment(data=data.frame(x=1:4,y=1), ggplot2::aes(xend=x+.7,yend=1),
+                        arrow=grid::arrow(length=grid::unit(.12,"inches")), colour="#56758A") +
+  ggplot2::geom_label(ggplot2::aes(label=label), fill="#EAF3F8", colour="#17374D", size=3.5) +
+  ggplot2::coord_cartesian(xlim=c(.5,5.5),ylim=c(.7,1.3)) +
+  ggplot2::labs(title="A file is one part of a completed run", subtitle="Keep input hashes, parameters, tool identity, required outputs and the QC decision") +
+  ggplot2::theme_void()
+```
+
+![Processing flow from input image through an optional external tool,
+label-map verification, human QC and measured outputs with a matching
+run receipt.](external-tools_files/figure-html/tool-flow-1.png)
+
+No external-model prediction is substituted for a manual mask in this
+tutorial. The commands above are examples until the named tools have
+actually run. An existing image with a missing requested mask or volume
+table is incomplete.
 
 ## Python
 

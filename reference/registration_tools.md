@@ -94,7 +94,14 @@ antspy_apply(
 
 - overwrite:
 
-  Logical. Run again if the output exists. Default `FALSE`.
+  Logical. Run again if the output exists. Default `FALSE`: reuse
+  requires the complete output set and a matching
+  `<output>.tbimagr-run.rds` receipt. Outputs from older versions
+  without receipts need a new output directory or explicit
+  `overwrite = TRUE`. Replacement runs preserve and restore previous
+  outputs on failure; requested transforms must be produced by the
+  current run. Output locks prevent concurrent writes to the same
+  artifacts.
 
 - verbose:
 

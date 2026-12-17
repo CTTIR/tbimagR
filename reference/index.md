@@ -174,6 +174,8 @@ optional); NIfTI conversion with ‘dcm2niix’.
   : Update a QC Log
 - [`validate_qc_log()`](https://cttir.github.io/tbimagR/reference/validate_qc_log.md)
   : Validate a QC Log
+- [`apply_qc()`](https://cttir.github.io/tbimagR/reference/apply_qc.md)
+  : Apply Explicit Segmentation QC Decisions to a Registry
 - [`filter_evaluable()`](https://cttir.github.io/tbimagR/reference/filter_evaluable.md)
   : Filter to Evaluable Imaging Sessions
 - [`log_exclusion()`](https://cttir.github.io/tbimagR/reference/log_exclusion.md)
@@ -185,6 +187,18 @@ optional); NIfTI conversion with ‘dcm2niix’.
 
 - [`plot_slice()`](https://cttir.github.io/tbimagR/reference/plot_slice.md)
   : Plot an Image Slice with an Optional Lesion Mask
+- [`plot_orthogonal()`](https://cttir.github.io/tbimagR/reference/plot_orthogonal.md)
+  : Three Linked Orthogonal Slice Views
+- [`plot_midline()`](https://cttir.github.io/tbimagR/reference/plot_midline.md)
+  : Plot Midline Landmarks and Their Measured Displacement
+- [`plot_abc2()`](https://cttir.github.io/tbimagR/reference/plot_abc2.md)
+  : Show the Calipers Used by the ABC/2 Estimate
+- [`lesion_mesh()`](https://cttir.github.io/tbimagR/reference/lesion_mesh.md)
+  : Reconstruct the Exact Boundary of Labelled Voxels
+- [`plot_lesion_3d()`](https://cttir.github.io/tbimagR/reference/plot_lesion_3d.md)
+  : Draw a Shaded Static View of Lesion Surfaces
+- [`view_lesions()`](https://cttir.github.io/tbimagR/reference/view_lesions.md)
+  : Explore Linked Slices and Lesion Surfaces Offline
 - [`plot_montage()`](https://cttir.github.io/tbimagR/reference/plot_montage.md)
   : Montage of Several Slices
 - [`plot_checkerboard()`](https://cttir.github.io/tbimagR/reference/plot_checkerboard.md)
@@ -238,6 +252,7 @@ optional); NIfTI conversion with ‘dcm2niix’.
 - [`tbi_create_project()`](https://cttir.github.io/tbimagR/reference/tbi_create_project.md)
   : Create a New TBI CT/MRI Analysis Project
 - [`tbi_run_pipeline()`](https://cttir.github.io/tbimagR/reference/tbi_run_pipeline.md)
+  [`tbi_plan_pipeline()`](https://cttir.github.io/tbimagR/reference/tbi_run_pipeline.md)
   : Plan the TBI Analysis Pipeline
 - [`tbi_pipeline_status()`](https://cttir.github.io/tbimagR/reference/tbi_pipeline_status.md)
   : Get Pipeline Status

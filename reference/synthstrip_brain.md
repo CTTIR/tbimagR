@@ -39,8 +39,15 @@ synthstrip_brain(
 
 - overwrite:
 
-  Logical. Run again if the output exists? Default `FALSE`, so finished
-  images are skipped.
+  Logical. Run again if the output exists? Default `FALSE`, so only
+  outputs with matching complete run receipts are reused. Existing
+  outputs without a receipt, changed inputs/parameters, or missing
+  sidecars require a new output path or explicit `overwrite = TRUE`.
+  Each successful run writes `<output>.tbimagr-run.rds` with command,
+  tool identity, package version and input/output checksums. Replacement
+  runs preserve the previous files until every requested artifact is
+  produced; failed runs restore the prior files and receipt. Output
+  locks prevent concurrent writers to the same artifacts.
 
 - verbose:
 
@@ -60,15 +67,7 @@ skull-stripping for any brain image. *NeuroImage* 260:119474.
 ## Examples
 
 ``` r
-dir <- file.path(tempdir(), "synthstrip-example")
-dir.create(dir, showWarnings = FALSE)
-t1 <- file.path(dir, "sub-01_T1w.nii.gz")
-file.create(t1, file.path(dir, "sub-01_T1w_brain.nii.gz"))
-#> [1] TRUE TRUE
-synthstrip_brain(t1)
-#> ℹ Output exists, skipping: /tmp/Rtmpv405r5/synthstrip-example/sub-01_T1w_brain.nii.gz
-#> [1] "/tmp/Rtmpv405r5/synthstrip-example/sub-01_T1w_brain.nii.gz"
-#> attr(,"mask")
-#> [1] "/tmp/Rtmpv405r5/synthstrip-example/sub-01_T1w_brainmask.nii.gz"
-unlink(dir, recursive = TRUE)
+if (FALSE) { # \dontrun{
+synthstrip_brain("head_ct.nii.gz", output_dir = "derivatives")
+} # }
 ```

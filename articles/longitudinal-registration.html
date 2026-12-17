@@ -17,7 +17,8 @@
 <link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Following Lesions Over Time: Skull Stripping and Registration">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Following Lesions Over Time: Skull Stripping and Registration">
 <meta name="theme-color" content="#1565c0">
 <script defer data-domain="cttir.github.io/tbimagr" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
 <!-- Package browser icons -->
@@ -37,7 +38,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">tbimagR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,6 +61,9 @@
     <li><a class="dropdown-item" href="../articles/midline-shift.html">Midline Shift and Ventricular Indices</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-registration.html">Following Lesions Over Time: Skull Stripping and Registration</a></li>
     <li><a class="dropdown-item" href="../articles/external-tools.html">External Tools and Open Datasets</a></li>
+    <li><a class="dropdown-item" href="../articles/three-dimensional.html">Lesion surfaces and linked image exploration</a></li>
+    <li><a class="dropdown-item" href="../articles/study-workflow.html">A Reproducible Study: Registry, QC and Export</a></li>
+    <li><a class="dropdown-item" href="../articles/validation-agreement.html">Validation and Agreement: What the Numbers Establish</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -164,7 +168,7 @@ known rigid transform:</p>
 <span>  <span class="op">(</span><span class="fu"><a href="../reference/plot_slice.html">plot_slice</a></span><span class="op">(</span><span class="va">fu</span>, <span class="va">fu_mask</span>, plane <span class="op">=</span> <span class="st">"axial"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Day 2"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>guides <span class="op">=</span> <span class="st">"collect"</span><span class="op">)</span> <span class="op">&amp;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/series-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/series-1.png" class="r-plt" alt="Baseline and follow-up synthetic contusion scans before alignment, with consistent lesion colours." width="825" style="display: block; margin: auto;"></p>
 <p>The slices do not match: the follow-up is tilted, so the same slice
 number shows a different part of the brain.</p>
 </div>
@@ -184,7 +188,7 @@ needs no external tool and takes about a second.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_montage.html">plot_montage</a></span><span class="op">(</span><span class="va">base</span>, <span class="va">brain</span>, n <span class="op">=</span> <span class="fl">6</span>, ncol <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>             labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fl">1</span>, name <span class="op">=</span> <span class="st">"brain"</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Brain mask on the baseline CT"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/strip-montage-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/strip-montage-1.png" class="r-plt" alt="CT brain mask shown across six axial slices for visual inspection." width="825" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stripped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ct_brain_mask.html">skull_strip</a></span><span class="op">(</span><span class="va">base</span>, <span class="va">brain</span>, fill <span class="op">=</span> <span class="op">-</span><span class="fl">1024</span><span class="op">)</span></span>
 <span><span class="va">planes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"axial"</span>, <span class="st">"coronal"</span>, <span class="st">"sagittal"</span><span class="op">)</span></span>
@@ -192,7 +196,7 @@ needs no external tool and takes about a second.</p>
 <span>                    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>subtitle <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span></span>
 <span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">planes</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/plot_slice.html">plot_slice</a></span><span class="op">(</span><span class="va">stripped</span>, plane <span class="op">=</span> <span class="va">p</span><span class="op">)</span> <span class="op">+</span></span>
 <span>                      <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="cn">NULL</span>, subtitle <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/strip-planes-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/strip-planes-1.png" class="r-plt" alt="Axial, coronal and sagittal views compare the source CT and the skull-stripped image." width="825" style="display: block; margin: auto;"></p>
 <p>Top: the CT. Bottom: after <code><a href="../reference/ct_brain_mask.html">skull_strip()</a></code>. Scalp, skull
 and air are gone; the brain keeps its HU values.</p>
 <p>The mask has to include the haematomas, or their volumes would be
@@ -232,7 +236,7 @@ against the skull:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Lesion voxels inside the brain mask"</span>, y <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>       size <span class="op">=</span> <span class="st">"Volume (mL)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/coverage-plot-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/coverage-plot-1.png" class="r-plt" alt="Fraction of each known synthetic lesion retained by the CT brain mask." width="825" style="display: block; margin: auto;"></p>
 <p>Voxels the mask leaves out are the partial-volume rim of the
 haematomas above 100 HU, where blood meets bone. Raise
 <code>brain_hu[2]</code> or <code>extra_mm</code> when that matters. For
@@ -275,7 +279,7 @@ flipped):</p>
 <span>                      name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Degrees"</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/movement-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/movement-1.png" class="r-plt" alt="Estimated rigid movement compared with the known movement used to create the follow-up phantom." width="825" style="display: block; margin: auto;"></p>
 <div class="section level3">
 <h3 id="checking-a-registration-by-eye">Checking a registration by eye<a class="anchor" aria-label="anchor" href="#checking-a-registration-by-eye"></a>
 </h3>
@@ -285,7 +289,7 @@ after it they run straight across.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_checkerboard.html">plot_checkerboard</a></span><span class="op">(</span><span class="va">base</span>, <span class="va">fu</span>, tiles <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Before"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/plot_checkerboard.html">plot_checkerboard</a></span><span class="op">(</span><span class="va">base</span>, <span class="va">reg</span><span class="op">$</span><span class="va">image</span>, tiles <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"After"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/checkerboard-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/checkerboard-1.png" class="r-plt" alt="Paired checkerboards compare alignment before and after registration at the same anatomical location." width="825" style="display: block; margin: auto;"></p>
 <p>The difference image (day 2 minus day 0) shows the same. Before
 registration the whole head outline appears twice. After registration,
 and restricted to the brain mask from above, what remains is the true
@@ -298,7 +302,7 @@ interpolation blurs the skull.</p>
 <span>  <span class="fu"><a href="../reference/plot_difference.html">plot_difference</a></span><span class="op">(</span><span class="va">base</span>, <span class="va">reg</span><span class="op">$</span><span class="va">image</span>, slice <span class="op">=</span> <span class="va">s</span>, mask <span class="op">=</span> <span class="va">brain</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"After, inside the brain mask"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>guides <span class="op">=</span> <span class="st">"collect"</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/difference-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/difference-1.png" class="r-plt" alt="Paired CT difference maps show reduced skull-edge mismatch after registration, using common intensity limits." width="825" style="display: block; margin: auto;"></p>
 </div>
 </div>
 <div class="section level2">
@@ -360,7 +364,7 @@ registration.</p>
 <span>             labels <span class="op">=</span> <span class="va">change</span><span class="op">$</span><span class="va">labels</span>, alpha <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Contusion change, day 0 to day 2"</span>,</span>
 <span>       subtitle <span class="op">=</span> <span class="st">"on the registered day-2 CT, brain window"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/change-montage-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/change-montage-1.png" class="r-plt" alt="Six slices locate stable, new and resolved contusion voxels on the registered follow-up CT." width="825" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="va">change</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="va">bars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -375,7 +379,7 @@ registration.</p>
 <span>       title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Dice %.2f, change %+.1f mL"</span>, <span class="va">cs</span><span class="op">$</span><span class="va">dice</span>, <span class="va">cs</span><span class="op">$</span><span class="va">change_ml</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="longitudinal-registration_files/figure-html/change-bars-1.png" class="r-plt" alt="" width="825" style="display: block; margin: auto;"></p>
+<p><img src="longitudinal-registration_files/figure-html/change-bars-1.png" class="r-plt" alt="Source-mask volumes of stable, new and resolved contusion in the common reference grid." width="825" style="display: block; margin: auto;"></p>
 <p>The contusion grew mainly at its rim, and almost none of the baseline
 lesion has resolved: the typical picture of haemorrhagic
 progression.</p>
