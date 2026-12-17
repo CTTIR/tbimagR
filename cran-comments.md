@@ -25,12 +25,9 @@ submitted.
 
 0 errors | 0 warnings | 1 note
 
-The incoming note reports the new submission and three stable article URLs
-that currently return 404: study-workflow.html, three-dimensional.html and
-validation-agreement.html. The published copies are under /dev/articles/.
-Version 0.4.0 uses the stable root with the existing automatic pkgdown
-configuration. Submission must wait for that site deployment and a repeated
-incoming URL check; the local site build alone does not clear this issue.
+The only incoming note identifies this as a new submission. The stable
+0.4.0 site has been deployed, all three article URLs return HTTP 200, and
+the repeated full check reports no invalid URLs.
 
 ## Notes for CRAN
 
