@@ -7,12 +7,14 @@ submitted.
 
 * Local: Ubuntu 26.04.1 LTS (x86_64), R 4.6.2, 17 December 2026:
   full R CMD build and R CMD check --as-cran, including examples, tests,
-  rebuilt vignettes and PDF/HTML manuals. The tests pass 1,280 assertions
+  rebuilt vignettes and PDF/HTML manuals. The tests pass 1,318 assertions
   with 11 expected skips and no failures or warnings.
 * The BIDS path regression passes after reproducing the earlier failure.
   Subprocess tests cover real Rscript argument quoting, stdout/stderr,
-  exit status and tool-selection behavior. Full local coverage is 90.1484%,
-  above the unchanged 89% requirement.
+  exit status and tool-selection behavior. Full local coverage with covr 4.1.0 is
+  89.4009%, above the unchanged 89% requirement. Regressions also verify
+  rater-specific QC decisions, invalid identifiers, label-transform
+  arguments and restoration of existing output after a failed transform.
 * The complete 0.4.0 pkgdown site and its branding step build successfully;
   all three new articles exist at the canonical stable paths in that build.
 * The repository's native CI matrix covers Windows and macOS R release,
