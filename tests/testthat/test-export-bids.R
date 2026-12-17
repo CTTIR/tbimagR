@@ -114,3 +114,18 @@ test_that("malformed dataset descriptions are rejected before writing derivative
   expect_error(export_bids_derivatives(mask, "P1", "1", out), "dataset_description")
   expect_false(dir.exists(file.path(out, "sub-P1")))
 })
+
+test_that("directory spelling cannot hide a session identifier collision", {
+  skip_if_not_installed("jsonlite")
+  out <- file.path(withr::local_tempdir(), ".")
+  list_files <- base::list.files
+  local_mocked_bindings(list.files = function(...) {
+    normalizePath(list_files(...), winslash = "/", mustWork = TRUE)
+  }, .package = "base")
+  mask <- as_tbi_image(array(1L, c(2, 2, 2)))
+  export_bids_derivatives(mask, "TBI-001", "follow-up", out)
+  expect_error(export_bids_derivatives(mask, "TBI-001", "followup", out,
+                                       desc = "reader2"), "collision")
+  expect_no_error(export_bids_derivatives(mask, "TBI-001", "follow-up", out,
+                                          desc = "reader2"))
+})

@@ -1,4 +1,7 @@
-# tbimagR (development version)
+# tbimagR 0.4.0
+
+* BIDS derivative exports compare canonical session directory paths so mixed
+  Windows separators cannot bypass the identifier collision safeguard.
 
 * NIfTI units are normalized to mm; paired operations enforce physical grids,
   sparse overlays preserve voxel size and external tools receive current data.

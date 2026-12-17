@@ -146,7 +146,10 @@ export_bids_derivatives <- function(mask, pat_id, session, out_dir,
                           recursive = TRUE, full.names = TRUE)
   for (file in previous) {
     old <- tryCatch(jsonlite::read_json(file), error = function(e) NULL)
-    same_session <- identical(dirname(file), anat)
+    same_session <- identical(
+      normalizePath(dirname(file), winslash = "/", mustWork = TRUE),
+      normalizePath(anat, winslash = "/", mustWork = FALSE)
+    )
     if (is.null(old) ||
         !identical(old$EntityFingerprints$subject, entity_fingerprints$subject) ||
         (same_session &&

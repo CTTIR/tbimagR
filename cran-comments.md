@@ -1,19 +1,34 @@
 ## Submission
 
-This is a new submission of `tbimagR` (version 0.1.0). Draft: not yet
+This is a new submission of `tbimagR` (version 0.4.0). Draft: not yet
 submitted.
 
 ## Test environments
 
-* Local: Linux (x86_64-pc-linux-gnu 4.6.1), 10 December 2026: `R CMD check --as-cran`
-  (without the PDF manual).
-* GitHub Actions (r-lib/actions v2, `--as-cran`): macos-latest (release),
-  windows-latest (release), ubuntu-latest (devel, release, oldrel-1).
+* Local: Ubuntu 26.04.1 LTS (x86_64), R 4.6.2, 17 December 2026:
+  full R CMD build and R CMD check --as-cran, including examples, tests,
+  rebuilt vignettes and PDF/HTML manuals. The tests pass 1,280 assertions
+  with 11 expected skips and no failures or warnings.
+* The BIDS path regression passes after reproducing the earlier failure.
+  Subprocess tests cover real Rscript argument quoting, stdout/stderr,
+  exit status and tool-selection behavior. Full local coverage is 90.1484%,
+  above the unchanged 89% requirement.
+* The complete 0.4.0 pkgdown site and its branding step build successfully;
+  all three new articles exist at the canonical stable paths in that build.
+* The repository's native CI matrix covers Windows and macOS R release,
+  plus Ubuntu R release, devel and older releases. Its revision-specific
+  results are tracked in the repository checks.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes (locally; CRAN will add the "New
-submission" NOTE).
+0 errors | 0 warnings | 1 note
+
+The incoming note reports the new submission and three stable article URLs
+that currently return 404: study-workflow.html, three-dimensional.html and
+validation-agreement.html. The published copies are under /dev/articles/.
+Version 0.4.0 uses the stable root with the existing automatic pkgdown
+configuration. Submission must wait for that site deployment and a repeated
+incoming URL check; the local site build alone does not clear this issue.
 
 ## Notes for CRAN
 
