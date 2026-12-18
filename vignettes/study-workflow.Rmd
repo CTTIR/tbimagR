@@ -12,8 +12,9 @@ knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=4.5, 
 library(tbimagR)
 ```
 
-A useful study result includes its denominator, decisions and provenance. This
-example uses the fictional bundled registry; no patient images are needed.
+For each study result, report the denominator, the decisions underlying the
+analysis and the provenance of the data. The example uses the fictional
+registry supplied with the package. No patient images are required.
 
 ## Start with coverage
 
@@ -22,10 +23,10 @@ registry <- validate_registry(system.file("extdata", "example_registry.csv", pac
 plot_coverage(registry)
 ```
 
-Separate acquisition eligibility from segmentation acceptance. Here we retain
-CT with a known artefact grade of at most one. `filter_evaluable()` preserves
-missing grades for compatibility; the explicit `!is.na()` below makes this
-study's eligibility rule visible.
+Separate acquisition eligibility from segmentation acceptance. The analysis is
+restricted to CT scans with a known artefact grade of at most one.
+`filter_evaluable()` preserves missing grades for compatibility; the explicit
+`!is.na()` below makes this study's eligibility rule visible.
 
 ```{r eligibility}
 ct <- filter_evaluable(registry, max_artifact=1, modalities="CT", verbose=FALSE)

@@ -39,10 +39,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5,
                       eval = has_reg && has_pw)
 ```
 
-A patient with a contusion gets a second CT the next day. Has the
-contusion grown, and where? To answer that voxel by voxel, both scans must
-be in the same space: the head never lies the same way twice in the
-scanner. This vignette shows the tools for that, all in R:
+In a patient with a contusion, CT is repeated the following day. Has the
+contusion increased in size and, if so, in which region? To answer that voxel
+by voxel, both scans must be in the same space: the head never lies the same
+way twice in the scanner. This vignette shows the tools for that, all in R:
 
 1. **Skull stripping** of head CT with `ct_brain_mask()`;
 2. **Registration** of a follow-up scan to the baseline with
@@ -236,8 +236,8 @@ long <- register_longitudinal(series, masks)
 long[, c("session", "is_reference", "rotation_deg", "translation_mm")]
 ```
 
-Volumes measured on the registered masks agree with those on the
-original masks; a large difference would point to a failed registration.
+The volumes measured on the registered masks agree with those obtained from
+the original masks. A large discrepancy would suggest registration failure.
 
 ```{r volumes}
 vols <- do.call(rbind, lapply(seq_len(nrow(long)), function(i) {
@@ -298,8 +298,8 @@ registration between patients or to a template. None is needed:
 check_registration_tools(verbose = FALSE)
 ```
 
-`tbi_python()` lists the Python packages that tbimagR can use or that are
-relevant for TBI imaging, with the R function that covers the same job:
+`tbi_python()` lists the Python packages usable by tbimagR or relevant to TBI
+imaging, together with the corresponding R function:
 
 ```{r python, eval = TRUE}
 tbi_python()[, c("package", "tbimagR", "r_alternative")]

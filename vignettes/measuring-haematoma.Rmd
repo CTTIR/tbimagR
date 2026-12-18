@@ -43,9 +43,10 @@ mask <- read_image(tbi_example("ct_marshall6", "mask"))
 
 ## Voxel counting
 
-With a segmentation, the volume of a lesion is the number of its voxels
-times the voxel volume. `lesion_volumes()` does this for each label, and
-also counts the connected parts of each lesion:
+Following segmentation, lesion volume is calculated by multiplying the number
+of voxels assigned to the lesion by the volume of a single voxel.
+`lesion_volumes()` does this for each label, and also counts the connected
+parts of each lesion:
 
 ```{r}
 lesion_volumes(mask)
@@ -174,8 +175,9 @@ ggplot2::ggplot(curve, ggplot2::aes(tolerance_mm, nsd)) +
   ggplot2::theme_minimal(base_size = 12)
 ```
 
-`lesion_change_map()` draws where the outlines differ; here "resolved"
-means reader A only and "new" reader B only:
+The spatial differences between the outlines are displayed with
+`lesion_change_map()`. In this comparison, "resolved" denotes reader A only
+and "new" reader B only:
 
 ```{r agreement-map, fig.height = 4.5, fig.alt="Stable, reader-A-only and reader-B-only regions show where two outlines differ on the same CT grid."}
 diff_map <- lesion_change_map(reader_a, reader_b, label = 1)
