@@ -53,7 +53,7 @@ tbi_create_project(proj,
 #> ── Creating TBI project: Moderate-to-Severe TBI: CT and Follow-up MRI ──────────
 #> ✔ Directory structure created.
 #> ✔ Templates created.
-#> ✔ Project created at /tmp/RtmpNuyNAz/my-tbi-study
+#> ✔ Project created at /tmp/Rtmpr2rIQ8/my-tbi-study
 #> ℹ Next steps:
 #>   1. Place DICOM files in data/raw/dicom/
 #>   2. Fill in data/metadata/imaging_registry.csv
