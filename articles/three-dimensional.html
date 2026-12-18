@@ -97,12 +97,13 @@
 
     
     
-<p>A lesion surface helps explain <em>where</em> labelled voxels lie and
-how separate components relate. Linked slices retain the image evidence
-behind that surface. This article uses the bundled contusion phantom: an
-atlas-based head with synthetic intraparenchymal haemorrhage (IPH) and
-oedema, sampled at <strong>2 × 2 × 4 mm</strong>. The steps visible on
-its surface reflect that coarse grid.</p>
+<p>The lesion surface illustrates <em>where</em> the labelled voxels are
+located and how the individual components relate to one another. Linked
+slices retain the image evidence behind that surface. This article uses
+the bundled contusion phantom: an atlas-based head with synthetic
+intraparenchymal haemorrhage (IPH) and oedema, sampled at <strong>2 × 2
+× 4 mm</strong>. The steps visible on its surface reflect that coarse
+grid.</p>
 <div class="section level2">
 <h2 id="from-a-label-map-to-a-surface">From a label map to a surface<a class="anchor" aria-label="anchor" href="#from-a-label-map-to-a-surface"></a>
 </h2>
@@ -144,10 +145,10 @@ applied.</p>
 <div class="section level2">
 <h2 id="show-the-anatomical-context-explicitly">Show the anatomical context explicitly<a class="anchor" aria-label="anchor" href="#show-the-anatomical-context-explicitly"></a>
 </h2>
-<p>Use a brain mask as a translucent spatial reference. Here the context
-is the result of <code><a href="../reference/ct_brain_mask.html">ct_brain_mask()</a></code> on the teaching CT, not a
-cortical segmentation. The IPH and oedema retain their own measured
-volumes and label colours.</p>
+<p>Use a brain mask as a translucent spatial reference. The anatomical
+context is provided by <code><a href="../reference/ct_brain_mask.html">ct_brain_mask()</a></code> applied to the
+teaching CT. The resulting mask is not a cortical segmentation. The IPH
+and oedema retain their own measured volumes and label colours.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brain</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ct_brain_mask.html">ct_brain_mask</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span></span>
 <span><span class="va">brain_surface</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lesion_mesh.html">lesion_mesh</a></span><span class="op">(</span><span class="va">brain</span>,</span>
@@ -244,10 +245,9 @@ volumes are the same in static and interactive views.</p>
 <span><span class="fu">htmlwidgets</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/htmlwidgets/man/saveWidget.html" class="external-link">saveWidget</a></span><span class="op">(</span><span class="fu"><a href="../reference/view_lesions.html">view_lesions</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">mask</span><span class="op">)</span>,</span>
 <span>  <span class="st">"lesion-explorer.html"</span>, selfcontained <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>A self-contained HTML file embeds the displayed image and mask. Share
-only examples or research derivatives that are appropriate for the
-intended recipients; the viewer itself does not anonymise source data.
-The bundled example is synthetic and includes no patient
-identifiers.</p>
+only examples or research derivatives appropriate for the intended
+recipients. The viewer itself does not anonymise the source data. The
+bundled example is synthetic and includes no patient identifiers.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -10,8 +10,8 @@ mask <- read_image(tbi_example("ct_marshall6", "mask"))
 
 ## Voxel counting
 
-With a segmentation, the volume of a lesion is the number of its voxels
-times the voxel volume.
+Following segmentation, lesion volume is calculated by multiplying the
+number of voxels assigned to the lesion by the volume of a single voxel.
 [`lesion_volumes()`](https://cttir.github.io/tbimagR/reference/lesion_volumes.md)
 does this for each label, and also counts the connected parts of each
 lesion:
@@ -207,9 +207,10 @@ ggplot2::ggplot(curve, ggplot2::aes(tolerance_mm, nsd)) +
 line shows Dice overlap for the same two synthetic
 outlines.](measuring-haematoma_files/figure-html/agreement-curve-1.png)
 
-[`lesion_change_map()`](https://cttir.github.io/tbimagR/reference/lesion_change_map.md)
-draws where the outlines differ; here “resolved” means reader A only and
-“new” reader B only:
+The spatial differences between the outlines are displayed with
+[`lesion_change_map()`](https://cttir.github.io/tbimagR/reference/lesion_change_map.md).
+In this comparison, “resolved” denotes reader A only and “new” reader B
+only:
 
 ``` r
 

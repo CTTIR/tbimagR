@@ -121,11 +121,12 @@
 <div class="section level2">
 <h2 id="segmentation-tools">Segmentation tools<a class="anchor" aria-label="anchor" href="#segmentation-tools"></a>
 </h2>
-<p>tbimagR wraps command-line tools that segment CT and MRI. They are
-optional and installed separately. Each wrapper writes its output next
-to the input (or in <code>output_dir</code>), reuses complete outputs
-only when their input/parameter receipt matches, and returns the path of
-the result, or <code>NA</code> with a warning if the tool fails.</p>
+<p>For the segmentation of CT and MRI data, tbimagR provides wrappers
+for optional command-line tools that are installed separately. Each
+wrapper writes its output next to the input (or in
+<code>output_dir</code>), reuses complete outputs only when their
+input/parameter receipt matches, and returns the path of the result, or
+<code>NA</code> with a warning if the tool fails.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -265,11 +266,11 @@ table is incomplete.</p>
 <div class="section level2">
 <h2 id="python">Python<a class="anchor" aria-label="anchor" href="#python"></a>
 </h2>
-<p>tbimagR never needs Python. Where a Python package does a job well,
-tbimagR can call it as a separate process (no Python is embedded in R,
-and nothing is installed for you). <code><a href="../reference/tbi_python.html">tbi_python()</a></code> lists these
-packages, and other Python packages that are useful for TBI imaging,
-with the R function that does the same job:</p>
+<p>tbimagR never needs Python. Where appropriate, tbimagR can call a
+Python package in a separate process. Python is not embedded in R and no
+software is installed automatically. <code><a href="../reference/tbi_python.html">tbi_python()</a></code> lists
+these packages, and other Python packages that are useful for TBI
+imaging, with the R function that does the same job:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">py</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_python.html">tbi_python</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">py</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"package"</span>, <span class="st">"purpose"</span>, <span class="st">"tbimagR"</span><span class="op">)</span><span class="op">]</span></span>
@@ -309,9 +310,9 @@ installed with pip (<code>TotalSegmentator</code>,
 <div class="section level2">
 <h2 id="open-datasets">Open datasets<a class="anchor" aria-label="anchor" href="#open-datasets"></a>
 </h2>
-<p><code><a href="../reference/tbi_datasets.html">tbi_datasets()</a></code> lists CT and MRI datasets useful for TBI
-method development and teaching, with how to get access and the
-licence:</p>
+<p><code><a href="../reference/tbi_datasets.html">tbi_datasets()</a></code> lists CT and MRI datasets for TBI method
+development and teaching, together with the respective access conditions
+and licence:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_datasets.html">tbi_datasets</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">ds</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"modality"</span>, <span class="st">"n"</span>, <span class="st">"licence"</span>, <span class="st">"redistributable"</span><span class="op">)</span><span class="op">]</span></span>

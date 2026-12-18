@@ -1,11 +1,11 @@
 # Lesion surfaces and linked image exploration
 
-A lesion surface helps explain *where* labelled voxels lie and how
-separate components relate. Linked slices retain the image evidence
-behind that surface. This article uses the bundled contusion phantom: an
-atlas-based head with synthetic intraparenchymal haemorrhage (IPH) and
-oedema, sampled at **2 × 2 × 4 mm**. The steps visible on its surface
-reflect that coarse grid.
+The lesion surface illustrates *where* the labelled voxels are located
+and how the individual components relate to one another. Linked slices
+retain the image evidence behind that surface. This article uses the
+bundled contusion phantom: an atlas-based head with synthetic
+intraparenchymal haemorrhage (IPH) and oedema, sampled at **2 × 2 × 4
+mm**. The steps visible on its surface reflect that coarse grid.
 
 ## From a label map to a surface
 
@@ -56,11 +56,12 @@ reconstruct the cortex. No hidden smoothing or decimation is applied.
 
 ## Show the anatomical context explicitly
 
-Use a brain mask as a translucent spatial reference. Here the context is
-the result of
+Use a brain mask as a translucent spatial reference. The anatomical
+context is provided by
 [`ct_brain_mask()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md)
-on the teaching CT, not a cortical segmentation. The IPH and oedema
-retain their own measured volumes and label colours.
+applied to the teaching CT. The resulting mask is not a cortical
+segmentation. The IPH and oedema retain their own measured volumes and
+label colours.
 
 ``` r
 
@@ -175,6 +176,6 @@ htmlwidgets::saveWidget(view_lesions(ct, mask),
 ```
 
 A self-contained HTML file embeds the displayed image and mask. Share
-only examples or research derivatives that are appropriate for the
-intended recipients; the viewer itself does not anonymise source data.
-The bundled example is synthetic and includes no patient identifiers.
+only examples or research derivatives appropriate for the intended
+recipients. The viewer itself does not anonymise the source data. The
+bundled example is synthetic and includes no patient identifiers.

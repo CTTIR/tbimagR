@@ -2,10 +2,11 @@
 
 ![tbimagR logo](figures/logo.svg)![tbimagR logo](figures/logo-dark.svg)
 
-A patient with a contusion gets a second CT the next day. Has the
-contusion grown, and where? To answer that voxel by voxel, both scans
-must be in the same space: the head never lies the same way twice in the
-scanner. This vignette shows the tools for that, all in R:
+In a patient with a contusion, CT is repeated the following day. Has the
+contusion increased in size and, if so, in which region? To answer that
+voxel by voxel, both scans must be in the same space: the head never
+lies the same way twice in the scanner. This vignette shows the tools
+for that, all in R:
 
 1.  **Skull stripping** of head CT with
     [`ct_brain_mask()`](https://cttir.github.io/tbimagR/reference/ct_brain_mask.md);
@@ -275,8 +276,9 @@ long[, c("session", "is_reference", "rotation_deg", "translation_mm")]
 #> 2 day-2   FALSE                7.79           2.44
 ```
 
-Volumes measured on the registered masks agree with those on the
-original masks; a large difference would point to a failed registration.
+The volumes measured on the registered masks agree with those obtained
+from the original masks. A large discrepancy would suggest registration
+failure.
 
 ``` r
 
@@ -367,8 +369,8 @@ check_registration_tools(verbose = FALSE)
 ```
 
 [`tbi_python()`](https://cttir.github.io/tbimagR/reference/tbi_python.md)
-lists the Python packages that tbimagR can use or that are relevant for
-TBI imaging, with the R function that covers the same job:
+lists the Python packages usable by tbimagR or relevant to TBI imaging,
+together with the corresponding R function:
 
 ``` r
 

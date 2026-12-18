@@ -30,7 +30,7 @@ Character. Full path to saved file (invisible).
 
 ``` r
 out <- save_table(mtcars, "cars.xlsx", tempdir())
-#> ✔ Table saved: /tmp/Rtmpr2rIQ8/cars.xlsx
+#> ✔ Table saved: /tmp/RtmpDMIECD/cars.xlsx
 file.exists(out)
 #> [1] TRUE
 unlink(out)

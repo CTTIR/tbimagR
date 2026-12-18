@@ -2,13 +2,13 @@
 
 ![tbimagR logo](figures/logo.svg)![tbimagR logo](figures/logo-dark.svg)
 
-tbimagR collects the building blocks of a CT and MRI analysis in
-traumatic brain injury (TBI): reading images, measuring lesions, the CT
-scores used in TBI research, landmark measurements, reader tables, an
-imaging registry with injury phases, quality control and plots. It is
-written for research and for teaching, so every example runs on a
-synthetic head CT that ships with the package. No external tool and no
-patient data are needed to follow this vignette.
+In tbimagR, the analysis of CT and MRI data in traumatic brain injury
+(TBI) comprises reading images, measuring lesions, the CT scores used in
+TBI research, landmark measurements, reader tables, an imaging registry
+with injury phases, quality control and plots. It is written for
+research and for teaching, so every example runs on a synthetic head CT
+that ships with the package. No external tool and no patient data are
+needed to follow this vignette.
 
 ``` r
 
@@ -68,7 +68,8 @@ show patient side and the displayed CT window is
 stated.](getting-started_files/figure-html/unnamed-chunk-4-1.png)
 
 [`plot_montage()`](https://cttir.github.io/tbimagR/reference/plot_montage.md)
-shows several slices at once, here through the whole epidural haematoma:
+displays several slices simultaneously, in this case across the entire
+epidural haematoma:
 
 ``` r
 
@@ -175,7 +176,7 @@ tbi_create_project(proj, open = FALSE)
 #> ── Creating TBI project: TBI Imaging Analysis ──────────────────────────────────
 #> ✔ Directory structure created.
 #> ✔ Templates created.
-#> ✔ Project created at /tmp/RtmpHB1DB6/tbi-study
+#> ✔ Project created at /tmp/Rtmpt0vuYX/tbi-study
 #> ℹ Next steps:
 #>   1. Place DICOM files in data/raw/dicom/
 #>   2. Fill in data/metadata/imaging_registry.csv

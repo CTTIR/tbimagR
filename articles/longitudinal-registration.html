@@ -116,10 +116,11 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="tbimagR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="tbimagR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>A patient with a contusion gets a second CT the next day. Has the
-contusion grown, and where? To answer that voxel by voxel, both scans
-must be in the same space: the head never lies the same way twice in the
-scanner. This vignette shows the tools for that, all in R:</p>
+<p>In a patient with a contusion, CT is repeated the following day. Has
+the contusion increased in size and, if so, in which region? To answer
+that voxel by voxel, both scans must be in the same space: the head
+never lies the same way twice in the scanner. This vignette shows the
+tools for that, all in R:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Skull stripping</strong> of head CT with
@@ -324,9 +325,9 @@ with nearest-neighbour interpolation so that the labels stay labels.</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> day-0   TRUE                 0              0   </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> day-2   FALSE                7.79           2.44</span></span></code></pre></div>
-<p>Volumes measured on the registered masks agree with those on the
-original masks; a large difference would point to a failed
-registration.</p>
+<p>The volumes measured on the registered masks agree with those
+obtained from the original masks. A large discrepancy would suggest
+registration failure.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">long</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lesion_volumes.html">lesion_volumes</a></span><span class="op">(</span><span class="va">long</span><span class="op">$</span><span class="va">mask</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -395,9 +396,9 @@ from Python. They help for nonlinear registration between patients or to
 a template. None is needed:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_registration_tools.html">check_registration_tools</a></span><span class="op">(</span>verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/tbi_python.html">tbi_python()</a></code> lists the Python packages that tbimagR can
-use or that are relevant for TBI imaging, with the R function that
-covers the same job:</p>
+<p><code><a href="../reference/tbi_python.html">tbi_python()</a></code> lists the Python packages usable by tbimagR
+or relevant to TBI imaging, together with the corresponding R
+function:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tbi_python.html">tbi_python</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"package"</span>, <span class="st">"tbimagR"</span>, <span class="st">"r_alternative"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 11 × 3</span></span></span>

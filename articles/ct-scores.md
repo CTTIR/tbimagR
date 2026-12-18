@@ -7,9 +7,9 @@
 library(tbimagR)
 ```
 
-tbimagR computes the CT classifications most used in TBI research. Each
-function takes vectors (or a data frame with `data =`) and returns one
-score per row.
+The CT classifications most frequently used in TBI research are
+implemented in tbimagR. Each function takes vectors (or a data frame
+with `data =`) and returns one score per row.
 
 | Score | Function | Range | Main items |
 |----|----|----|----|

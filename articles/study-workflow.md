@@ -1,8 +1,9 @@
 # A Reproducible Study: Registry, QC and Export
 
-A useful study result includes its denominator, decisions and
-provenance. This example uses the fictional bundled registry; no patient
-images are needed.
+For each study result, report the denominator, the decisions underlying
+the analysis and the provenance of the data. The example uses the
+fictional registry supplied with the package. No patient images are
+required.
 
 ## Start with coverage
 
@@ -17,8 +18,9 @@ plot_coverage(registry)
 identify CT or MRI and numbers show artefact
 grade.](study-workflow_files/figure-html/coverage-1.png)
 
-Separate acquisition eligibility from segmentation acceptance. Here we
-retain CT with a known artefact grade of at most one.
+Separate acquisition eligibility from segmentation acceptance. The
+analysis is restricted to CT scans with a known artefact grade of at
+most one.
 [`filter_evaluable()`](https://cttir.github.io/tbimagR/reference/filter_evaluable.md)
 preserves missing grades for compatibility; the explicit `!is.na()`
 below makes this study’s eligibility rule visible.

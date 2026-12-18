@@ -116,13 +116,13 @@
 <p><img class="cttir-vignette-logo-light" src="figures/logo.svg" alt="tbimagR logo" width="120" height="139"><img class="cttir-vignette-logo-dark" src="figures/logo-dark.svg" alt="tbimagR logo" width="120" height="139"></p>
 </div>
 <!-- cttir-vignette-logo: end -->
-<p>tbimagR collects the building blocks of a CT and MRI analysis in
-traumatic brain injury (TBI): reading images, measuring lesions, the CT
-scores used in TBI research, landmark measurements, reader tables, an
-imaging registry with injury phases, quality control and plots. It is
-written for research and for teaching, so every example runs on a
-synthetic head CT that ships with the package. No external tool and no
-patient data are needed to follow this vignette.</p>
+<p>In tbimagR, the analysis of CT and MRI data in traumatic brain injury
+(TBI) comprises reading images, measuring lesions, the CT scores used in
+TBI research, landmark measurements, reader tables, an imaging registry
+with injury phases, quality control and plots. It is written for
+research and for teaching, so every example runs on a synthetic head CT
+that ships with the package. No external tool and no patient data are
+needed to follow this vignette.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/tbimagR" class="external-link">tbimagR</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
@@ -160,8 +160,8 @@ picture). With a mask it picks the slice with the largest lesion:</p>
 <code class="sourceCode R"><span><span class="va">mask</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tbi_image.html">read_image</a></span><span class="op">(</span><span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall4"</span>, <span class="st">"mask"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_slice.html">plot_slice</a></span><span class="op">(</span><span class="va">ct</span>, <span class="va">mask</span>, window <span class="op">=</span> <span class="st">"subdural"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="getting-started_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="Synthetic CT slice with the supplied lesion mask; orientation letters show patient side and the displayed CT window is stated." width="672"></p>
-<p><code><a href="../reference/plot_montage.html">plot_montage()</a></code> shows several slices at once, here
-through the whole epidural haematoma:</p>
+<p><code><a href="../reference/plot_montage.html">plot_montage()</a></code> displays several slices simultaneously,
+in this case across the entire epidural haematoma:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_montage.html">plot_montage</a></span><span class="op">(</span><span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall6"</span><span class="op">)</span>, <span class="fu"><a href="../reference/tbi_example.html">tbi_example</a></span><span class="op">(</span><span class="st">"ct_marshall6"</span>, <span class="st">"mask"</span><span class="op">)</span>,</span>
 <span>             n <span class="op">=</span> <span class="fl">6</span>, window <span class="op">=</span> <span class="st">"subdural"</span><span class="op">)</span></span></code></pre></div>
@@ -245,7 +245,7 @@ function that performs each one.</p>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Creating TBI project: TBI Imaging Analysis</span> <span style="color: #00BBBB;">──────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Directory structure created.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Templates created.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Project created at <span style="color: #0000BB;">/tmp/RtmpHB1DB6/tbi-study</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Project created at <span style="color: #0000BB;">/tmp/Rtmpt0vuYX/tbi-study</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Next steps:</span></span>
 <span><span class="co">#&gt;   1. Place DICOM files in <span style="color: #0000BB;">data/raw/dicom/</span></span></span>
 <span><span class="co">#&gt;   2. Fill in <span style="color: #0000BB;">data/metadata/imaging_registry.csv</span></span></span>

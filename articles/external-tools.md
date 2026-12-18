@@ -9,11 +9,12 @@ library(tbimagR)
 
 ## Segmentation tools
 
-tbimagR wraps command-line tools that segment CT and MRI. They are
-optional and installed separately. Each wrapper writes its output next
-to the input (or in `output_dir`), reuses complete outputs only when
-their input/parameter receipt matches, and returns the path of the
-result, or `NA` with a warning if the tool fails.
+For the segmentation of CT and MRI data, tbimagR provides wrappers for
+optional command-line tools that are installed separately. Each wrapper
+writes its output next to the input (or in `output_dir`), reuses
+complete outputs only when their input/parameter receipt matches, and
+returns the path of the result, or `NA` with a warning if the tool
+fails.
 
 | Tool | Wrapper | Input | Output | Licence |
 |----|----|----|----|----|
@@ -99,9 +100,9 @@ table is incomplete.
 
 ## Python
 
-tbimagR never needs Python. Where a Python package does a job well,
-tbimagR can call it as a separate process (no Python is embedded in R,
-and nothing is installed for you).
+tbimagR never needs Python. Where appropriate, tbimagR can call a Python
+package in a separate process. Python is not embedded in R and no
+software is installed automatically.
 [`tbi_python()`](https://cttir.github.io/tbimagR/reference/tbi_python.md)
 lists these packages, and other Python packages that are useful for TBI
 imaging, with the R function that does the same job:
@@ -153,8 +154,8 @@ reg <- register_images("ses-02_ct.nii.gz", "ses-01_ct.nii.gz",
 ## Open datasets
 
 [`tbi_datasets()`](https://cttir.github.io/tbimagR/reference/tbi_datasets.md)
-lists CT and MRI datasets useful for TBI method development and
-teaching, with how to get access and the licence:
+lists CT and MRI datasets for TBI method development and teaching,
+together with the respective access conditions and licence:
 
 ``` r
 

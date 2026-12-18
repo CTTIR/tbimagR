@@ -1,10 +1,10 @@
 # Validation and Agreement: What the Numbers Establish
 
-Different evidence answers different questions. Synthetic fixtures
-verify geometry and implementation against known truth. Reference masks
-establish agreement on the evaluated cohort. Independent clinical
-validation requires a separate study design; neither passing tests nor a
-high correlation supplies it.
+The evidence required depends on the question under investigation.
+Synthetic fixtures allow geometry and implementation to be verified
+against known values. Reference masks establish agreement on the
+evaluated cohort. Independent clinical validation requires a separate
+study design; neither passing tests nor a high correlation supplies it.
 
 ## A one-voxel boundary shift
 
@@ -81,11 +81,11 @@ pairs; the blue line is mean bias and dashed orange lines are
 descriptive 95 percent limits of
 agreement.](validation-agreement_files/figure-html/bland-altman-1.png)
 
-Limits shown here are descriptive mean ± 1.96 SD, not confidence
-intervals. The spread increases for large irregular lesions; inspect
-proportional bias and sampling uncertainty before planning a new
-comparison. Correlation alone cannot quantify the magnitude of
-disagreement.
+The limits shown correspond to the descriptive mean ± 1.96 SD. They do
+not represent confidence intervals. The spread increases for large
+irregular lesions; inspect proportional bias and sampling uncertainty
+before planning a new comparison. Correlation alone cannot quantify the
+magnitude of disagreement.
 
 The repository’s `validation/` runners now preserve attempted,
 successful, failed and skipped cases, source hashes and environments in
@@ -100,4 +100,5 @@ Seg-CQ500: Spahr et al. (2023), <doi:10.3389/fnimg.2023.1157565>. ABC/2:
 Kothari et al. (1996), <doi:10.1161/01.str.27.8.1304>. Metric selection:
 Maier-Hein et al. (2024), <doi:10.1038/s41592-023-02151-z>. The
 repository validation report retains the data-access terms and the known
-brain-mask failure cases. Restricted image data are not bundled here.
+brain-mask failure cases. Restricted image data are not included in the
+package.

@@ -97,9 +97,10 @@
 
     
     
-<p>A useful study result includes its denominator, decisions and
-provenance. This example uses the fictional bundled registry; no patient
-images are needed.</p>
+<p>For each study result, report the denominator, the decisions
+underlying the analysis and the provenance of the data. The example uses
+the fictional registry supplied with the package. No patient images are
+required.</p>
 <div class="section level2">
 <h2 id="start-with-coverage">Start with coverage<a class="anchor" aria-label="anchor" href="#start-with-coverage"></a>
 </h2>
@@ -108,9 +109,9 @@ images are needed.</p>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Registry validation passed.</span></span>
 <span><span class="fu"><a href="../reference/plot_coverage.html">plot_coverage</a></span><span class="op">(</span><span class="va">registry</span><span class="op">)</span></span></code></pre></div>
 <p><img src="study-workflow_files/figure-html/coverage-1.png" class="r-plt" alt="Fictional registry coverage by patient and session; tile colours identify CT or MRI and numbers show artefact grade." width="840"></p>
-<p>Separate acquisition eligibility from segmentation acceptance. Here
-we retain CT with a known artefact grade of at most one.
-<code><a href="../reference/filter_evaluable.html">filter_evaluable()</a></code> preserves missing grades for
+<p>Separate acquisition eligibility from segmentation acceptance. The
+analysis is restricted to CT scans with a known artefact grade of at
+most one. <code><a href="../reference/filter_evaluable.html">filter_evaluable()</a></code> preserves missing grades for
 compatibility; the explicit <code>!is.na()</code> below makes this
 study’s eligibility rule visible.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">

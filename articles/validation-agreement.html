@@ -97,11 +97,12 @@
 
     
     
-<p>Different evidence answers different questions. Synthetic fixtures
-verify geometry and implementation against known truth. Reference masks
-establish agreement on the evaluated cohort. Independent clinical
-validation requires a separate study design; neither passing tests nor a
-high correlation supplies it.</p>
+<p>The evidence required depends on the question under investigation.
+Synthetic fixtures allow geometry and implementation to be verified
+against known values. Reference masks establish agreement on the
+evaluated cohort. Independent clinical validation requires a separate
+study design; neither passing tests nor a high correlation supplies
+it.</p>
 <div class="section level2">
 <h2 id="a-one-voxel-boundary-shift">A one-voxel boundary shift<a class="anchor" aria-label="anchor" href="#a-one-voxel-boundary-shift"></a>
 </h2>
@@ -159,11 +160,11 @@ only derived measurements, without images or scan identifiers.</p>
 <span>                title<span class="op">=</span><span class="st">"Inspect bias, spread and volume dependence"</span>,</span>
 <span>                subtitle<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"n = %d; bias %+.1f mL"</span>,<span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>,<span class="va">bias</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/theme_tbi.html">theme_tbi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="validation-agreement_files/figure-html/bland-altman-1.png" class="r-plt" alt="Bland–Altman plot of 51 recorded Seg-CQ500 largest-component volume pairs; the blue line is mean bias and dashed orange lines are descriptive 95 percent limits of agreement." width="900"></p>
-<p>Limits shown here are descriptive mean ± 1.96 SD, not confidence
-intervals. The spread increases for large irregular lesions; inspect
-proportional bias and sampling uncertainty before planning a new
-comparison. Correlation alone cannot quantify the magnitude of
-disagreement.</p>
+<p>The limits shown correspond to the descriptive mean ± 1.96 SD. They
+do not represent confidence intervals. The spread increases for large
+irregular lesions; inspect proportional bias and sampling uncertainty
+before planning a new comparison. Correlation alone cannot quantify the
+magnitude of disagreement.</p>
 <p>The repository’s <code>validation/</code> runners now preserve
 attempted, successful, failed and skipped cases, source hashes and
 environments in a new run directory. They do not overwrite the recorded
@@ -179,7 +180,8 @@ validation.</p>
 al. (1996), <a href="doi:10.1161/01.str.27.8.1304" class="uri">doi:10.1161/01.str.27.8.1304</a>. Metric selection:
 Maier-Hein et al. (2024), <a href="doi:10.1038/s41592-023-02151-z" class="uri">doi:10.1038/s41592-023-02151-z</a>. The repository
 validation report retains the data-access terms and the known brain-mask
-failure cases. Restricted image data are not bundled here.</p>
+failure cases. Restricted image data are not included in the
+package.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
