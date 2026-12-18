@@ -42,11 +42,10 @@ library(tbimagR)
 
 ## Midline shift from three landmarks
 
-Midline shift is the distance of the septum pellucidum from the ideal
-midline, the line between the anterior and posterior attachments of the
-falx. With three points in world coordinates (mm) it is computed in the
-axial plane; the sign tells the direction (positive: towards the patient's
-right).
+Midline shift is measured as the distance of the septum pellucidum from the
+ideal midline, defined by the anterior and posterior attachments of the falx.
+With three points in world coordinates (mm) it is computed in the axial plane;
+the sign tells the direction (positive: towards the patient's right).
 
 ```{r}
 compute_midline_shift(anterior = c(0, 61, 12), posterior = c(0, -99, 12),

@@ -36,9 +36,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
                       fig.height = 4.5, dpi = 96)
 ```
 
-tbimagR collects the building blocks of a CT and MRI analysis in traumatic
-brain injury (TBI): reading images, measuring lesions, the CT scores used in
-TBI research, landmark measurements, reader tables, an imaging registry with
+In tbimagR, the analysis of CT and MRI data in traumatic brain injury (TBI)
+comprises reading images, measuring lesions, the CT scores used in TBI
+research, landmark measurements, reader tables, an imaging registry with
 injury phases, quality control and plots. It is written for research and for
 teaching, so every example runs on a synthetic head CT that ships with the
 package. No external tool and no patient data are needed to follow this
@@ -85,8 +85,8 @@ mask <- read_image(tbi_example("ct_marshall4", "mask"))
 plot_slice(ct, mask, window = "subdural")
 ```
 
-`plot_montage()` shows several slices at once, here through the whole
-epidural haematoma:
+`plot_montage()` displays several slices simultaneously, in this case across
+the entire epidural haematoma:
 
 ```{r montage, fig.height = 5.5, fig.alt="Six axial slices show the extent of the synthetic epidural lesion in a consistent subdural window."}
 plot_montage(tbi_example("ct_marshall6"), tbi_example("ct_marshall6", "mask"),
