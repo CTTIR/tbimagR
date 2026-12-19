@@ -135,7 +135,7 @@ shown.</figcaption>
 This figure reproduces the recorded 0.3.0 results: 51 reference masks,
 largest component, weighted ABC/2. It shows why strong correlation does
 not establish interchangeability. See [the validation
-report](validation/README.md) for cohort scope and failure cases. These
+report](https://github.com/CTTIR/tbimagR/blob/main/validation/README.md) for cohort scope and failure cases. These
 are method-agreement results, not clinical qualification or a new
 validation of the current development changes.
 
