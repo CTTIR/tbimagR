@@ -122,10 +122,10 @@ and limits of agreement are shown.
 This figure reproduces the recorded 0.3.0 results: 51 reference masks,
 largest component, weighted ABC/2. It shows why strong correlation does
 not establish interchangeability. See [the validation
-report](https://cttir.github.io/tbimagR/validation/README.md) for cohort
-scope and failure cases. These are method-agreement results, not
-clinical qualification or a new validation of the current development
-changes.
+report](https://github.com/CTTIR/tbimagR/blob/main/validation/README.md)
+for cohort scope and failure cases. These are method-agreement results,
+not clinical qualification or a new validation of the current
+development changes.
 
 Rebuild the gallery with `Rscript tools/render-showcase.R` from the
 source checkout. The [asset
