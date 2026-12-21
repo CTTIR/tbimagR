@@ -176,7 +176,7 @@ tbi_create_project(proj, open = FALSE)
 #> ── Creating TBI project: TBI Imaging Analysis ──────────────────────────────────
 #> ✔ Directory structure created.
 #> ✔ Templates created.
-#> ✔ Project created at /tmp/RtmpqazwRP/tbi-study
+#> ✔ Project created at /tmp/RtmphorbAs/tbi-study
 #> ℹ Next steps:
 #>   1. Place DICOM files in data/raw/dicom/
 #>   2. Fill in data/metadata/imaging_registry.csv
