@@ -13,6 +13,8 @@ MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.or
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and will resolve after publication.
+
 Research and teaching tools for traumatic brain injury imaging: inspect
 CT/MRI, measure labelled lesions, compute CT classifications, compare
 readers and follow change across registered scans. Work from transparent

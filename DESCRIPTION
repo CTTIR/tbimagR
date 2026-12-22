@@ -3,7 +3,7 @@ Title: Traumatic Brain Injury Imaging Pipeline for CT and MRI Analysis
 Version: 0.4.0
 Authors@R: person("R.", "Heller", role = c("aut", "cre", "cph"),
                    email = "raban.heller@uni-ulm.de",
-      comment = c(affiliation = "Ulm University"))
+      comment = c(ORCID = "0000-0001-8006-9742", affiliation = "Ulm University"))
 Description: Building blocks for computed tomography (CT) and magnetic
     resonance imaging (MRI) analysis in traumatic brain injury (TBI)
     research and teaching. Provides the established CT classifications

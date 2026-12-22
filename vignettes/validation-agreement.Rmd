@@ -1,11 +1,14 @@
 ---
 title: "Validation and Agreement: What the Numbers Establish"
+author: "R. Heller ([ORCID 0000-0001-8006-9742](https://orcid.org/0000-0001-8006-9742))"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Validation and Agreement: What the Numbers Establish}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
+
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and will resolve after publication.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7.5, fig.height=4.5, dpi=120)
