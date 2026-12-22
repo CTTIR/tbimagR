@@ -1,5 +1,8 @@
 # Validation and Agreement: What the Numbers Establish
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and
+will resolve after publication.
+
 The evidence required depends on the question under investigation.
 Synthetic fixtures allow geometry and implementation to be verified
 against known values. Reference masks establish agreement on the

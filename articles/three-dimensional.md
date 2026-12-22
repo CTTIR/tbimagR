@@ -1,5 +1,8 @@
 # Lesion surfaces and linked image exploration
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and
+will resolve after publication.
+
 The lesion surface illustrates *where* the labelled voxels are located
 and how the individual components relate to one another. Linked slices
 retain the image evidence behind that surface. This article uses the

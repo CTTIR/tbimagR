@@ -2,6 +2,9 @@
 
 ![tbimagR logo](figures/logo.svg)![tbimagR logo](figures/logo-dark.svg)
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and
+will resolve after publication.
+
 In a patient with a contusion, CT is repeated the following day. Has the
 contusion increased in size and, if so, in which region? To answer that
 voxel by voxel, both scans must be in the same space: the head never

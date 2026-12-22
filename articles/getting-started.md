@@ -2,6 +2,9 @@
 
 ![tbimagR logo](figures/logo.svg)![tbimagR logo](figures/logo-dark.svg)
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and
+will resolve after publication.
+
 In tbimagR, the analysis of CT and MRI data in traumatic brain injury
 (TBI) comprises reading images, measuring lesions, the CT scores used in
 TBI research, landmark measurements, reader tables, an imaging registry
@@ -176,7 +179,7 @@ tbi_create_project(proj, open = FALSE)
 #> ── Creating TBI project: TBI Imaging Analysis ──────────────────────────────────
 #> ✔ Directory structure created.
 #> ✔ Templates created.
-#> ✔ Project created at /tmp/RtmpCnenk1/tbi-study
+#> ✔ Project created at /tmp/RtmpAFbQVp/tbi-study
 #> ℹ Next steps:
 #>   1. Place DICOM files in data/raw/dicom/
 #>   2. Fill in data/metadata/imaging_registry.csv

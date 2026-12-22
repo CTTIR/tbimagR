@@ -1,5 +1,8 @@
 # A Reproducible Study: Registry, QC and Export
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and
+will resolve after publication.
+
 For each study result, report the denominator, the decisions underlying
 the analysis and the provenance of the data. The example uses the
 fictional registry supplied with the package. No patient images are

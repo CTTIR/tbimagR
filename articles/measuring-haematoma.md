@@ -2,6 +2,9 @@
 
 ![tbimagR logo](figures/logo.svg)![tbimagR logo](figures/logo-dark.svg)
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and
+will resolve after publication.
+
 ``` r
 
 library(tbimagR)

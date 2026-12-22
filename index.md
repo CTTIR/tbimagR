@@ -1,5 +1,8 @@
 # tbimagR ![tbimagR logo](reference/figures/logo-with-name.png)
 
+The Zenodo DOI `10.5281/zenodo.25522739` is reserved for `tbimagR` and
+will resolve after publication.
+
 Research and teaching tools for traumatic brain injury imaging: inspect
 CT/MRI, measure labelled lesions, compute CT classifications, compare
 readers and follow change across registered scans. Work from transparent
